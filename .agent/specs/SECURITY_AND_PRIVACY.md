@@ -1,0 +1,17 @@
+# Security & Privacy Specification (`SECURITY_AND_PRIVACY.md`)
+
+## 1. Threat Model & Reduced Attack Surface
+Because `joycemeyer-fa.github.io` has **no admin dashboard, no login system, no user accounts, and no runtime database server**, entire classes of vulnerabilities (credential stuffing, session hijacking, CSRF, runtime SQL injection) are structurally eliminated.
+
+## 2. Active Security Controls
+- **XSS Prevention:** All upstream content ingested from `amirargani/JoyceMeyer` passes through `escapeHtml()` and `sanitizeTextToHtml()` before HTML generation. Client-side modal and search renderers escape all dynamic strings.
+- **SQL Injection Prevention:** Every query in `db/database.mjs`, `scripts/sync/*.mjs`, and `scripts/build/*.mjs` uses parameterized prepared statements via `node:sqlite`.
+- **Content Security Policy (CSP):** Every static HTML page ships with a strict `<meta http-equiv="Content-Security-Policy">` setting `font-src 'self'` (blocking external font CDNs) and restricting `frame-src` exclusively to `https://www.youtube-nocookie.com`.
+- **GitHub Actions Least Privilege:** Workflows declare minimal `permissions` (`contents: read`, `pages: write`, `id-token: write`) and read `amirargani/JoyceMeyer` via a scoped secret (`CONTENT_REPO_TOKEN`).
+- **License Gate Enforcement:** Automated build checks and tests verify that zero unlicensed Bible texts (`licensed_text_fa`) are stored in SQLite or emitted into `dist/`.
+
+## 3. Privacy & GDPR-Oriented Cookie Consent
+Adapted from `amirargani.github.io` and localized to Persian (RTL):
+- **Categories:** `necessary` (always active), `functional` (theme & Bible translation preference), `analytics` (disabled, zero trackers installed), `external_media` (YouTube embeds).
+- **Two-Click YouTube Privacy Wall:** Before explicit user consent (`external_media` or per-video click), zero requests are made to `youtube.com`, `youtube-nocookie.com`, or `ytimg.com`.
+- **Revocation:** Users can modify or revoke consent at any time via the persistent footer button or `/cookies/`. Revoking `functional` immediately clears `jmfa_theme_v1` and `jmfa_bible_translation_v1` from `localStorage`.

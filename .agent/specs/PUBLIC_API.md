@@ -1,0 +1,30 @@
+# Public Read-Only Static JSON API (`PUBLIC_API.md`)
+
+> **API Version:** `v1` (`1.0.0`)  
+> **Hosting:** GitHub Pages CDN (static JSON files, zero runtime server, automatic CORS `*`)  
+> **Interactive Live Tester:** `/api/`  
+> **OpenAPI Specification:** `/api/v1/openapi.json`
+
+## 1. Overview
+Every automated sync and build generates versioned, read-only JSON endpoints under `/api/v1/` so external developers, mobile apps, bots, and community tools can consume structured Persian content without requiring an API key or backend server.
+
+## 2. Endpoints (`GET`)
+
+| Endpoint | Description |
+| :--- | :--- |
+| `/api/v1/meta.json` | API version (`1.0.0`), `generatedAt`, timezone, counts, attribution policy, and endpoint list |
+| `/api/v1/daily.json` | Today + 7-day rolling Daily Inspiration and Bible Verse of the Day (`آیه روز`) |
+| `/api/v1/devotionals.json` | All published devotionals with Persian weekday+Jalali date, categories, and Bible references |
+| `/api/v1/posts.json` | All published community posts |
+| `/api/v1/videos.json` | All published YouTube videos & shorts (`youtubeVideoId`, `durationSeconds`, `viewCount`, `playlistTitle`, `youtube-nocookie.com` embed URL) |
+| `/api/v1/categories.json` | Unified 9-category Persian/English taxonomy with item counts |
+| `/api/v1/bible/translations.json` | Supported Persian translations (`NMV`, `PCB`, `TPV`), Bible.com version IDs, and license status |
+| `/api/v1/bible/books.json` | 66 canonical Persian Bible books with chapter counts and linked reference counts |
+| `/api/v1/resources.json` | Official Farsi resources synced from `tv.joycemeyer.org/farsi` (audiobooks, e-books, audio archive, and TV airing schedule) |
+| `/api/v1/search-index.json` | Pre-normalized Persian search index for client-side search implementations |
+| `/api/v1/openapi.json` | Standard OpenAPI 3.1 schema |
+
+## 3. Licensing & Governance
+- **No Unlicensed Bible Text:** Bible endpoints only expose metadata, USFM references, and official `Bible.com` paths unless a translation's `bible_permissions.status === 'approved'`.
+- **Attribution Required:** Consumers must attribute original teachings to Joyce Meyer Ministries Farsi, official YouTube videos to the official channel, and Bible translations to their respective publishers.
+- **Versioning Policy:** Breaking schema changes increment the URL prefix (`/api/v2/`), keeping `/api/v1/` backwards-compatible.

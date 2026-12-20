@@ -1,0 +1,93 @@
+# Joyce Meyer Farsi (`joycemeyer-fa.github.io`)
+
+Automated, zero-dependency, Persian-language (`fa`, RTL) static web platform for GitHub Pages (`*.github.io`).  
+All content is synchronized automatically from [`amirargani/JoyceMeyer`](https://github.com/amirargani/JoyceMeyer) into a build-time SQLite database (`node:sqlite` + FTS5) and compiled into fast static HTML pages — **with no admin dashboard and no always-on backend server**.
+
+> **Disclaimer:** This is an independent, non-commercial Persian archive and web project. It is not officially affiliated with or endorsed by Joyce Meyer Ministries.
+
+---
+
+<!-- AUTO-README-SNAPSHOT-START -->
+## Current Snapshot (`2026-12-20`)
+
+| Metric | Value |
+| :--- | ---: |
+| **Static HTML Pages Generated** | **899** |
+| **Daily Devotionals** | **155** |
+| **Community Posts** | **59** |
+| **YouTube Videos & Shorts** | **529** (408 Videos + 121 Shorts) |
+| **Unified Thematic Categories** | **9** |
+| **Persian Bible Books Indexed** | **66** (`NMV`, `PCB`, `TPV` via Bible.com) |
+| **Client Search Index Entries** | **743** |
+| **Public API Endpoints (`v1`)** | **11** (`/api/v1/*.json` + OpenAPI 3.1 + Live Tester at `/api/`) |
+| **Runtime npm Dependencies** | **0** (Node.js 22.5+/24/26 native `node:sqlite` & `node:test`) |
+<!-- AUTO-README-SNAPSHOT-END -->
+
+---
+
+## Key Features
+
+- **100% Persian RTL UI (`lang="fa" dir="rtl"`):** Warm Light & Dark Mode using CSS Logical Properties, inline SVG icon library, locally self-hosted `Vazirmatn-Variable.woff2` Persian font (zero Google Fonts API requests), KPI hero strip, reading progress bar, back-to-top button, Persian weekday + Jalali + Gregorian dual dates, responsive mobile/tablet drawer with live search, and footer language switcher (`FA` · `EN` · `DE`).
+- **Automated Content Pipeline:** Ingests `posts_archive.json`, `videos_archive.json`, and `playlists_archive.json` from the private upstream archive, plus official Farsi resources (`audiobooks`, `ebooks`, `audio`, `airing-schedule`) from `tv.joycemeyer.org/farsi/`, with SHA-256 deduplication, XSS sanitization, short clickable external links, automatic 9-category classification, and Persian Bible reference extraction.
+- **Daily Inspiration & Verse of the Day (`آیه روز`):** Rolling 7-day Daily Inspiration with anti-repeat protection plus daily sync of the official **Bible.com Verse of the Day** (`syncBibleComVerseOfTheDay()`) and client-side `Europe/Berlin` midnight switching.
+- **Global Persian Search (`/search/` + Live Dropdown):** Instant shopping-style autocomplete dropdown under desktop, mobile/tablet drawer, and search inputs normalizing Arabic/Persian variants (`ي`/`ی`, `ك`/`ک`), diacritics, ZWNJ (`می‌شود`/`میشود`), and digits.
+- **Bible.com Integration & License Gate (`/bible/`):** Translation Selector (`NMV`, `PCB`, `TPV`), all 66 Old and New Testament Persian Bible books with live book filter and chapter links, Bible Modal, and strict copyright gating (no unlicensed full Bible text is ever stored or rendered).
+- **Official Persian Resources (`/resources/`):** Dedicated pages for **Audiobooks** (`/audiobooks/`), **E-Books** (`/ebooks/`), **Audio** (`/audio/`), and **Airing Schedule** (`/airing-schedule/`).
+- **Privacy & Cookies:** Persian Cookie Consent Manager (adapted from `amirargani.github.io`) plus a **Two-Click YouTube privacy wall** (`youtube-nocookie.com` loaded only after user consent).
+- **Public Read-Only JSON API (`/api/v1/` & `/api/`):** Versioned static JSON endpoints (`meta`, `daily`, `devotionals`, `posts`, `videos`, `categories`, `resources`, `bible/translations`, `bible/books`, `search-index`, `openapi.json`) with a built-in interactive Live API Tester at `/api/`.
+- **Accessible Modal System:** Video, Devotional, Post, and Bible modals with `dvh` mobile-safe scrollbars, `Escape` closing, focus trapping, and instant YouTube stop on close.
+
+---
+
+## Quick Start (Local Testing)
+
+Requires **Node.js >= 22.5** (built-in `node:sqlite` and `node:test`).
+
+```bash
+# 1. Run SQLite migrations, sync from ../JoyceMeyer, and generate dist/
+npm run build:all
+
+# 2. Run automated unit, integration, security, and static build tests
+npm test
+
+# 3. Start local preview server on http://127.0.0.1:4173
+npm run preview
+```
+
+To point the sync at a custom local path for `amirargani/JoyceMeyer`:
+```bash
+CONTENT_SOURCE_DIR=/path/to/JoyceMeyer npm run sync
+```
+
+---
+
+## GitHub & GitHub Pages Configuration
+
+This repository is deployed automatically to **`https://joycemeyer-fa.github.io/`** using the following GitHub setup:
+
+1. **Fine-Grained Personal Access Token (`CONTENT_REPO_TOKEN`):**
+   - Created a Fine-Grained PAT scoped exclusively to the private upstream archive repository (`amirargani/JoyceMeyer`) with **Read-only `Contents`** (and required `Metadata: Read-only`) permissions.
+   - Stored in **Settings → Secrets and variables → Actions → Repository secrets** as `CONTENT_REPO_TOKEN`, allowing `.github/workflows/sync-and-deploy.yml` to check out upstream archives without exposing credentials.
+2. **GitHub Organization (`joycemeyer-fa`) & Ownership Transfer:**
+   - Created the free GitHub Organization [`joycemeyer-fa`](https://github.com/joycemeyer-fa) and transferred `joycemeyer-fa.github.io` into it so GitHub Pages serves the site directly at the root URL `https://joycemeyer-fa.github.io/` (`BASE_PATH=""`).
+3. **Pages Build and Deployment (`Source: GitHub Actions`):**
+   - Configured **Settings → Pages → Build and deployment → Source** to **GitHub Actions** with **Enforce HTTPS** enabled.
+   - `.github/workflows/sync-and-deploy.yml` runs automatically twice daily (`08:15` and `20:15 UTC`), on `repository_dispatch` (`content-updated`), `workflow_dispatch`, and every `push` to `main` — running SQLite migrations, content & `tv.joycemeyer.org/farsi/` resource sync, static generation, `npm test`, and automatic `README.md` snapshot updates (`npm run readme`) before deploying the `dist/` artifact.
+
+---
+
+## Project Documentation (`.agent/`)
+
+All engineering, architecture, database, copyright, testing, and deployment docs live in English under [`.agent/`](./.agent/):
+- [`.agent/PLAN.md`](./.agent/PLAN.md) — Master development plan
+- [`.agent/TASKS.md`](./.agent/TASKS.md) — 13-phase task checklist
+- [`.agent/architecture/ARCHITECTURE.md`](./.agent/architecture/ARCHITECTURE.md) — Static Site Generator architecture
+- [`.agent/architecture/DATABASE.md`](./.agent/architecture/DATABASE.md) — Build-time SQLite & FTS5 schema
+- [`.agent/architecture/DESIGN_SYSTEM.md`](./.agent/architecture/DESIGN_SYSTEM.md) — Persian RTL design tokens & components
+- [`.agent/specs/BIBLE_AND_COPYRIGHT.md`](./.agent/specs/BIBLE_AND_COPYRIGHT.md) — `NMV`/`PCB`/`TPV` licensing & copyright governance
+- [`.agent/specs/SECURITY_AND_PRIVACY.md`](./.agent/specs/SECURITY_AND_PRIVACY.md) — CSP, XSS/SQLi protection, Cookie Consent
+- [`.agent/specs/SEO_AND_PERFORMANCE.md`](./.agent/specs/SEO_AND_PERFORMANCE.md) — Persian SEO, JSON-LD, Core Web Vitals
+- [`.agent/specs/PUBLIC_API.md`](./.agent/specs/PUBLIC_API.md) — Public static JSON API `v1` & OpenAPI 3.1 specification
+- [`.agent/ops/AUTOMATION.md`](./.agent/ops/AUTOMATION.md) — Sync pipeline & GitHub Actions workflows
+- [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) — Automated & manual QA guide
+- [`.agent/ops/DEPLOYMENT.md`](./.agent/ops/DEPLOYMENT.md) — GitHub Pages & Secrets setup

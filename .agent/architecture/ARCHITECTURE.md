@@ -1,0 +1,88 @@
+# Technical Architecture — `joycemeyer-fa.github.io`
+
+## 1. Architecture Choice: Zero-Bloat Build-Time SQLite Static Site Generator
+
+| Criterion | Build-Time SQLite + Static HTML on GitHub Pages (Selected) | Hybrid Static + External API Proxy |
+| :--- | :--- | :--- |
+| **Hosting Cost** | $0/month (GitHub Pages + Actions) | $0 free tier / usage-based |
+| **Attack Surface** | Minimal (no runtime DB, no login, no server) | Medium (API keys, CORS, rate limits) |
+| **Build Speed** | < 2 seconds for 740+ content items & 850+ static pages | Similar + proxy deployment |
+| **Dependencies** | Zero runtime npm bloat (Node 22/24/26 native `node:sqlite`, `node:test`, ESM) | Additional framework & proxy tooling |
+| **SEO & Core Web Vitals** | Pre-rendered static HTML, JSON-LD, sitemap, minimal JS | Same for pages; latency on live API calls |
+
+### Why Native Node.js (`node:sqlite` + ESM) Without Heavy Frameworks
+- **Node.js 22.5+ / 24 / 26** ships with built-in **`node:sqlite` (`DatabaseSync`)** including **FTS5** and **prepared statements** — avoiding native `node-gyp` compilation failures across Node versions.
+- Zero external runtime dependencies eliminates supply-chain vulnerabilities and guarantees fast, deterministic GitHub Actions builds.
+- Matches the lightweight static philosophy of `amirargani.github.io` and `amirargani/JoyceMeyer`.
+
+---
+
+## 2. Directory Structure (All English Filenames)
+
+```text
+joycemeyer-fa.github.io/
+├── .agent/                      # English planning & technical docs
+├── .github/workflows/           # sync-and-deploy.yml, ci.yml
+├── config/
+│   ├── site.json                # Site metadata, timezone, basePath, feature flags
+│   ├── categories.json          # Unified 9-category Persian/English taxonomy + keyword rules
+│   ├── bible-books.json         # 66 canonical books (USFM code, Persian name, chapters)
+│   └── bible-permissions.json   # Explicit license status per translation (NMV, PCB, TPV)
+├── db/
+│   ├── migrations/              # Versioned SQL migrations (001_initial.sql)
+│   ├── database.mjs             # SQLite connection, migration runner, FTS5 helpers
+│   └── repositories.mjs         # Parameterized prepared-statement queries
+├── scripts/
+│   ├── sync/
+│   │   ├── persianNormalizer.mjs  # Arabic/Persian char, diacritic, ZWNJ, digit normalization
+│   │   ├── bibleParser.mjs        # Persian Bible reference extractor + Bible.com deep links
+│   │   ├── categorizer.mjs        # Metadata-first + weighted rule-based Persian categorizer
+│   │   ├── sourceAdapter.mjs      # Ingests amirargani/JoyceMeyer JSON archives safely
+│   │   ├── dailySelector.mjs      # Deterministic 7-day daily highlight & verse engine
+│   │   └── runSync.mjs            # CLI entry point for sync + SQLite update
+│   └── build/
+│       ├── htmlUtils.mjs          # Strict HTML escaping, Markdown sanitizer, Persian digits
+│       ├── templates/             # Layout, Header, Footer, Cards, Modals, CookieBanner
+│       ├── pages/                 # Page generators (Home, Lists, Details, Bible, Search, Legal)
+│       ├── searchIndex.mjs        # Generates static Persian client search index JSON
+│       └── buildSite.mjs          # Main static site generator -> dist/
+├── public/
+│   ├── assets/css/styles.css      # Persian RTL design system (Light & Dark Mode)
+│   ├── assets/js/app.js           # Theme, Cookie Consent, Two-Click YouTube, Modals, Daily switcher
+│   ├── assets/js/search.js        # Client-side Persian search, filters, sort, pagination
+│   └── assets/js/bible.js         # Translation selector persistence & interactive Bible navigator
+├── tests/                         # Native node:test unit, integration, security & build tests
+├── data/                          # Generated build-time SQLite DB & persistent daily history
+└── dist/                          # GitHub Pages deploy artifact (gitignored)
+```
+
+---
+
+## 3. Persian RTL Design System
+
+- **HTML Root:** `<html lang="fa" dir="rtl" data-theme="light">` with inline head script to prevent Flash of Wrong Theme (FOUC).
+- **Typography:** **Vazirmatn** (100% locally self-hosted via `public/assets/fonts/Vazirmatn-Variable.woff2` with `<link rel="preload">` and `font-display: swap`, zero Google Fonts network requests) with clean system fallback (`'Vazirmatn', 'Tahoma', system-ui, sans-serif`).
+- **Logical CSS Properties:** Exclusively `margin-inline-start`, `padding-inline-end`, `inset-inline`, `border-inline-start`, `text-align: start` for flawless RTL rendering.
+- **Color Palette:** Calm, high-contrast WCAG 2.1 AA palette:
+  - Light Mode: Warm Alabaster background (`#faf8f5`), crisp white cards (`#ffffff`), deep slate text (`#182230`), serene teal-indigo primary (`#1d5b79`), warm amber/gold accent (`#b47b2b`).
+  - Dark Mode: Deep midnight slate (`#0f1722`), elevated surface (`#182334`), soft ivory text (`#eef2f6`), luminous teal primary (`#56b3d6`), warm gold accent (`#e0a952`).
+- **Bidi Isolation:** `<bdi dir="ltr">` around translation codes (`NMV`, `PCB`, `TPV`), URLs, and Latin identifiers.
+
+---
+
+## 4. Unified Modal System + SEO Detail Pages
+
+Every devotional, post, and video has its own **static SEO URL** (`/devotionals/[slug]/`, `/posts/[slug]/`, `/videos/[slug]/`). In addition, clicking quick-view triggers opens a unified, accessible modal (`role="dialog"`, `aria-modal="true"`):
+- **Video Modal:** Two-click YouTube player (`youtube-nocookie.com`), title, description, category badges, date, original YouTube source link, and link to full detail page. Closing immediately unmounts the `<iframe>` to stop playback.
+- **Devotional / Post Modal:** Full text, date, category, clickable Bible references, source link, copyright notice, and link to detail page.
+- **Bible Modal:** Reference header, translation selector (`NMV`, `PCB`, `TPV`), licensed text (only if `approved`), publisher, copyright notice, and direct `Bible.com` link.
+- **Accessibility:** Focus trap, focus restoration on close, `Escape` key handler, backdrop click, background scroll lock, and `history.pushState` / `popstate` support.
+
+---
+
+## 5. Cookie Consent & Two-Click Privacy Wall
+
+Adapted directly from `amirargani.github.io` and localized to Persian (RTL):
+- **Categories:** `necessary` (always on), `functional` (theme + preferred Bible translation), `analytics` (off by default, no trackers loaded), `external_media` (YouTube embeds & external Bible embeds).
+- **Controls:** Accept All (`پذیرش همه`), Reject Optional (`رد غیرضروری‌ها`), Customize (`تنظیمات اختصاصی`), Save (`ذخیره تنظیمات`), Footer reopen button, and dedicated `/cookies/` page.
+- **Event Bus:** Dispatches `CustomEvent('cookieConsentChanged', { detail })` so all YouTube placeholders and functional preferences update live without reloading.
