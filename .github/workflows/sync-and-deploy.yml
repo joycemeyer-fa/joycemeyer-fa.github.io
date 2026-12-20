@@ -1,0 +1,104 @@
+name: Sync Content & Deploy GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  schedule:
+    # Runs at 20:15 UTC (~23:45/00:15 Asia/Tehran) and 08:15 UTC daily
+    - cron: '15 20 * * *'
+    - cron: '15 8 * * *'
+  repository_dispatch:
+    types: ['content-updated']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: 'pages-build-${{ github.ref }}'
+      cancel-in-progress: true
+    steps:
+      - name: Checkout website repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Checkout upstream content repository (amirargani/JoyceMeyer)
+        uses: actions/checkout@v4
+        with:
+          repository: amirargani/JoyceMeyer
+          path: .content-source
+          token: ${{ secrets.CONTENT_REPO_TOKEN }}
+          fetch-depth: 1
+
+      - name: Verify upstream archive integrity
+        run: |
+          test -s .content-source/data/posts_archive.json
+          test -s .content-source/data/videos_archive.json
+
+      - name: Run SQLite migrations and content sync
+        env:
+          CONTENT_SOURCE_DIR: ${{ github.workspace }}/.content-source
+          CONTENT_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          npm run db:migrate
+          npm run sync
+
+      - name: Build static website for GitHub Pages
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://joycemeyer-fa.github.io' }}
+          BASE_PATH: ${{ vars.BASE_PATH || '' }}
+        run: npm run build
+
+      - name: Run automated unit, security, and build verification tests
+        run: npm test
+
+      - name: Update README.md snapshot and persist if changed
+        if: github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
+        run: |
+          npm run readme
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(readme): auto-update snapshot metrics [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Archive build-time SQLite database snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqlite-snapshot
+          path: data/joycemeyer.sqlite
+          retention-days: 30
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    concurrency:
+      group: 'pages-deploy'
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

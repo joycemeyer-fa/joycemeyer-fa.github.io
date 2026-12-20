@@ -1,0 +1,17 @@
+# Build & runtime outputs
+dist/
+node_modules/
+.content-source/
+
+# Generated SQLite database files (rebuilt deterministically in CI)
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/*.sqlite-journal
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

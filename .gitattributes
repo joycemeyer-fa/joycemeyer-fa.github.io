@@ -1,0 +1,32 @@
+# Auto-detect text files and normalize line endings to LF across macOS, Windows & GitHub Actions
+* text=auto eol=lf
+
+# Markdown, Documentation & Config
+*.md text eol=lf diff=markdown
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+# Mark SQL migrations as detectable SQL in GitHub Linguist
+*.sql text eol=lf linguist-language=SQL linguist-detectable=true
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Source Code & Web Assets
+*.mjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.xml text eol=lf
+*.txt text eol=lf
+
+# Binary Assets
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.sqlite binary
+
+# Mark generated outputs so GitHub diffs & language stats stay clean
+dist/** linguist-generated=true
+data/*.sqlite linguist-generated=true
