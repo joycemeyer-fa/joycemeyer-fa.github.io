@@ -1,0 +1,1828 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDatabase, runMigrations } from '../../db/database.mjs';
+import { escapeHtml } from '../sync/sourceAdapter.mjs';
+import { normalizePersian, toPersianDigits, formatDualDate } from '../sync/persianNormalizer.mjs';
+import { formatDateInTimezone } from '../sync/dailySelector.mjs';
+import { loadCachedFarsiResources, RESOURCE_SOURCES } from '../sync/farsiResourcesSync.mjs';
+import { renderIcon } from './icons.mjs';
+import {
+  renderLayout,
+  renderContentCard,
+  renderTranslationSelector,
+  renderPagination,
+  renderDualDate,
+  withBase,
+  contentUrl,
+  CONTENT_TYPE_LABELS,
+} from './templates.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '../..');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+
+/**
+ * Writes a UTF-8 file after ensuring all parent directories exist.
+ * @param {string} filePath
+ * @param {string} content
+ */
+function writeFileEnsuringDir(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content, 'utf8');
+}
+
+/**
+ * Recursively copies static public assets (CSS, JS, images, fonts) into dist/.
+ * @param {string} src
+ * @param {string} dest
+ */
+function copyDirectoryRecursive(src, dest) {
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDirectoryRecursive(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+/**
+ * Loads all published content enriched with categories, Bible references, and video metadata.
+ */
+function loadEnrichedContents(db) {
+  const rows = db
+    .prepare(`
+      SELECT
+        c.*,
+        vm.youtube_video_id,
+        vm.kind AS video_kind,
+        vm.duration_seconds,
+        vm.duration_text,
+        vm.view_count,
+        vm.playlist_title,
+        cp.copyright_notice_fa
+      FROM contents c
+      LEFT JOIN video_metadata vm ON vm.content_id = c.id
+      LEFT JOIN copyright_permissions cp ON cp.id = c.copyright_permission_id
+      WHERE c.status = 'published'
+      ORDER BY c.published_at DESC, c.id DESC
+    `)
+    .all();
+
+  const catLinks = db
+    .prepare(`
+      SELECT cc.content_id, cat.slug, cat.name_fa, cat.name_en
+      FROM content_categories cc
+      INNER JOIN categories cat ON cat.id = cc.category_id
+      ORDER BY cat.sort_order ASC
+    `)
+    .all();
+
+  const refLinks = db
+    .prepare(`
+      SELECT cbr.content_id, br.id, br.ref_key, br.book_code, br.book_name_fa,
+             br.chapter, br.verse_start, br.verse_end, br.display_fa, br.bible_com_path
+      FROM content_bible_references cbr
+      INNER JOIN bible_references br ON br.id = cbr.bible_reference_id
+    `)
+    .all();
+
+  const catsByContent = new Map();
+  for (const r of catLinks) {
+    if (!catsByContent.has(r.content_id)) catsByContent.set(r.content_id, []);
+    catsByContent.get(r.content_id).push(r);
+  }
+
+  const refsByContent = new Map();
+  for (const r of refLinks) {
+    if (!refsByContent.has(r.content_id)) refsByContent.set(r.content_id, []);
+    refsByContent.get(r.content_id).push(r);
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    categories: catsByContent.get(row.id) || [],
+    bibleReferences: refsByContent.get(row.id) || [],
+  }));
+}
+
+/**
+ * Builds the entire static website into dist/ from the build-time SQLite database.
+ * @param {{ dbPath?: string, distDir?: string, basePath?: string, siteUrl?: string }} [options]
+ */
+export function buildStaticSite(options = {}) {
+  const siteConfig = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'config', 'site.json'), 'utf8')
+  );
+  if (process.env.SITE_URL || options.siteUrl) {
+    siteConfig.siteUrl = options.siteUrl || process.env.SITE_URL;
+  }
+  if (process.env.BASE_PATH !== undefined || options.basePath !== undefined) {
+    siteConfig.basePath = options.basePath ?? process.env.BASE_PATH;
+  }
+
+  const outDir = options.distDir || DIST_DIR;
+  const basePath = siteConfig.basePath || '';
+  const bibleBooks = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'config', 'bible-books.json'), 'utf8')
+  );
+  const farsiResources = loadCachedFarsiResources();
+
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(outDir, { recursive: true });
+  copyDirectoryRecursive(PUBLIC_DIR, outDir);
+
+  // Prevent GitHub Pages Jekyll processing so _files or JSON stay intact
+  writeFileEnsuringDir(path.join(outDir, '.nojekyll'), '');
+
+  const db = openDatabase(options.dbPath);
+  try {
+    runMigrations(db);
+
+    const allContents = loadEnrichedContents(db);
+    const contentById = new Map(allContents.map((c) => [c.id, c]));
+    const seasonCountRow = db
+      .prepare(`SELECT COUNT(DISTINCT playlist_title) AS cnt FROM video_metadata WHERE playlist_title != ''`)
+      .get();
+    const seasonsCount = seasonCountRow?.cnt || 15;
+
+    const categories = db
+      .prepare(`
+        SELECT cat.*, COUNT(DISTINCT c.id) AS item_count
+        FROM categories cat
+        LEFT JOIN content_categories cc ON cc.category_id = cat.id
+        LEFT JOIN contents c ON c.id = cc.content_id AND c.status = 'published'
+        GROUP BY cat.id
+        ORDER BY cat.sort_order ASC
+      `)
+      .all();
+
+    const translations = db
+      .prepare(`
+        SELECT bt.*, bp.rights_holder, bp.license_type, bp.status,
+               bp.allow_full_text_display, bp.allow_sqlite_storage,
+               bp.allow_search_indexing, bp.required_copyright_text, bp.copyright_text_fa
+        FROM bible_translations bt
+        INNER JOIN bible_permissions bp ON bp.translation_code = bt.code
+        WHERE bt.is_active = 1
+        ORDER BY bt.is_default DESC, bt.code ASC
+      `)
+      .all();
+
+    const defaultTranslation = translations.find((t) => t.is_default) || translations[0];
+    const todayIso = formatDateInTimezone(new Date(), siteConfig.timezone);
+
+    // Load 7-day rolling daily highlights & daily Bible verses
+    const dailyHighlightsRows = db
+      .prepare(`SELECT highlight_date, content_id FROM daily_highlights ORDER BY highlight_date ASC`)
+      .all();
+    const dailyHighlights = dailyHighlightsRows
+      .map((row) => {
+        const item = contentById.get(row.content_id);
+        if (!item) return null;
+        return {
+          date: row.highlight_date,
+          publishedAt: item.published_at,
+          publishedAtJalali: formatDualDate(item.published_at).jalali,
+          id: item.id,
+          type: item.content_type,
+          title: item.title,
+          description: item.description,
+          url: contentUrl(basePath, item),
+        };
+      })
+      .filter(Boolean);
+
+    const dailyVersesRows = db
+      .prepare(`
+        SELECT dv.verse_date, br.*
+        FROM daily_bible_verses dv
+        INNER JOIN bible_references br ON br.id = dv.bible_reference_id
+        ORDER BY dv.verse_date ASC
+      `)
+      .all();
+
+    const dailyVerses = dailyVersesRows.map((v) => ({
+      date: v.verse_date,
+      refKey: v.ref_key,
+      bookCode: v.book_code,
+      bookNameFa: v.book_name_fa,
+      chapter: v.chapter,
+      verseStart: v.verse_start,
+      verseEnd: v.verse_end,
+      displayFa: v.display_fa,
+      bibleComPath: v.bible_com_path,
+    }));
+
+    const todayHighlight =
+      dailyHighlights.find((h) => h.date === todayIso) || dailyHighlights[dailyHighlights.length - 1] || null;
+    const todayVerse =
+      dailyVerses.find((v) => v.date === todayIso) || dailyVerses[dailyVerses.length - 1] || null;
+
+    // Export static JSON bundles
+    writeFileEnsuringDir(
+      path.join(outDir, 'data', 'daily-highlights.json'),
+      JSON.stringify(dailyHighlights, null, 2)
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'data', 'daily-verses.json'),
+      JSON.stringify(dailyVerses, null, 2)
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'data', 'bible-translations.json'),
+      JSON.stringify(translations, null, 2)
+    );
+
+    // Static client search index (strictly published content; never unlicensed Bible text)
+    const searchIndex = allContents.map((item) => ({
+      id: item.id,
+      type: item.content_type,
+      title: item.title,
+      description: item.description,
+      date: item.published_at,
+      dateJalali: formatDualDate(item.published_at).jalali,
+      url: contentUrl(basePath, item),
+      categories: item.categories.map((c) => c.slug),
+      categoryNames: item.categories.map((c) => c.name_fa),
+      tNorm: normalizePersian(item.title),
+      dNorm: normalizePersian(`${item.description} ${(item.body_markdown || '').slice(0, 600)}`),
+      cNorm: normalizePersian(item.categories.map((c) => c.name_fa).join(' ')),
+      rNorm: normalizePersian(item.bibleReferences.map((r) => r.display_fa).join(' ')),
+    }));
+    writeFileEnsuringDir(
+      path.join(outDir, 'data', 'search-index.json'),
+      JSON.stringify(searchIndex)
+    );
+
+    const devotionals = allContents.filter((c) => c.content_type === 'devotional');
+    const posts = allContents.filter((c) => c.content_type === 'post' || c.content_type === 'article');
+    const videos = allContents.filter((c) => c.content_type === 'video' || c.content_type === 'short');
+    const sitemapRoutes = [];
+
+    /** Writes a static HTML page to dist/ and registers its canonical route in sitemap.xml. */
+    function writePage(route, html) {
+      sitemapRoutes.push(route);
+      const target =
+        route === '/'
+          ? path.join(outDir, 'index.html')
+          : route.endsWith('.html')
+            ? path.join(outDir, route.replace(/^\/+/, ''))
+            : path.join(outDir, route.replace(/^\/+/, ''), 'index.html');
+      writeFileEnsuringDir(target, html);
+    }
+
+    // ------------------------------------------------------------------------
+    // 1. Landing Page (/)
+    // ------------------------------------------------------------------------
+    const featuredDevotional = devotionals[0] || allContents[0] || null;
+    const homeBody = `
+      <section class="hero-section">
+        <div class="container hero-grid">
+          <div>
+            <span class="badge badge-accent">${renderIcon('sparkles', 14)} به وب‌سایت فارسی جویس مایر خوش آمدید</span>
+            <h1 class="hero-title"><span class="gradient-text">تأملات روزانه، ویدیوها</span> و کلام کتاب مقدس به زبان فارسی</h1>
+            <p class="hero-lead">${escapeHtml(siteConfig.siteDescriptionFa)}</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="${withBase(basePath, '/devotionals/')}">${renderIcon('devotional', 16)} مطالعه تأملات روزانه</a>
+              <a class="btn btn-secondary" href="${withBase(basePath, '/videos/')}">${renderIcon('video', 16)} مشاهده ویدیوها (${toPersianDigits(videos.length)})</a>
+              <a class="btn btn-ghost" href="${withBase(basePath, '/bible/')}">${renderIcon('bible', 16)} کتاب مقدس فارسی</a>
+            </div>
+            <div class="hero-kpis" aria-label="آمار محتوای وب‌سایت">
+              <div class="kpi-tile">
+                <span class="kpi-value" data-live-stat="devotionals">${toPersianDigits(devotionals.length)}</span>
+                <span class="kpi-label">تأمل روزانه فارسی</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-value" data-live-stat="videos">${toPersianDigits(videos.length)}</span>
+                <span class="kpi-label">ویدیو و شورت</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-value" data-live-stat="categories">${toPersianDigits(categories.length)}</span>
+                <span class="kpi-label">موضوع یکپارچه</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-value" data-live-stat="bibleBooks">${toPersianDigits(bibleBooks.length)}</span>
+                <span class="kpi-label">کتاب کتاب مقدس</span>
+              </div>
+            </div>
+          </div>
+          ${
+            featuredDevotional
+              ? `
+            <article class="hero-featured-card">
+              <div class="card-meta" style="margin-bottom:0.5rem;">
+                <span class="badge">تأمل برگزیده</span>
+                ${renderDualDate(featuredDevotional.published_at)}
+              </div>
+              <h2 style="margin:0 0 0.6rem;font-size:1.25rem;">
+                <a href="${escapeHtml(contentUrl(basePath, featuredDevotional))}" style="color:var(--text-primary);">${escapeHtml(featuredDevotional.title)}</a>
+              </h2>
+              <p style="margin:0 0 1.1rem;color:var(--text-secondary);font-size:0.95rem;">${escapeHtml(featuredDevotional.description)}</p>
+              <a class="btn btn-primary btn-sm" href="${escapeHtml(contentUrl(basePath, featuredDevotional))}">${renderIcon('book-open', 15)} ادامه مطالعه</a>
+            </article>
+          `
+              : ''
+          }
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="daily-grid">
+            ${
+              todayHighlight
+                ? `
+              <article id="daily-highlight-card" class="daily-card daily-card-primary" data-date="${escapeHtml(todayHighlight.date)}">
+                <div class="card-meta">
+                  <span class="badge">${renderIcon('sparkles', 14)} الهام روزانه</span>
+                  ${renderDualDate(todayHighlight.publishedAt)}
+                  <span class="badge badge-neutral">${escapeHtml(CONTENT_TYPE_LABELS[todayHighlight.type] || todayHighlight.type)}</span>
+                </div>
+                <h2 style="margin:0;font-size:1.25rem;">
+                  <a data-daily-title href="${escapeHtml(todayHighlight.url)}" style="color:var(--text-primary);">${escapeHtml(todayHighlight.title)}</a>
+                </h2>
+                <p data-daily-excerpt style="margin:0;color:var(--text-secondary);">${escapeHtml(todayHighlight.description)}</p>
+                <div style="margin-top:auto;">
+                  <a data-daily-cta class="btn btn-primary btn-sm" href="${escapeHtml(todayHighlight.url)}">${renderIcon('sparkles', 15)} مشاهده الهام امروز</a>
+                </div>
+              </article>
+            `
+                : ''
+            }
+
+            ${
+              todayVerse
+                ? `
+              <article id="daily-verse-card" class="daily-card daily-card-accent" data-date="${escapeHtml(todayVerse.date)}">
+                <div class="card-meta">
+                  <span class="badge badge-accent">آیه روز</span>
+                  <span data-active-translation-label>${escapeHtml(defaultTranslation.name_fa)} (<bdi dir="ltr">${escapeHtml(defaultTranslation.code)}</bdi>)</span>
+                </div>
+                <h2 data-verse-display style="margin:0;font-size:1.35rem;color:var(--brand-accent);">${escapeHtml(todayVerse.displayFa)}</h2>
+                <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
+                  به احترام حق نشر ترجمه‌های فارسی، متن کامل آیه از طریق لینک رسمی Bible.com قابل مطالعه است.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:auto;">
+                  <button type="button" class="btn btn-primary btn-sm"
+                    data-open-bible-modal
+                    data-ref-display="${escapeHtml(todayVerse.displayFa)}"
+                    data-ref-path="${escapeHtml(todayVerse.bibleComPath)}">${renderIcon('bible', 15)} باز کردن در پنجره کتاب مقدس</button>
+                  <a class="btn btn-secondary btn-sm"
+                    data-bible-path="${escapeHtml(todayVerse.bibleComPath)}"
+                    href="https://www.bible.com/fa/bible/${escapeHtml(defaultTranslation.youversion_version_id)}/${escapeHtml(todayVerse.bibleComPath)}"
+                    target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مطالعه در Bible.com</a>
+                </div>
+              </article>
+            `
+                : ''
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">جدیدترین تأملات روزانه</h2>
+              <p class="section-subtitle">تأملات فارسی همگام‌سازی‌شده به صورت خودکار</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/devotionals/')}">مشاهده همه (${toPersianDigits(devotionals.length)}) ${renderIcon('arrowLeft', 15)}</a>
+          </div>
+          <div class="cards-grid">
+            ${devotionals.slice(0, 6).map((item) => renderContentCard(basePath, item)).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">جدیدترین ویدیوهای یوتیوب</h2>
+              <p class="section-subtitle">برنامه‌های «زندگی شاد روزانه» و ویدیوهای کوتاه با پخش ایمن دو کلیکی</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/videos/')}">مشاهده همه (${toPersianDigits(videos.length)}) ${renderIcon('arrowLeft', 15)}</a>
+          </div>
+          <div class="cards-grid">
+            ${videos.slice(0, 6).map((item) => renderContentCard(basePath, item)).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">موضوعات محبوب</h2>
+              <p class="section-subtitle">دسته‌بندی یکپارچه برای تمام تأملات، مطالب و ویدیوها</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/categories/')}">همه موضوعات ${renderIcon('arrowLeft', 15)}</a>
+          </div>
+          <div class="categories-grid">
+            ${categories
+              .map(
+                (cat) => `
+              <a class="card" href="${withBase(basePath, `/categories/${cat.slug}/`)}" style="text-decoration:none;">
+                <div class="card-meta" style="justify-content:space-between;">
+                  <span class="cat-icon-box">${renderIcon(cat.icon, 19)}</span>
+                  <span class="badge">${toPersianDigits(cat.item_count)} محتوا</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(cat.name_fa)}</h3>
+                <p class="card-excerpt" style="font-size:0.86rem;">${escapeHtml(cat.description_fa)}</p>
+              </a>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">آخرین مطالب و پیام‌ها</h2>
+              <p class="section-subtitle">پیام‌های تشویقی و مطالب کوتاه فارسی</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/posts/')}">مشاهده همه (${toPersianDigits(posts.length)}) ${renderIcon('arrowLeft', 15)}</a>
+          </div>
+          <div class="cards-grid">
+            ${posts.slice(0, 3).map((item) => renderContentCard(basePath, item)).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+
+    writePage(
+      '/',
+      renderLayout({
+        siteConfig,
+        title: '',
+        canonicalPath: '/',
+        activeNav: 'home',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: siteConfig.siteNameFa,
+          url: siteConfig.siteUrl,
+          inLanguage: 'fa',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${siteConfig.siteUrl}/search/?q={search_term_string}`,
+            'query-input': 'required name=search_term_string',
+          },
+        },
+        bodyHtml: homeBody,
+      })
+    );
+
+    // ------------------------------------------------------------------------
+    // 2. Paginated Lists (Devotionals, Posts, Videos)
+    // ------------------------------------------------------------------------
+    function generatePaginatedSection({ items, routeRoot, title, subtitle, navKey, perPage }) {
+      const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+      for (let page = 1; page <= totalPages; page += 1) {
+        const slice = items.slice((page - 1) * perPage, page * perPage);
+        const route = page === 1 ? routeRoot : `${routeRoot}page/${page}/`;
+        const body = `
+          <section class="section">
+            <div class="container">
+              <div class="section-header">
+                <div>
+                  <h1 class="section-title">${escapeHtml(title)}</h1>
+                  <p class="section-subtitle">${escapeHtml(subtitle)} — مجموعاً ${toPersianDigits(items.length)} مورد (صفحه ${toPersianDigits(page)} از ${toPersianDigits(totalPages)})</p>
+                </div>
+              </div>
+              ${
+                slice.length > 0
+                  ? `<div class="cards-grid">${slice.map((item) => renderContentCard(basePath, item)).join('')}</div>`
+                  : `<div class="empty-state">هنوز محتوایی در این بخش ثبت نشده است.</div>`
+              }
+              ${renderPagination(basePath, routeRoot, page, totalPages)}
+            </div>
+          </section>
+        `;
+        writePage(
+          route,
+          renderLayout({
+            siteConfig,
+            title: page === 1 ? title : `${title} - صفحه ${toPersianDigits(page)}`,
+            description: subtitle,
+            canonicalPath: route,
+            activeNav: navKey,
+            bodyHtml: body,
+          })
+        );
+      }
+    }
+
+    generatePaginatedSection({
+      items: devotionals,
+      routeRoot: '/devotionals/',
+      title: 'تأملات روزانه',
+      subtitle: 'آرشیو تأملات فارسی با ارجاعات کتاب مقدس',
+      navKey: 'devotionals',
+      perPage: siteConfig.pagination.devotionalsPerPage,
+    });
+
+    generatePaginatedSection({
+      items: posts,
+      routeRoot: '/posts/',
+      title: 'مطالب و پیام‌ها',
+      subtitle: 'پیام‌های کوتاه و مطالب تشویقی فارسی',
+      navKey: 'posts',
+      perPage: siteConfig.pagination.postsPerPage,
+    });
+
+    generatePaginatedSection({
+      items: videos,
+      routeRoot: '/videos/',
+      title: 'ویدیوها و شورت‌های یوتیوب',
+      subtitle: 'آرشیو کامل ویدیوهای فارسی با پخش ایمن دو کلیکی',
+      navKey: 'videos',
+      perPage: siteConfig.pagination.videosPerPage,
+    });
+
+    // ------------------------------------------------------------------------
+    // 3. Individual SEO Detail Pages (Devotionals, Posts, Videos)
+    // ------------------------------------------------------------------------
+    for (const item of allContents) {
+      const route =
+        item.content_type === 'devotional'
+          ? `/devotionals/${item.slug}/`
+          : item.content_type === 'video' || item.content_type === 'short'
+            ? `/videos/${item.slug}/`
+            : `/posts/${item.slug}/`;
+      const isVideo = item.content_type === 'video' || item.content_type === 'short';
+      const navKey =
+        item.content_type === 'devotional' ? 'devotionals' : isVideo ? 'videos' : 'posts';
+
+      const refsHtml =
+        item.bibleReferences.length > 0
+          ? `
+            <div style="margin-top:1.5rem;">
+              <h2 style="font-size:1rem;margin:0 0 0.6rem;">ارجاعات کتاب مقدس در این مطلب:</h2>
+              <div class="bible-ref-chips">
+                ${item.bibleReferences
+                  .map(
+                    (ref) => `
+                  <button type="button" class="bible-ref-chip"
+                    data-open-bible-modal
+                    data-ref-display="${escapeHtml(ref.display_fa)}"
+                    data-ref-path="${escapeHtml(ref.bible_com_path)}">
+                    ${renderIcon('bible', 14)} ${escapeHtml(ref.display_fa)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+      const sectionLabel =
+        item.content_type === 'devotional'
+          ? 'تأملات روزانه'
+          : isVideo
+            ? 'ویدیوها'
+            : 'مطالب و پیام‌ها';
+      const sectionHref =
+        item.content_type === 'devotional'
+          ? '/devotionals/'
+          : isVideo
+            ? '/videos/'
+            : '/posts/';
+      const primaryCatSlug = item.categories?.[0]?.slug;
+      const relatedItems = primaryCatSlug
+        ? allContents
+            .filter(
+              (other) =>
+                other.id !== item.id && other.categories.some((c) => c.slug === primaryCatSlug)
+            )
+            .slice(0, 3)
+        : [];
+
+      const detailBody = `
+        <section class="section">
+          <div class="container prose-container">
+            <nav class="breadcrumb" aria-label="مسیر صفحه">
+              <a href="${withBase(basePath, '/')}">خانه</a>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <a href="${withBase(basePath, sectionHref)}">${escapeHtml(sectionLabel)}</a>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <span aria-current="page">${escapeHtml(item.title)}</span>
+            </nav>
+
+            <article class="prose-card">
+              <div class="card-meta" style="margin-bottom:0.8rem;">
+                <span class="badge">${escapeHtml(CONTENT_TYPE_LABELS[item.content_type] || item.content_type)}</span>
+                ${renderDualDate(item.published_at)}
+                ${item.categories
+                  .map(
+                    (cat) =>
+                      `<a class="badge badge-neutral" href="${withBase(basePath, `/categories/${cat.slug}/`)}">${escapeHtml(cat.name_fa)}</a>`
+                  )
+                  .join('')}
+              </div>
+
+              <h1 style="margin:0 0 1.2rem;font-size:clamp(1.45rem,2.5vw,1.95rem);line-height:1.4;">${escapeHtml(item.title)}</h1>
+
+              ${
+                isVideo && item.youtube_video_id
+                  ? `<div class="yt-embed-box" data-yt-embed="${escapeHtml(item.youtube_video_id)}" data-yt-title="${escapeHtml(item.title)}" style="margin-bottom:1.35rem;"></div>`
+                  : ''
+              }
+
+              <div class="prose-body">
+                ${item.body_html || `<p>${escapeHtml(item.description)}</p>`}
+              </div>
+
+              ${refsHtml}
+
+              <div class="notice-box" style="margin-top:1.75rem;">
+                <strong>منبع و حق نشر:</strong>
+                <p style="margin:0.35rem 0 0.65rem;">${escapeHtml(item.copyright_notice_fa || 'منبع اصلی: Joyce Meyer Ministries Farsi')}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+                  ${item.devotional_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(item.devotional_url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده تأمل در وب‌سایت اصلی</a>` : ''}
+                  ${item.external_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(item.external_url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده در یوتیوب</a>` : ''}
+                </div>
+              </div>
+            </article>
+          </div>
+          ${
+            relatedItems.length > 0
+              ? `
+            <div class="container" style="margin-top:2.5rem;">
+              <div class="section-header">
+                <h2 class="section-title" style="font-size:1.22rem;">مطالب و ویدیوهای مرتبط</h2>
+              </div>
+              <div class="cards-grid">
+                ${relatedItems.map((rel) => renderContentCard(basePath, rel)).join('')}
+              </div>
+            </div>
+          `
+              : ''
+          }
+        </section>
+      `;
+
+      writePage(
+        route,
+        renderLayout({
+          siteConfig,
+          title: item.title,
+          description: item.description,
+          canonicalPath: route,
+          activeNav: navKey,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': isVideo ? 'VideoObject' : 'Article',
+            headline: item.title,
+            name: item.title,
+            description: item.description,
+            datePublished: item.published_at,
+            inLanguage: 'fa',
+            author: { '@type': 'Person', name: item.author },
+          },
+          bodyHtml: detailBody,
+        })
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Categories Overview & Category Detail Pages
+    // ------------------------------------------------------------------------
+    const categoriesBody = `
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">موضوعات و دسته‌بندی‌ها</h1>
+              <p class="section-subtitle">دسته‌بندی یکپارچه برای تأملات، مطالب و ویدیوهای فارسی</p>
+            </div>
+          </div>
+          <div class="categories-grid">
+            ${categories
+              .map(
+                (cat) => `
+              <a class="card" href="${withBase(basePath, `/categories/${cat.slug}/`)}" style="text-decoration:none;">
+                <div class="card-meta" style="justify-content:space-between;">
+                  <span class="cat-icon-box">${renderIcon(cat.icon, 19)}</span>
+                  <span class="badge">${toPersianDigits(cat.item_count)} محتوا</span>
+                </div>
+                <h2 class="card-title">${escapeHtml(cat.name_fa)}</h2>
+                <p class="card-excerpt">${escapeHtml(cat.description_fa)}</p>
+              </a>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+    writePage(
+      '/categories/',
+      renderLayout({
+        siteConfig,
+        title: 'موضوعات',
+        canonicalPath: '/categories/',
+        activeNav: 'categories',
+        bodyHtml: categoriesBody,
+      })
+    );
+
+    for (const cat of categories) {
+      const catItems = allContents.filter((c) => c.categories.some((cc) => cc.slug === cat.slug));
+      const route = `/categories/${cat.slug}/`;
+      const body = `
+        <section class="section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <h1 class="section-title">${escapeHtml(cat.name_fa)}</h1>
+                <p class="section-subtitle">${escapeHtml(cat.description_fa)} (${toPersianDigits(catItems.length)} محتوا)</p>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, `/search/?category=${cat.slug}`)}">فیلتر پیشرفته در جستجو</a>
+            </div>
+            <div class="cards-grid">
+              ${catItems.slice(0, 36).map((item) => renderContentCard(basePath, item)).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+      writePage(
+        route,
+        renderLayout({
+          siteConfig,
+          title: cat.name_fa,
+          description: cat.description_fa,
+          canonicalPath: route,
+          activeNav: 'categories',
+          bodyHtml: body,
+        })
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. Bible Section (/bible/ & /bible/[usfm]/)
+    // ------------------------------------------------------------------------
+    const refsByBook = new Map();
+    const allRefs = db
+      .prepare(`
+        SELECT br.*, COUNT(cbr.content_id) AS linked_count
+        FROM bible_references br
+        LEFT JOIN content_bible_references cbr ON cbr.bible_reference_id = br.id
+        GROUP BY br.id
+        ORDER BY br.chapter ASC, br.verse_start ASC
+      `)
+      .all();
+
+    for (const r of allRefs) {
+      if (!refsByBook.has(r.book_code)) refsByBook.set(r.book_code, []);
+      refsByBook.get(r.book_code).push(r);
+    }
+
+    const otBooks = bibleBooks.filter((b) => b.testament === 'OT');
+    const ntBooks = bibleBooks.filter((b) => b.testament === 'NT');
+
+    const bibleBody = `
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">کتاب مقدس فارسی و یکپارچه‌سازی Bible.com</h1>
+              <p class="section-subtitle">انتخاب ترجمه فارسی، مرور ۶۶ کتاب کتاب مقدس و مشاهده تأملات مرتبط با هر آیه</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.75rem;">
+            <h2 style="font-size:1.1rem;margin:0 0 0.75rem;">انتخاب ترجمه فارسی (<bdi dir="ltr">NMV · PCB · TPV</bdi>)</h2>
+            ${renderTranslationSelector(translations)}
+          </div>
+
+          <div class="notice-box notice-box-warning" style="margin-bottom:1.5rem;">
+            <strong>احترام به حق نشر کتاب مقدس:</strong>
+            متن کامل هیچ ترجمه‌ای بدون مجوز رسمی ناشر در پایگاه داده ذخیره یا نمایش داده نمی‌شود. با انتخاب هر کتاب یا آیه، لینک مستقیم به نسخه منتخب در <a href="https://www.bible.com/fa/bible/" target="_blank" rel="noopener noreferrer">Bible.com</a> همراه با تأملات مرتبط نمایش داده می‌شود.
+          </div>
+
+          <div class="filter-bar" style="margin-bottom:1.75rem;">
+            <label class="sr-only" for="bible-book-filter">جستجوی سریع نام کتاب مقدس</label>
+            <input id="bible-book-filter" type="search" placeholder="جستجوی سریع نام کتاب (مثلاً: یوحنا، مزامیر، رومیان، فیلیپیان)..." autocomplete="off" style="width:100%;">
+          </div>
+
+          <h2 style="font-size:1.2rem;margin:0 0 0.9rem;">عهد جدید (۲۷ کتاب)</h2>
+          <div class="books-grid" style="margin-bottom:2rem;">
+            ${ntBooks
+              .map((b) => {
+                const count = (refsByBook.get(b.usfm) || []).length;
+                return `<a class="book-tile" data-book-name="${escapeHtml(b.nameFa)}" href="${withBase(basePath, `/bible/${b.usfm.toLowerCase()}/`)}">
+                  <span>${escapeHtml(b.nameFa)}</span>
+                  <span class="badge ${count > 0 ? 'badge-accent' : 'badge-neutral'}">${toPersianDigits(count > 0 ? count : b.chapters)}</span>
+                </a>`;
+              })
+              .join('')}
+          </div>
+
+          <h2 style="font-size:1.2rem;margin:0 0 0.9rem;">عهد عتیق (۳۹ کتاب)</h2>
+          <div class="books-grid">
+            ${otBooks
+              .map((b) => {
+                const count = (refsByBook.get(b.usfm) || []).length;
+                return `<a class="book-tile" data-book-name="${escapeHtml(b.nameFa)}" href="${withBase(basePath, `/bible/${b.usfm.toLowerCase()}/`)}">
+                  <span>${escapeHtml(b.nameFa)}</span>
+                  <span class="badge ${count > 0 ? 'badge-accent' : 'badge-neutral'}">${toPersianDigits(count > 0 ? count : b.chapters)}</span>
+                </a>`;
+              })
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+    writePage(
+      '/bible/',
+      renderLayout({
+        siteConfig,
+        title: 'کتاب مقدس فارسی',
+        canonicalPath: '/bible/',
+        activeNav: 'bible',
+        bodyHtml: bibleBody,
+      })
+    );
+
+    for (const book of bibleBooks) {
+      const bookRefs = refsByBook.get(book.usfm) || [];
+      const linkedContents = allContents.filter((c) =>
+        c.bibleReferences.some((r) => r.book_code === book.usfm)
+      );
+      const route = `/bible/${book.usfm.toLowerCase()}/`;
+
+      const chaptersHtml = Array.from({ length: book.chapters }, (_, i) => i + 1)
+        .map(
+          (ch) => `
+          <a class="page-link"
+            data-bible-path="${escapeHtml(book.usfm)}.${ch}"
+            href="https://www.bible.com/fa/bible/${escapeHtml(defaultTranslation.youversion_version_id)}/${escapeHtml(book.usfm)}.${ch}"
+            target="_blank" rel="noopener noreferrer"
+            title="مطالعه فصل ${toPersianDigits(ch)} در Bible.com">${toPersianDigits(ch)}</a>
+        `
+        )
+        .join('');
+
+      const bookBody = `
+        <section class="section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <h1 class="section-title">کتاب ${escapeHtml(book.nameFa)}</h1>
+                <p class="section-subtitle">${toPersianDigits(book.chapters)} فصل · ${toPersianDigits(bookRefs.length)} ارجاع ثبت‌شده در تأملات و ویدیوها</p>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/bible/')}">بازگشت به فهرست کتاب‌ها</a>
+            </div>
+
+            <div style="margin-bottom:1.5rem;">
+              ${renderTranslationSelector(translations)}
+            </div>
+
+            <h2 style="font-size:1.1rem;margin:0 0 0.75rem;">مطالعه فصل‌ها در Bible.com</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:2rem;">
+              ${chaptersHtml}
+            </div>
+
+            ${
+              bookRefs.length > 0
+                ? `
+              <h2 style="font-size:1.1rem;margin:0 0 0.75rem;">آیات ارجاع‌شده از کتاب ${escapeHtml(book.nameFa)}</h2>
+              <div class="bible-ref-chips" style="margin-bottom:2rem;">
+                ${bookRefs
+                  .map(
+                    (ref) => `
+                  <button type="button" class="bible-ref-chip"
+                    data-open-bible-modal
+                    data-ref-display="${escapeHtml(ref.display_fa)}"
+                    data-ref-path="${escapeHtml(ref.bible_com_path)}">
+                    ${renderIcon('bible', 14)} ${escapeHtml(ref.display_fa)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            `
+                : ''
+            }
+
+            ${
+              linkedContents.length > 0
+                ? `
+              <h2 style="font-size:1.15rem;margin:0 0 1rem;">تأملات و ویدیوهای مرتبط با ${escapeHtml(book.nameFa)}</h2>
+              <div class="cards-grid">
+                ${linkedContents.slice(0, 12).map((item) => renderContentCard(basePath, item)).join('')}
+              </div>
+            `
+                : `<div class="empty-state">هنوز تأملی با ارجاع مستقیم به کتاب ${escapeHtml(book.nameFa)} ثبت نشده است.</div>`
+            }
+          </div>
+        </section>
+      `;
+
+      writePage(
+        route,
+        renderLayout({
+          siteConfig,
+          title: `کتاب مقدس: ${book.nameFa}`,
+          canonicalPath: route,
+          activeNav: 'bible',
+          bodyHtml: bookBody,
+        })
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. Global Search Page (/search/)
+    // ------------------------------------------------------------------------
+    const searchBody = `
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">جستجوی سراسری</h1>
+              <p class="section-subtitle">جستجوی هوشمند فارسی در تأملات، مطالب، ویدیوها، موضوعات و ارجاعات کتاب مقدس</p>
+            </div>
+          </div>
+
+          <form id="global-search-form" class="filter-bar" role="search">
+            <label class="sr-only" for="search-q">عبارت جستجو</label>
+            <div class="search-input-wrap">
+              <input id="search-q" type="search" name="q" placeholder="مثلاً: آرامش، بخشش، یوحنا، ایمان..." autocomplete="off" data-live-search-input>
+              <div class="live-search-dropdown" data-live-search-dropdown role="listbox" hidden></div>
+            </div>
+            <select id="search-type" name="type" aria-label="فیلتر نوع محتوا">
+              <option value="all">همه نوع محتوا</option>
+              <option value="devotional">تأملات روزانه</option>
+              <option value="post">مطالب و پیام‌ها</option>
+              <option value="video">ویدیوها</option>
+              <option value="short">ویدیوهای کوتاه</option>
+            </select>
+            <select id="search-category" name="category" aria-label="فیلتر موضوع">
+              <option value="all">همه موضوعات</option>
+              ${categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name_fa)}</option>`).join('')}
+            </select>
+            <select id="search-sort" name="sort" aria-label="مرتب‌سازی">
+              <option value="relevance">مرتبط‌ترین</option>
+              <option value="date_desc">جدیدترین</option>
+              <option value="date_asc">قدیمی‌ترین</option>
+            </select>
+            <button type="submit" class="btn btn-primary">${renderIcon('search', 16)} جستجو</button>
+          </form>
+
+          <p id="search-summary" style="color:var(--text-secondary);margin-bottom:1rem;font-weight:600;"></p>
+          <div id="search-results"></div>
+          <div id="search-pagination" class="pagination"></div>
+        </div>
+      </section>
+    `;
+    writePage(
+      '/search/',
+      renderLayout({
+        siteConfig,
+        title: 'جستجو',
+        canonicalPath: '/search/',
+        extraScripts: ['/assets/js/search.js'],
+        bodyHtml: searchBody,
+      })
+    );
+
+    // ------------------------------------------------------------------------
+    // 6b. Official Farsi Resources (/resources/, /audiobooks/, /ebooks/, /audio/, /airing-schedule/)
+    // ------------------------------------------------------------------------
+    const resourceSections = [
+      {
+        route: '/audiobooks/',
+        title: 'کتاب‌های صوتی فارسی',
+        subtitle: 'فهرست کتاب‌های صوتی رسمی از tv.joycemeyer.org/farsi/audiobooks/',
+        sourceUrl: RESOURCE_SOURCES.audiobooks,
+        icon: 'headphones',
+        items: farsiResources.audiobooks || [],
+      },
+      {
+        route: '/ebooks/',
+        title: 'کتاب‌های الکترونیکی (E-Books)',
+        subtitle: 'فهرست کتاب‌های الکترونیکی رسمی از tv.joycemeyer.org/farsi/ebooks/',
+        sourceUrl: RESOURCE_SOURCES.ebooks,
+        icon: 'book-open',
+        items: farsiResources.ebooks || [],
+      },
+      {
+        route: '/audio/',
+        title: 'آرشیو صوتی برنامه‌ها',
+        subtitle: 'فهرست فایل‌های صوتی رسمی از tv.joycemeyer.org/farsi/audio/',
+        sourceUrl: RESOURCE_SOURCES.audio,
+        icon: 'headphones',
+        items: farsiResources.audio || [],
+      },
+    ];
+
+    const resourcesHubBody = `
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">منابع رسمی فارسی (کتاب، صوت و جدول پخش)</h1>
+              <p class="section-subtitle">همگام‌سازی خودکار فهرست کتاب‌های صوتی، کتاب‌های الکترونیکی، آرشیو صوتی و جدول پخش شبکه‌ها از وب‌سایت رسمی</p>
+            </div>
+          </div>
+
+          <div class="categories-grid" style="margin-bottom:2rem;">
+            ${resourceSections
+              .map(
+                (sec) => `
+              <a class="card" href="${withBase(basePath, sec.route)}" style="text-decoration:none;">
+                <div class="card-meta" style="justify-content:space-between;">
+                  <span class="cat-icon-box">${renderIcon(sec.icon, 19)}</span>
+                  <span class="badge">${toPersianDigits(sec.items.length)} مورد</span>
+                </div>
+                <h2 class="card-title">${escapeHtml(sec.title)}</h2>
+                <p class="card-excerpt" style="font-size:0.86rem;">${escapeHtml(sec.subtitle)}</p>
+              </a>
+            `
+              )
+              .join('')}
+            <a class="card" href="${withBase(basePath, '/airing-schedule/')}" style="text-decoration:none;">
+              <div class="card-meta" style="justify-content:space-between;">
+                <span class="cat-icon-box">${renderIcon('tv', 19)}</span>
+                <span class="badge">${toPersianDigits((farsiResources.airingSchedule?.channels || []).length)} شبکه</span>
+              </div>
+              <h2 class="card-title">جدول زمان پخش برنامه‌ها</h2>
+              <p class="card-excerpt" style="font-size:0.86rem;">ساعات پخش برنامه‌های فارسی جویس مایر از شبکه‌های ماهواره‌ای</p>
+            </a>
+          </div>
+
+          <div class="notice-box notice-box-warning">
+            <strong>احترام به حق نشر:</strong>
+            هیچ فایل صوتی یا کتابی روی این وب‌سایت بازمیزبانی نمی‌شود؛ تمامی دکمه‌ها مستقیماً به صفحات و منابع رسمی <bdi dir="ltr">tv.joycemeyer.org/farsi</bdi> متصل هستند.
+          </div>
+        </div>
+      </section>
+    `;
+
+    writePage(
+      '/resources/',
+      renderLayout({
+        siteConfig,
+        title: 'منابع رسمی فارسی',
+        canonicalPath: '/resources/',
+        activeNav: 'resources',
+        bodyHtml: resourcesHubBody,
+      })
+    );
+
+    for (const sec of resourceSections) {
+      const secBody = `
+        <section class="section">
+          <div class="container">
+            <nav class="breadcrumb" aria-label="مسیر صفحه">
+              <a href="${withBase(basePath, '/')}">خانه</a>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <a href="${withBase(basePath, '/resources/')}">منابع فارسی</a>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <span aria-current="page">${escapeHtml(sec.title)}</span>
+            </nav>
+
+            <div class="section-header">
+              <div>
+                <h1 class="section-title">${escapeHtml(sec.title)}</h1>
+                <p class="section-subtitle">${escapeHtml(sec.subtitle)} (${toPersianDigits(sec.items.length)} مورد)</p>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="${escapeHtml(sec.sourceUrl)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} صفحه رسمی در tv.joycemeyer.org</a>
+            </div>
+
+            ${
+              sec.items.length > 0
+                ? `<div class="cards-grid">${sec.items
+                    .map(
+                      (item) => `
+                  <article class="card">
+                    <div class="card-meta">
+                      <span class="cat-icon-box">${renderIcon(sec.icon, 17)}</span>
+                      <span class="badge">منبع رسمی</span>
+                    </div>
+                    <h2 class="card-title">${escapeHtml(item.title)}</h2>
+                    ${item.subtitle ? `<p class="card-excerpt">${escapeHtml(item.subtitle)}</p>` : '<p class="card-excerpt">در دسترس از طریق صفحه رسمی جویس مایر فارسی</p>'}
+                    <div class="card-actions">
+                      <a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده / دریافت از منبع رسمی</a>
+                    </div>
+                  </article>
+                `
+                    )
+                    .join('')}</div>`
+                : `<div class="empty-state">فهرست در همگام‌سازی بعدی از <a href="${escapeHtml(sec.sourceUrl)}" target="_blank" rel="noopener noreferrer">صفحه رسمی</a> دریافت می‌شود.</div>`
+            }
+          </div>
+        </section>
+      `;
+
+      writePage(
+        sec.route,
+        renderLayout({
+          siteConfig,
+          title: sec.title,
+          description: sec.subtitle,
+          canonicalPath: sec.route,
+          activeNav: 'resources',
+          bodyHtml: secBody,
+        })
+      );
+    }
+
+    const scheduleChannels = farsiResources.airingSchedule?.channels || [];
+    const scheduleBody = `
+      <section class="section">
+        <div class="container prose-container">
+          <nav class="breadcrumb" aria-label="مسیر صفحه">
+            <a href="${withBase(basePath, '/')}">خانه</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <a href="${withBase(basePath, '/resources/')}">منابع فارسی</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">جدول زمان پخش برنامه‌ها</span>
+          </nav>
+
+          <article class="prose-card">
+            <div class="section-header" style="margin-bottom:1rem;">
+              <div>
+                <h1 class="section-title">${renderIcon('tv', 22)} جدول زمان پخش برنامه‌ها</h1>
+                <p class="section-subtitle">${escapeHtml(farsiResources.airingSchedule?.intro || 'برنامه پخش تلویزیونی تعالیم جویس مایر به زبان فارسی')}</p>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="${escapeHtml(RESOURCE_SOURCES.airingSchedule)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} منبع رسمی</a>
+            </div>
+
+            ${
+              scheduleChannels.length > 0
+                ? `<div class="info-pillars-grid">${scheduleChannels
+                    .map(
+                      (ch) => `
+                  <div class="pillar-card">
+                    <h3>${renderIcon('tv', 17)} <bdi dir="ltr">${escapeHtml(ch.name)}</bdi></h3>
+                    <p style="margin:0 0 0.5rem;font-size:0.88rem;color:var(--text-primary);direction:ltr;text-align:left;">${escapeHtml(ch.schedule)}</p>
+                    ${ch.satellite ? `<p style="margin:0;font-size:0.8rem;color:var(--text-muted);direction:ltr;text-align:left;">${escapeHtml(ch.satellite)}</p>` : ''}
+                  </div>
+                `
+                    )
+                    .join('')}</div>`
+                : `<div class="empty-state">اطلاعات جدول پخش در همگام‌سازی بعدی به‌روزرسانی می‌شود.</div>`
+            }
+
+            <div class="notice-box" style="margin-top:1rem;">
+              ساعات پخش به صورت خودکار از <a href="${escapeHtml(RESOURCE_SOURCES.airingSchedule)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">tv.joycemeyer.org/farsi/airing-schedule/</bdi></a> همگام‌سازی می‌شوند.
+            </div>
+          </article>
+        </div>
+      </section>
+    `;
+
+    writePage(
+      '/airing-schedule/',
+      renderLayout({
+        siteConfig,
+        title: 'جدول زمان پخش برنامه‌ها',
+        canonicalPath: '/airing-schedule/',
+        activeNav: 'resources',
+        bodyHtml: scheduleBody,
+      })
+    );
+
+    // ------------------------------------------------------------------------
+    // 7. Static Info, Legal, Copyright, Cookie Settings, and 404 Pages
+    // ------------------------------------------------------------------------
+    const staticPages = [
+      {
+        route: '/about-joyce-meyer/',
+        nav: 'about-jm',
+        title: 'درباره جویس مایر',
+        html: `
+          <div class="about-jm-hero">
+            <figure class="about-jm-portrait" style="margin:0;">
+              <img src="${withBase(basePath, '/assets/images/joyce-meyer-editorial.jpg')}" alt="تصویر هنری از جویس مایر در حال مطالعه کتاب مقدس" loading="eager">
+            </figure>
+            <div>
+              <span class="badge badge-accent">${renderIcon('user', 14)} معلم کتاب مقدس و نویسنده مسیحی</span>
+              <h1 style="margin:0.6rem 0 0.75rem;font-size:clamp(1.45rem,2.6vw,1.95rem);line-height:1.4;">درباره جویس مایر <bdi dir="ltr" style="display:inline-block;white-space:nowrap;font-weight:700;font-size:0.85em;color:var(--text-secondary);">(Joyce Meyer)</bdi></h1>
+              <p style="margin:0;color:var(--text-secondary);">
+                جویس مایر (متولد ۴ ژوئن ۱۹۴۳ در سنت لوئیس، میسوری) یکی از شناخته‌شده‌ترین معلمان کاربردی کتاب مقدس، سخنرانان و نویسندگان مسیحی در جهان است. تعالیم او به زبان ساده، شفاف و ملموس به مردم کمک می‌کند تا اصول کلام خدا را در چالش‌های واقعی زندگی روزمره به کار بگیرند.
+              </p>
+            </div>
+          </div>
+
+          <h2>داستان زندگی و مسیر خدمت</h2>
+          <p>
+            جویس مایر دوران کودکی بسیار دشواری را پشت سر گذاشت و سال‌ها با زخم‌های عاطفی، ترس و احساس ناارزشمندی دست‌وپنجه نرم کرد. تجربهٔ عمیق او از فیض، شفا و آزادی در عیسی مسیح، پایهٔ اصلی پیام‌های او شد: این‌که گذشتهٔ هیچ انسانی نمی‌تواند آینده‌ای را که خدا برای او در نظر دارد محدود کند.
+          </p>
+          <p>
+            او در سال ۱۹۸۵ سازمان <strong>Joyce Meyer Ministries</strong> را بنیان‌گذاری کرد و امروز تعالیم او از طریق تلویزیون، رادیو، یوتیوب و تأملات روزانه به ده‌ها زبان از جمله <strong>زبان فارسی</strong> در دسترس میلیون‌ها نفر در سراسر جهان است.
+          </p>
+
+          <div class="info-pillars-grid">
+            <div class="pillar-card">
+              <h3>${renderIcon('video', 18)} زندگی شاد روزانه</h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
+                برنامهٔ بین‌المللی <bdi dir="ltr">Enjoying Everyday Life</bdi> که با دوبله و ترجمه فارسی در <span data-live-stat="seasons">${toPersianDigits(seasonsCount)}</span> فصل و <span data-live-stat="videos">${toPersianDigits(videos.length)}</span> قسمت و ویدیوی کوتاه، تعالیم کاربردی درباره ایمان، آرامش و رشد روحانی ارائه می‌دهد.
+              </p>
+            </div>
+            <div class="pillar-card">
+              <h3>${renderIcon('heart', 18)} سازمان دست امید</h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
+                بازوی بشردوستانه <bdi dir="ltr">Hand of Hope</bdi> که در زمینهٔ تأمین غذا برای کودکان گرسنه، آب آشامیدنی سالم، خدمات پزشکی و حمایت از آسیب‌دیدگان بحران‌ها فعالیت می‌کند.
+              </p>
+            </div>
+            <div class="pillar-card">
+              <h3>${renderIcon('devotional', 18)} کتاب‌ها و تأملات روزانه</h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
+                بیش از ۱۳۰ عنوان کتاب از جمله «میدان نبرد ذهن» (<bdi dir="ltr">Battlefield of the Mind</bdi>) که به ده‌ها زبان ترجمه شده و میلیون‌ها نسخه از آن منتشر شده است.
+              </p>
+            </div>
+          </div>
+
+          <h2>محورهای اصلی تعالیم جویس مایر</h2>
+          <ul>
+            <li><strong>تجدید ذهن و قدرت افکار:</strong> غلبه بر نگرانی، ناامیدی و الگوهای فکری منفی با حقیقت کلام خدا.</li>
+            <li><strong>بخشش و شفای درونی:</strong> رهایی از تلخی، شرمساری و زخم‌های گذشته از طریق فیض الهی.</li>
+            <li><strong>هویت در مسیح:</strong> شناخت ارزش حقیقی انسان در چشمان خداوند و رشد اعتمادبه‌نفس سالم.</li>
+            <li><strong>ایمان کاربردی در زندگی روزمره:</strong> دعا، شکرگزاری، خویشتن‌داری و ساختن روابط سالم در خانواده و جامعه.</li>
+          </ul>
+
+          <h2>شبکه‌ها و صفحات رسمی فارسی جویس مایر</h2>
+          <div class="social-icon-row" role="group" aria-label="شبکه‌ها و صفحات رسمی فارسی جویس مایر">
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.officialFarsiUrl)}" target="_blank" rel="noopener noreferrer" aria-label="وب‌سایت رسمی فارسی" title="وب‌سایت رسمی فارسی">${renderIcon('globe', 20)}</a>
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.youtubeChannelUrl)}" target="_blank" rel="noopener noreferrer" aria-label="یوتیوب رسمی فارسی" title="یوتیوب رسمی فارسی">${renderIcon('video', 20)}</a>
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.instagramUrl)}" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام فارسی" title="اینستاگرام فارسی">${renderIcon('instagram', 20)}</a>
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.facebookUrl)}" target="_blank" rel="noopener noreferrer" aria-label="فیسبوک فارسی" title="فیسبوک فارسی">${renderIcon('facebook', 20)}</a>
+          </div>
+
+          <div class="notice-box notice-box-warning" style="margin-top:1.5rem;">
+            <strong>اطلاعیه شفافیت و استقلال:</strong> این وب‌سایت یک پروژه مستقل و غیرتجاری برای دسترس‌پذیر کردن آرشیو فارسی است و به صورت رسمی وابسته به <bdi dir="ltr">Joyce Meyer Ministries</bdi> نیست.
+          </div>
+        `,
+      },
+      {
+        route: '/about/',
+        nav: '',
+        title: 'درباره این وب‌سایت',
+        html: `
+          <h1>درباره وب‌سایت <bdi dir="ltr" style="display:inline-block;white-space:nowrap;">joycemeyer-fa.github.io</bdi></h1>
+          <p>این وب‌سایت یک پلتفرم استاتیک، سریع و کاملاً خودکار بر بستر <bdi dir="ltr">GitHub Pages</bdi> است که آرشیو فارسی تأملات روزانه، مطالب، ویدیوهای یوتیوب و ارجاعات کتاب مقدس را به صورت منظم و قابل جستجو در اختیار فارسی‌زبانان قرار می‌دهد.</p>
+          <div class="info-pillars-grid">
+            <div class="pillar-card">
+              <h3>${renderIcon('sparkles', 18)} همگام‌سازی خودکار</h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">محتوا به صورت منظم و خودکار از آرشیو ساختاریافته فارسی خوانده، اعتبارسنجی و دسته‌بندی می‌شود.</p>
+            </div>
+            <div class="pillar-card">
+              <h3>${renderIcon('bible', 18)} کتاب مقدس و جستجوی فارسی</h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">پشتیبانی از ۶۶ کتاب کتاب مقدس با لینک مستقیم به <bdi dir="ltr">Bible.com</bdi> و جستجوی هوشمند سازگار با نگارش فارسی.</p>
+            </div>
+            <div class="pillar-card">
+              <h3>${renderIcon('shield', 18)} حریم خصوصی و شفافیت</h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">بدون تبلیغات، بدون ردیاب کاربری، بدون پنل مدیریت و با روش دو کلیکی برای پخش ویدیوهای یوتیوب.</p>
+            </div>
+          </div>
+          <p>در حال حاضر این آرشیو به صورت خودکار شامل <strong data-live-stat="devotionals">${toPersianDigits(devotionals.length)}</strong> تأمل روزانه، <strong data-live-stat="posts">${toPersianDigits(posts.length)}</strong> مطلب و <strong data-live-stat="videos">${toPersianDigits(videos.length)}</strong> ویدیو و شورت فارسی است (مجموعاً <strong data-live-stat="total">${toPersianDigits(allContents.length)}</strong> محتوا).</p>
+          <h2>کانال‌ها و منابع رسمی</h2>
+          <div class="social-icon-row" role="group" aria-label="کانال‌ها و منابع رسمی">
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.officialFarsiUrl)}" target="_blank" rel="noopener noreferrer" aria-label="وب‌سایت رسمی فارسی" title="وب‌سایت رسمی فارسی">${renderIcon('globe', 20)}</a>
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.youtubeChannelUrl)}" target="_blank" rel="noopener noreferrer" aria-label="یوتیوب رسمی فارسی" title="یوتیوب رسمی فارسی">${renderIcon('video', 20)}</a>
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.instagramUrl)}" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام فارسی" title="اینستاگرام فارسی">${renderIcon('instagram', 20)}</a>
+            <a class="social-icon-btn" href="${escapeHtml(siteConfig.facebookUrl)}" target="_blank" rel="noopener noreferrer" aria-label="فیسبوک فارسی" title="فیسبوک فارسی">${renderIcon('facebook', 20)}</a>
+          </div>
+        `,
+      },
+      {
+        route: '/copyright/',
+        nav: '',
+        title: 'حق نشر و مجوزها',
+        html: `
+          <h1>حق نشر، منابع و مجوزها</h1>
+          <div class="notice-box notice-box-warning" style="margin-bottom:1.25rem;">
+            <strong>اطلاعیه استقلال:</strong> این وب‌سایت یک پروژه مستقل و غیرتجاری است و هیچ وابستگی رسمی به <bdi dir="ltr">Joyce Meyer Ministries</bdi> ندارد.
+          </div>
+          <h2>۱. حقوق وب‌سایت و کد منبع</h2>
+          <p>کد، ساختار فنی و طراحی این پلتفرم متعلق به پروژه <bdi dir="ltr">joycemeyer-fa.github.io</bdi> است.</p>
+          <h2>۲. محتوای جویس مایر</h2>
+          <p>تمامی حقوق معنوی تأملات، تعالیم و پیام‌های اصلی متعلق به <bdi dir="ltr">Joyce Meyer Ministries</bdi> است. در هر صفحه لینک مستقیم به منبع اصلی (<bdi dir="ltr">tv.joycemeyer.org/farsi</bdi>) ذکر شده است.</p>
+          <h2>۳. ویدیوهای یوتیوب</h2>
+          <p>هیچ ویدیویی دانلود یا بازمیزبانی نمی‌شود. تمامی ویدیوها منحصراً از طریق پخش‌کننده رسمی یوتیوب (<bdi dir="ltr">youtube-nocookie.com</bdi>) و پس از رضایت کاربر پخش می‌شوند.</p>
+          <h2>۴. ترجمه‌های فارسی کتاب مقدس</h2>
+          <div class="info-pillars-grid">
+            ${translations
+              .map(
+                (t) => `
+              <div class="pillar-card">
+                <h3 style="justify-content:space-between;">
+                  <span>${escapeHtml(t.name_fa)}</span>
+                  <bdi dir="ltr" class="badge">${escapeHtml(t.code)}</bdi>
+                </h3>
+                <p style="margin:0 0 0.45rem;font-size:0.84rem;color:var(--text-secondary);"><strong>ناشر:</strong> ${escapeHtml(t.publisher)}</p>
+                <p style="margin:0 0 0.45rem;font-size:0.82rem;color:var(--text-secondary);">${escapeHtml(t.copyright_text_fa)}</p>
+                <p style="margin:0;font-size:0.76rem;color:var(--text-muted);"><bdi dir="ltr">${escapeHtml(t.required_copyright_text)}</bdi></p>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+          <h2>۵. تماس برای درخواست‌های حقوقی و حذف محتوا</h2>
+          <p>در صورت وجود هرگونه پرسش یا درخواست اصلاح/حذف مربوط به حق نشر، لطفاً از طریق صفحه <a href="${withBase(basePath, '/contact/')}">تماس با ما</a> اقدام کنید تا در کوتاه‌ترین زمان بررسی شود.</p>
+        `,
+      },
+      {
+        route: '/privacy/',
+        nav: '',
+        title: 'حریم خصوصی',
+        html: `
+          <h1>سیاست حریم خصوصی</h1>
+          <p>این وب‌سایت با رویکرد «حریم خصوصی در طراحی» (Privacy by Design) و بدون پنل مدیریت، سیستم ورود کاربر یا ردیاب تبلیغاتی ساخته شده است:</p>
+          <ul>
+            <li><strong>میزبانی استاتیک (GitHub Pages):</strong> تمامی صفحات به صورت استاتیک میزبانی می‌شوند و هیچ پایگاه داده کاربری یا ثبت‌نامی وجود ندارد.</li>
+            <li>
+              <strong>روش دو کلیکی یوتیوب (حفاظت از حریم خصوصی در ویدیوها):</strong>
+              برای جلوگیری از انتقال ناخواسته آدرس IP یا تنظیم کوکی توسط یوتیوب/گوگل، هنگام باز کردن صفحه هیچ پخش‌کننده‌ای به صورت خودکار بارگذاری نمی‌شود. پخش‌کننده رسمی با حالت حریم خصوصی پیشرفته (<bdi dir="ltr">youtube-nocookie.com</bdi>) تنها زمانی بارگذاری می‌شود که شما به صورت آگاهانه روی <strong>«نمایش این ویدیو»</strong> (بارگذاری یک‌باره) کلیک کنید یا گزینه <strong>«رسانه‌های خارجی (یوتیوب)»</strong> را در تنظیمات کوکی فعال نمایید. این رضایت در هر زمان قابل لغو است.
+            </li>
+            <li><strong>فونت فارسی (<bdi dir="ltr">Vazirmatn</bdi>):</strong> فونت وزیرمتن به صورت کامل و محلی (<bdi dir="ltr">Self-Hosted WOFF2</bdi>) در همین وب‌سایت میزبانی می‌شود و هیچ درخواستی به سرورهای خارجی گوگل (<bdi dir="ltr">Google Fonts</bdi>) ارسال نمی‌گردد.</li>
+            <li><strong>حافظه مرورگر (<bdi dir="ltr">localStorage</bdi>):</strong> وضعیت رضایت کوکی شما (ضروری) و در صورت موافقت با دسته «عملکردی»، حالت روشن/تاریک و ترجمه منتخب کتاب مقدس تنها در مرورگر خودتان ذخیره می‌شود.</li>
+            <li><strong>لینک‌های <bdi dir="ltr">Bible.com</bdi>:</strong> ارجاعات کتاب مقدس به صورت لینک مستقیم هستند و پیش از کلیک شما هیچ داده‌ای به سرورهای خارجی ارسال نمی‌شود.</li>
+          </ul>
+          <p style="margin-top:1.25rem;"><a class="btn btn-primary btn-sm" href="${withBase(basePath, '/cookies/')}">مدیریت و تغییر تنظیمات کوکی‌ها</a></p>
+        `,
+      },
+      {
+        route: '/cookies/',
+        nav: '',
+        title: 'تنظیمات کوکی‌ها',
+        html: `
+          <h1>مدیریت کوکی‌ها و رضایت حریم خصوصی</h1>
+          <p>در این بخش می‌توانید تنظیمات کوکی و بارگذاری رسانه‌های خارجی را در هر زمان تغییر دهید.</p>
+          <div id="cookie-page-form" class="cookie-options-panel" style="border:0;margin-top:1rem;">
+            <label class="cookie-option-row is-disabled">
+              <span><strong>ضروری (همیشه فعال)</strong><br><small>ذخیره وضعیت انتخاب حریم خصوصی شما.</small></span>
+              <input type="checkbox" class="toggle-switch" role="switch" checked disabled>
+            </label>
+            <label class="cookie-option-row">
+              <span><strong>عملکردی</strong><br><small>ذخیره حالت روشن/تاریک و ترجمه منتخب کتاب مقدس.</small></span>
+              <input type="checkbox" class="toggle-switch" role="switch" data-consent-toggle="functional">
+            </label>
+            <label class="cookie-option-row is-disabled">
+              <span><strong>آمار (غیرفعال)</strong><br><small>در حال حاضر هیچ ابزار ردیابی فعال نیست.</small></span>
+              <input type="checkbox" class="toggle-switch" role="switch" data-consent-toggle="analytics" disabled>
+            </label>
+            <label class="cookie-option-row">
+              <span><strong>رسانه‌های خارجی (یوتیوب)</strong><br><small>اجازه بارگذاری خودکار پخش‌کننده رسمی یوتیوب.</small></span>
+              <input type="checkbox" class="toggle-switch" role="switch" data-consent-toggle="external_media">
+            </label>
+            <div class="cookie-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-cookie-action="accept-all">پذیرش همه</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cookie-action="save-custom">ذخیره تنظیمات انتخابی</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cookie-action="reject-optional">رد غیرضروری‌ها</button>
+            </div>
+          </div>
+        `,
+      },
+      {
+        route: '/imprint/',
+        nav: '',
+        title: 'شناسنامه و اطلاعات حقوقی',
+        html: `
+          <h1>شناسنامه و اطلاعات حقوقی</h1>
+          <p>وب‌سایت <bdi dir="ltr">joycemeyer-fa.github.io</bdi> یک پروژه غیرتجاری، اطلاعاتی و مستقل به زبان فارسی است که به صورت استاتیک بر بستر <bdi dir="ltr">GitHub Pages</bdi> ارائه می‌شود.</p>
+          <h2>منبع داده‌ها و استقلال پروژه</h2>
+          <ul>
+            <li>تمامی مطالب و ویدیوها به صورت خودکار از آرشیو فارسی به‌روزرسانی و اعتبارسنجی می‌شوند.</li>
+            <li>این وب‌سایت وابستگی رسمی به <bdi dir="ltr">Joyce Meyer Ministries</bdi>، یوتیوب یا ناشران کتاب مقدس ندارد.</li>
+          </ul>
+          <h2>مسئولیت لینک‌های خارجی</h2>
+          <p>صفحات این وب‌سایت شامل لینک‌هایی به منابع خارجی (<bdi dir="ltr">tv.joycemeyer.org</bdi>، <bdi dir="ltr">youtube.com</bdi> و <bdi dir="ltr">bible.com</bdi>) هستند که مسئولیت محتوای آن‌ها بر عهدهٔ ارائه‌دهندگان اصلی آن‌هاست.</p>
+          <p>برای ارتباط مستقیم یا درخواست‌های حقوقی، از صفحه <a href="${withBase(basePath, '/contact/')}">تماس با ما</a> استفاده کنید.</p>
+        `,
+      },
+      {
+        route: '/contact/',
+        nav: '',
+        title: 'تماس با ما و درباره سازنده',
+        html: `
+          <h1>تماس با ما و درباره سازنده</h1>
+
+          <div class="notice-box" style="margin-bottom:1.5rem;">
+            <h2 style="margin:0 0 0.5rem;font-size:1.1rem;color:var(--text-primary);">درباره من و هدف از ساخت این وب‌سایت</h2>
+            <p style="margin:0 0 0.65rem;">
+              من <strong>امیر ارگانی</strong> (<bdi dir="ltr">Amir Argani</bdi>)، مهندس نرم‌افزار و متخصص علوم داده (<bdi dir="ltr">Data Science &amp; AI</bdi>) مقیم آلمان هستم. علاقه من به ساخت سیستم‌های خودکار، تمیز و قابل اعتماد باعث شد این پلتفرم را به صورت کاملاً مستقل و غیرتجاری طراحی کنم.
+            </p>
+            <p style="margin:0 0 0.85rem;">
+              <strong>هدف من از این وب‌سایت</strong> این است که تأملات روزانه، ویدیوها، کتاب‌های صوتی و الکترونیکی و ارجاعات کتاب مقدس به زبان فارسی در فضایی مدرن، سریع، بدون تبلیغات و با احترام کامل به حریم خصوصی و حق نشر، به‌صورت خودکار و همیشگی در دسترس فارسی‌زبانان سراسر جهان قرار بگیرد.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+              <a class="btn btn-primary btn-sm" href="https://linkedin.com/in/amir-argani" target="_blank" rel="noopener noreferrer">${renderIcon('linkedin', 15)} ارتباط در لینکدین</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/amirargani" target="_blank" rel="noopener noreferrer">${renderIcon('github', 15)} گیت‌هاب (<bdi dir="ltr">GitHub</bdi>)</a>
+              <a class="btn btn-secondary btn-sm" href="https://amirargani.github.io/" target="_blank" rel="noopener noreferrer">${renderIcon('globe', 15)} وب‌سایت شخصی (<bdi dir="ltr">amirargani.github.io</bdi>)</a>
+            </div>
+          </div>
+
+          <p>برای ارسال پیشنهادها، گزارش خطای فنی یا پرسش‌های مربوط به حق نشر و درخواست حذف محتوا می‌توانید از طریق راه‌های زیر در ارتباط باشید:</p>
+          <div class="info-pillars-grid">
+            <div class="pillar-card">
+              <h3>${renderIcon('code', 18)} گیت‌هاب وب‌سایت</h3>
+              <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--text-secondary);">ثبت گزارش خطا، پیشنهاد بهبود یا پیگیری مسائل حقوقی از طریق مخزن عمومی وب‌سایت.</p>
+              <a class="btn btn-primary btn-sm" href="${escapeHtml(siteConfig.websiteRepo)}/issues" target="_blank" rel="noopener noreferrer">ثبت پیام در گیت‌هاب ${renderIcon('external', 13)}</a>
+            </div>
+            <div class="pillar-card">
+              <h3>${renderIcon('shield', 18)} منابع رسمی</h3>
+              <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--text-secondary);">برای ارتباط مستقیم با سازمان رسمی جویس مایر به وب‌سایت رسمی مراجعه کنید.</p>
+              <a class="btn btn-secondary btn-sm" href="${escapeHtml(siteConfig.officialFarsiUrl)}" target="_blank" rel="noopener noreferrer">وب‌سایت رسمی فارسی ${renderIcon('external', 13)}</a>
+            </div>
+          </div>
+        `,
+      },
+    ];
+
+    for (const p of staticPages) {
+      writePage(
+        p.route,
+        renderLayout({
+          siteConfig,
+          title: p.title,
+          canonicalPath: p.route,
+          activeNav: p.nav,
+          bodyHtml: `<section class="section"><div class="container prose-container"><article class="prose-card prose-body">${p.html}</article></div></section>`,
+        })
+      );
+    }
+
+    // 404 page (excluded from sitemap)
+    writeFileEnsuringDir(
+      path.join(outDir, '404.html'),
+      renderLayout({
+        siteConfig,
+        title: 'صفحه یافت نشد (۴۰۴)',
+        canonicalPath: '/404.html',
+        bodyHtml: `
+          <section class="section">
+            <div class="container prose-container">
+              <div class="empty-state">
+                <h1 style="margin:0 0 0.6rem;font-size:2rem;">۴۰۴ — صفحه مورد نظر یافت نشد</h1>
+                <p style="margin:0 0 1.25rem;">ممکن است آدرس تغییر کرده باشد یا صفحه حذف شده باشد.</p>
+                <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+                  <a class="btn btn-primary" href="${withBase(basePath, '/')}">بازگشت به صفحه اصلی</a>
+                  <a class="btn btn-secondary" href="${withBase(basePath, '/search/')}">جستجو در وب‌سایت</a>
+                </div>
+              </div>
+            </div>
+          </section>
+        `,
+      })
+    );
+
+    // ------------------------------------------------------------------------
+    // 8. Public Read-Only Static JSON API (/api/v1/*.json) & Live Tester (/api/)
+    // ------------------------------------------------------------------------
+    const apiVersion = '1.0.0';
+    const generatedAt = new Date().toISOString();
+    const apiBaseUrl = `${siteConfig.siteUrl.replace(/\/+$/, '')}/api/v1`;
+
+    const serializeItem = (item) => ({
+      id: item.id,
+      type: item.content_type,
+      slug: item.slug,
+      title: item.title,
+      description: item.description,
+      author: item.author,
+      publishedAt: item.published_at,
+      publishedAtJalali: formatDualDate(item.published_at).jalali,
+      url: `${siteConfig.siteUrl.replace(/\/+$/, '')}${contentUrl('', item)}`,
+      externalUrl: item.external_url || null,
+      devotionalUrl: item.devotional_url || null,
+      categories: item.categories.map((c) => ({ slug: c.slug, nameFa: c.name_fa, nameEn: c.name_en })),
+      bibleReferences: item.bibleReferences.map((r) => ({
+        refKey: r.ref_key,
+        bookCode: r.book_code,
+        displayFa: r.display_fa,
+        bibleComPath: r.bible_com_path,
+      })),
+      ...(item.youtube_video_id
+        ? {
+            video: {
+              youtubeVideoId: item.youtube_video_id,
+              kind: item.video_kind,
+              durationSeconds: item.duration_seconds,
+              durationText: item.duration_text,
+              viewCount: item.view_count,
+              playlistTitle: item.playlist_title || null,
+              embedUrl: `https://www.youtube-nocookie.com/embed/${item.youtube_video_id}`,
+            },
+          }
+        : {}),
+    });
+
+    const apiEndpoints = [
+      { path: '/api/v1/meta.json', label: 'اطلاعات نسخه، آمار و فهرست Endpointها' },
+      { path: '/api/v1/daily.json', label: 'الهام روزانه و آیه روز (پنجره ۷ روزه)' },
+      { path: '/api/v1/devotionals.json', label: `فهرست همه تأملات روزانه (${toPersianDigits(devotionals.length)})` },
+      { path: '/api/v1/posts.json', label: `فهرست همه مطالب و پیام‌ها (${toPersianDigits(posts.length)})` },
+      { path: '/api/v1/videos.json', label: `فهرست همه ویدیوها و شورت‌ها (${toPersianDigits(videos.length)})` },
+      { path: '/api/v1/categories.json', label: `موضوعات و دسته‌بندی‌ها (${toPersianDigits(categories.length)})` },
+      { path: '/api/v1/bible/translations.json', label: 'ترجمه‌های فارسی کتاب مقدس و وضعیت مجوز (NMV, PCB, TPV)' },
+      { path: '/api/v1/bible/books.json', label: 'فهرست ۶۶ کتاب کتاب مقدس فارسی و تعداد ارجاعات' },
+      { path: '/api/v1/resources.json', label: 'منابع رسمی فارسی (کتاب صوتی، کتاب الکترونیکی، صوت، جدول پخش)' },
+      { path: '/api/v1/search-index.json', label: `فهرست جستجوی نرمال‌سازی‌شده فارسی (${toPersianDigits(searchIndex.length)})` },
+      { path: '/api/v1/openapi.json', label: 'مشخصات استاندارد OpenAPI 3.1' },
+    ];
+
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'meta.json'),
+      JSON.stringify(
+        {
+          name: 'joycemeyer-fa.github.io Public Static API',
+          version: apiVersion,
+          apiPrefix: '/api/v1',
+          baseUrl: apiBaseUrl,
+          generatedAt,
+          timezone: siteConfig.timezone,
+          readOnly: true,
+          cors: '*',
+          counts: {
+            total: allContents.length,
+            devotionals: devotionals.length,
+            posts: posts.length,
+            videos: videos.length,
+            seasons: seasonsCount,
+            categories: categories.length,
+            bibleBooks: bibleBooks.length,
+          },
+          attribution: {
+            independentProject: true,
+            joyceMeyerRights: 'All original devotional and teaching rights belong to Joyce Meyer Ministries.',
+            bibleRights: 'No unlicensed Bible full text is served; references link to official Bible.com pages.',
+          },
+          endpoints: apiEndpoints.map((e) => `${siteConfig.siteUrl.replace(/\/+$/, '')}${e.path}`),
+        },
+        null,
+        2
+      )
+    );
+
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'devotionals.json'),
+      JSON.stringify({ version: apiVersion, generatedAt, count: devotionals.length, items: devotionals.map(serializeItem) })
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'posts.json'),
+      JSON.stringify({ version: apiVersion, generatedAt, count: posts.length, items: posts.map(serializeItem) })
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'videos.json'),
+      JSON.stringify({ version: apiVersion, generatedAt, count: videos.length, items: videos.map(serializeItem) })
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'categories.json'),
+      JSON.stringify(
+        {
+          version: apiVersion,
+          generatedAt,
+          count: categories.length,
+          items: categories.map((c) => ({
+            slug: c.slug,
+            nameFa: c.name_fa,
+            nameEn: c.name_en,
+            descriptionFa: c.description_fa,
+            itemCount: c.item_count,
+            url: `${siteConfig.siteUrl.replace(/\/+$/, '')}/categories/${c.slug}/`,
+          })),
+        },
+        null,
+        2
+      )
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'daily.json'),
+      JSON.stringify(
+        {
+          version: apiVersion,
+          generatedAt,
+          timezone: siteConfig.timezone,
+          today: todayIso,
+          dailyHighlights,
+          dailyBibleVerses: dailyVerses,
+        },
+        null,
+        2
+      )
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'bible', 'translations.json'),
+      JSON.stringify(
+        {
+          version: apiVersion,
+          generatedAt,
+          note: 'Full Scripture text is never served unless license status is explicitly approved.',
+          items: translations.map((t) => ({
+            code: t.code,
+            nameFa: t.name_fa,
+            nameEn: t.name_en,
+            publisher: t.publisher,
+            youversionVersionId: t.youversion_version_id,
+            bibleComUrl: t.bible_com_url,
+            licenseStatus: t.status,
+            allowFullTextDisplay: Boolean(t.allow_full_text_display),
+            requiredCopyrightText: t.required_copyright_text,
+          })),
+        },
+        null,
+        2
+      )
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'bible', 'books.json'),
+      JSON.stringify(
+        {
+          version: apiVersion,
+          generatedAt,
+          count: bibleBooks.length,
+          items: bibleBooks.map((b) => ({
+            usfm: b.usfm,
+            nameFa: b.nameFa,
+            testament: b.testament,
+            chapters: b.chapters,
+            linkedReferencesCount: (refsByBook.get(b.usfm) || []).length,
+            url: `${siteConfig.siteUrl.replace(/\/+$/, '')}/bible/${b.usfm.toLowerCase()}/`,
+          })),
+        },
+        null,
+        2
+      )
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'resources.json'),
+      JSON.stringify({ version: apiVersion, generatedAt, ...farsiResources }, null, 2)
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'search-index.json'),
+      JSON.stringify({ version: apiVersion, generatedAt, count: searchIndex.length, items: searchIndex })
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'openapi.json'),
+      JSON.stringify(
+        {
+          openapi: '3.1.0',
+          info: {
+            title: 'joycemeyer-fa.github.io Public Static API',
+            version: apiVersion,
+            description:
+              'Read-only static JSON API hosted on GitHub Pages for Persian devotionals, posts, YouTube videos, categories, daily highlights, and licensed Bible reference metadata.',
+          },
+          servers: [{ url: siteConfig.siteUrl.replace(/\/+$/, '') }],
+          paths: Object.fromEntries(
+            apiEndpoints
+              .filter((e) => !e.path.endsWith('openapi.json'))
+              .map((e) => [
+                e.path,
+                {
+                  get: {
+                    summary: e.label,
+                    responses: {
+                      200: {
+                        description: 'Successful JSON response',
+                        content: { 'application/json': { schema: { type: 'object' } } },
+                      },
+                    },
+                  },
+                },
+              ])
+          ),
+        },
+        null,
+        2
+      )
+    );
+
+    const apiPageBody = `
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="badge"><bdi dir="ltr">REST JSON API · v${escapeHtml(apiVersion)}</bdi></span>
+              <h1 class="section-title" style="margin-top:0.5rem;">رابط برنامه‌نویسی عمومی (Public API) و تست زنده</h1>
+              <p class="section-subtitle">دسترسی رایگان، فقط-خواندنی (Read-Only) و بدون نیاز به API Key برای توسعه‌دهندگان روی GitHub Pages CDN</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} OpenAPI 3.1 JSON</a>
+          </div>
+
+          <div class="api-console" style="margin-bottom:2rem;">
+            <div class="filter-bar" style="margin:0;padding:0.75rem;">
+              <label class="sr-only" for="api-endpoint-select">انتخاب Endpoint</label>
+              <select id="api-endpoint-select" style="flex:1;min-width:240px;">
+                ${apiEndpoints
+                  .map(
+                    (e) =>
+                      `<option value="${escapeHtml(e.path)}">${escapeHtml(e.path)} — ${escapeHtml(e.label)}</option>`
+                  )
+                  .join('')}
+              </select>
+              <button id="api-run-btn" type="button" class="btn btn-primary btn-sm">${renderIcon('send', 14)} ارسال درخواست زنده</button>
+              <button id="api-copy-url-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی URL</button>
+              <button id="api-copy-curl-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('code', 14)} کپی cURL</button>
+              <button id="api-copy-json-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی JSON</button>
+            </div>
+
+            <div class="api-url-bar" dir="ltr">
+              <span class="api-method-pill">GET</span>
+              <span id="api-url-preview"></span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+              <span id="api-status-badge" class="badge badge-neutral">آماده تست</span>
+              <span id="api-response-meta" style="font-size:0.82rem;color:var(--text-muted);"></span>
+            </div>
+
+            <pre id="api-response-output" class="api-output-pre">در حال بارگذاری...</pre>
+          </div>
+
+          <div class="prose-card" style="margin-bottom:2rem;overflow-x:auto;">
+            <h2 style="margin:0 0 1rem;font-size:1.2rem;">فهرست Endpointهای نسخه <bdi dir="ltr">v1</bdi></h2>
+            <table class="api-endpoint-table">
+              <thead>
+                <tr>
+                  <th>متد</th>
+                  <th>مسیر (Endpoint)</th>
+                  <th>توضیحات</th>
+                  <th>تست</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${apiEndpoints
+                  .map(
+                    (e) => `
+                  <tr>
+                    <td><span class="api-method-pill">GET</span></td>
+                    <td><bdi dir="ltr"><code>${escapeHtml(e.path)}</code></bdi></td>
+                    <td>${escapeHtml(e.label)}</td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" data-api-quick-endpoint="${escapeHtml(e.path)}">${renderIcon('play', 13)} تست زنده</button></td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice-box notice-box-warning">
+            <strong>شرایط استفاده و حق نشر API:</strong>
+            استفاده از این API برای پروژه‌های غیرتجاری با ذکر منبع اصلی (<bdi dir="ltr">Joyce Meyer Ministries Farsi</bdi> و ناشران کتاب مقدس) آزاد است. هیچ متن کامل بدون مجوز کتاب مقدس در خروجی API قرار نمی‌گیرد و ویدیوها تنها با شناسه رسمی یوتیوب ارائه می‌شوند.
+          </div>
+        </div>
+      </section>
+    `;
+
+    writePage(
+      '/api/',
+      renderLayout({
+        siteConfig,
+        title: 'رابط برنامه‌نویسی عمومی (API v1)',
+        description: 'مستندات و تست زنده API استاتیک JSON برای توسعه‌دهندگان.',
+        canonicalPath: '/api/',
+        extraScripts: ['/assets/js/apiExplorer.js'],
+        bodyHtml: apiPageBody,
+      })
+    );
+
+    // ------------------------------------------------------------------------
+    // 9. Sitemap & Robots.txt
+    // ------------------------------------------------------------------------
+    const siteBase = siteConfig.siteUrl.replace(/\/+$/, '');
+    const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapRoutes
+  .map((r) => `  <url><loc>${escapeHtml(`${siteBase}${r}`)}</loc></url>`)
+  .join('\n')}
+</urlset>
+`;
+    writeFileEnsuringDir(path.join(outDir, 'sitemap.xml'), sitemapXml);
+    writeFileEnsuringDir(
+      path.join(outDir, 'robots.txt'),
+      `User-agent: *\nAllow: /\nSitemap: ${siteBase}/sitemap.xml\n`
+    );
+
+    return {
+      totalPages: sitemapRoutes.length + 1,
+      devotionals: devotionals.length,
+      posts: posts.length,
+      videos: videos.length,
+      searchIndexCount: searchIndex.length,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const result = buildStaticSite();
+  console.log('Static site generated successfully:', result);
+}

@@ -1,0 +1,967 @@
+/**
+ * Client-side controller for Joyce Meyer Farsi Website.
+ * Handles:
+ * - Light/Dark theme persistence (respecting functional cookie consent)
+ * - GDPR-oriented Persian Cookie Consent Manager (adapted from amirargani.github.io)
+ * - Two-Click YouTube privacy wall (youtube-nocookie.com only after consent)
+ * - Unified Accessible Modal System (Video, Devotional, Post, Bible)
+ * - Bible Translation Selector persistence (NMV default)
+ * - Midnight Daily Highlight & Daily Bible Verse switcher
+ * - Mobile RTL Navigation Drawer
+ */
+
+(function () {
+  const CONSENT_KEY = 'jmfa_cookie_consent_v1';
+  const THEME_KEY = 'jmfa_theme_v1';
+  const BIBLE_PREF_KEY = 'jmfa_bible_translation_v1';
+  const BASE_PATH = document.documentElement.dataset.basePath || '';
+  const SITE_TIMEZONE = document.documentElement.dataset.timezone || 'Asia/Tehran';
+
+  const DEFAULT_CONSENT = {
+    necessary: true,
+    functional: false,
+    analytics: false,
+    external_media: false,
+    updatedAt: null,
+  };
+
+  let bibleTranslationsCache = null;
+  let lastFocusedElement = null;
+
+  /* --------------------------------------------------------------------------
+     Utilities
+     -------------------------------------------------------------------------- */
+
+  /** Safely parses a JSON string and returns fallback on error or empty input. */
+  function safeJsonParse(raw, fallback) {
+    try {
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  /** Escapes HTML special characters to prevent XSS in dynamic client-rendered markup. */
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /**
+   * Spawns a glassmorphic toast notification inspired by amirargani.github.io.
+   * @param {string} message
+   * @param {'success' | 'reject'} [type]
+   */
+  function showToast(message, type = 'success') {
+    const existing = document.getElementById('cookie-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'cookie-toast';
+    toast.className = `cookie-toast ${type}`;
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.innerHTML = `
+      <div class="cookie-toast-content">
+        <svg class="cookie-toast-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 0 0-7.07 17.07A10 10 0 0 0 19 19a10 10 0 0 0 3-7c0-2-1-3-2-4a3 3 0 0 1-3.5-3.5C16 3.5 15 2 12 2zm-4.5 11a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 7.5 13zm2-5a1.2 1.2 0 1 1 1.2-1.2A1.2 1.2 0 0 1 9.5 8zm3.5 8.5a1.8 1.8 0 1 1 1.8-1.8 1.8 1.8 0 0 1-1.8 1.8zm0-5.5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm3.5 3a1.2 1.2 0 1 1 1.2-1.2 1.2 1.2 0 0 1-1.2 1.2z"/>
+        </svg>
+        <span class="cookie-toast-text">${escapeHtml(message)}</span>
+      </div>
+      <button type="button" class="cookie-toast-close" aria-label="بستن اعلان">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    `;
+
+    document.body.appendChild(toast);
+
+    const dismiss = () => {
+      toast.classList.remove('show');
+      window.setTimeout(() => toast.remove(), 350);
+    };
+
+    toast.querySelector('.cookie-toast-close')?.addEventListener('click', dismiss);
+    window.requestAnimationFrame(() => toast.classList.add('show'));
+    window.setTimeout(dismiss, 4200);
+  }
+
+  /* --------------------------------------------------------------------------
+     Cookie Consent Manager
+     -------------------------------------------------------------------------- */
+
+  /** Reads the saved cookie consent object from localStorage, or null if not yet set. */
+  function getConsent() {
+    const stored = safeJsonParse(localStorage.getItem(CONSENT_KEY), null);
+    if (!stored) return null;
+    return { ...DEFAULT_CONSENT, ...stored, necessary: true };
+  }
+
+  /** Persists user cookie consent, enforces preference revocation, broadcasts change event, and shows toast. */
+  function saveConsent(partial, toastMessage, toastType = 'success') {
+    const next = {
+      ...DEFAULT_CONSENT,
+      ...partial,
+      necessary: true,
+      updatedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(CONSENT_KEY, JSON.stringify(next));
+
+    // Respect functional preference revocation
+    if (!next.functional) {
+      localStorage.removeItem(THEME_KEY);
+      localStorage.removeItem(BIBLE_PREF_KEY);
+    }
+
+    const banner = document.getElementById('cookie-banner');
+    if (banner) banner.hidden = true;
+
+    syncConsentCheckboxes(next);
+    window.dispatchEvent(new CustomEvent('cookieConsentChanged', { detail: next }));
+    if (toastMessage) showToast(toastMessage, toastType);
+  }
+
+  /** Synchronizes all cookie toggle switches across the banner and /cookies/ page with saved state. */
+  function syncConsentCheckboxes(consent) {
+    const state = consent || DEFAULT_CONSENT;
+    document.querySelectorAll('[data-consent-toggle]').forEach((input) => {
+      const key = input.dataset.consentToggle;
+      if (input.disabled) {
+        input.checked = false;
+      } else if (key && key in state) {
+        input.checked = Boolean(state[key]);
+      }
+    });
+  }
+
+  /** Initializes cookie banner visibility and attaches accept, reject, save, and reopen handlers. */
+  function initCookieConsent() {
+    const banner = document.getElementById('cookie-banner');
+    const panel = document.getElementById('cookie-options-panel');
+    const existing = getConsent();
+
+    syncConsentCheckboxes(existing || DEFAULT_CONSENT);
+    if (banner && !existing) {
+      banner.hidden = false;
+    }
+
+    document.querySelectorAll('[data-cookie-action="accept-all"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const analyticsEnabled = Boolean(
+          document.querySelector('[data-consent-toggle="analytics"]:not(:disabled)')
+        );
+        saveConsent(
+          { functional: true, analytics: analyticsEnabled, external_media: true },
+          'همه کوکی‌های فعال با موفقیت پذیرفته شدند.',
+          'success'
+        );
+      });
+    });
+
+    document.querySelectorAll('[data-cookie-action="reject-optional"]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        saveConsent(
+          { functional: false, analytics: false, external_media: false },
+          'تنها کوکی‌های ضروری فعال باقی ماندند.',
+          'reject'
+        )
+      );
+    });
+
+    document.querySelectorAll('[data-cookie-action="save-custom"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const scope = btn.closest('#cookie-banner, #cookie-page-form') || document;
+        const functional = Boolean(
+          scope.querySelector('[data-consent-toggle="functional"]')?.checked
+        );
+        const analytics = Boolean(
+          scope.querySelector('[data-consent-toggle="analytics"]')?.checked
+        );
+        const external_media = Boolean(
+          scope.querySelector('[data-consent-toggle="external_media"]')?.checked
+        );
+        const allOff = !functional && !analytics && !external_media;
+        saveConsent(
+          { functional, analytics, external_media },
+          'تنظیمات حریم خصوصی شما با موفقیت ذخیره شد.',
+          allOff ? 'reject' : 'success'
+        );
+      });
+    });
+
+    document.querySelectorAll('[data-cookie-action="open-settings"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if (banner) {
+          e.preventDefault();
+          syncConsentCheckboxes(getConsent() || DEFAULT_CONSENT);
+          banner.hidden = false;
+          banner.focus?.();
+        }
+      });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Light & Dark Theme Switcher
+     -------------------------------------------------------------------------- */
+
+  const SUN_SVG =
+    '<svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>';
+  const MOON_SVG =
+    '<svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+  /** Applies light or dark theme to the document root and optionally persists it under functional consent. */
+  function applyTheme(theme, persist = true) {
+    document.documentElement.dataset.theme = theme;
+    const toggleBtn = document.getElementById('theme-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.setAttribute(
+        'aria-label',
+        theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'
+      );
+      toggleBtn.innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
+    }
+    const consent = getConsent();
+    if (persist && (!consent || consent.functional)) {
+      localStorage.setItem(THEME_KEY, theme);
+    }
+  }
+
+  /** Initializes the header Light/Dark mode toggle button. */
+  function initThemeToggle() {
+    const current = document.documentElement.dataset.theme || 'light';
+    applyTheme(current, false);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Mobile RTL Drawer
+     -------------------------------------------------------------------------- */
+
+  /** Initializes the responsive RTL mobile navigation drawer with Escape and backdrop closing. */
+  function initMobileDrawer() {
+    const openBtn = document.getElementById('mobile-menu-open');
+    const closeBtn = document.getElementById('mobile-menu-close');
+    const drawer = document.getElementById('mobile-drawer');
+    const backdrop = document.getElementById('mobile-drawer-backdrop');
+    if (!openBtn || !drawer || !backdrop) return;
+
+    const setOpen = (isOpen) => {
+      drawer.classList.toggle('is-open', isOpen);
+      backdrop.classList.toggle('is-open', isOpen);
+      drawer.setAttribute('aria-hidden', String(!isOpen));
+      openBtn.setAttribute('aria-expanded', String(isOpen));
+      document.body.classList.toggle('modal-open', isOpen);
+      if (isOpen) {
+        closeBtn?.focus();
+      } else {
+        openBtn.focus();
+      }
+    };
+
+    openBtn.addEventListener('click', () => setOpen(true));
+    closeBtn?.addEventListener('click', () => setOpen(false));
+    backdrop.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+        setOpen(false);
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Two-Click YouTube Embeds (youtube-nocookie.com)
+     -------------------------------------------------------------------------- */
+
+  /** Mounts the official privacy-enhanced YouTube player iframe (youtube-nocookie.com). */
+  function mountYouTubeIframe(container, videoId, title) {
+    const safeId = String(videoId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!safeId) return;
+    container.innerHTML = `<iframe
+      src="https://www.youtube-nocookie.com/embed/${safeId}?autoplay=1&rel=0"
+      title="${escapeHtml(title || 'YouTube Video')}"
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>`;
+  }
+
+  /** Renders the two-click privacy consent placeholder or mounts YouTube directly if already consented. */
+  function renderYouTubeConsentWall(container, videoId, title) {
+    const consent = getConsent();
+    if (consent && consent.external_media) {
+      mountYouTubeIframe(container, videoId, title);
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="yt-consent-wall">
+        <span class="badge">محافظت از حریم خصوصی (یوتیوب)</span>
+        <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
+          برای حفاظت از حریم خصوصی شما، پخش‌کننده رسمی یوتیوب تنها پس از تأیید شما بارگذاری می‌شود.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;justify-content:center;">
+          <button type="button" class="btn btn-primary btn-sm" data-yt-once>نمایش این ویدیو</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-yt-always>پذیرش همیشگی ویدیوها</button>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('[data-yt-once]')?.addEventListener('click', () => {
+      mountYouTubeIframe(container, videoId, title);
+    });
+
+    container.querySelector('[data-yt-always]')?.addEventListener('click', () => {
+      const current = getConsent() || DEFAULT_CONSENT;
+      saveConsent(
+        { ...current, external_media: true },
+        'نمایش ویدیوهای یوتیوب فعال شد.'
+      );
+      mountYouTubeIframe(container, videoId, title);
+    });
+  }
+
+  /** Initializes all YouTube embed placeholders and listens for live cookieConsentChanged updates. */
+  function initYouTubePlaceholders() {
+    document.querySelectorAll('[data-yt-embed]').forEach((box) => {
+      const videoId = box.dataset.ytEmbed;
+      const title = box.dataset.ytTitle || '';
+      renderYouTubeConsentWall(box, videoId, title);
+    });
+
+    window.addEventListener('cookieConsentChanged', (e) => {
+      if (e.detail && e.detail.external_media) {
+        document.querySelectorAll('[data-yt-embed]').forEach((box) => {
+          if (!box.querySelector('iframe')) {
+            mountYouTubeIframe(box, box.dataset.ytEmbed, box.dataset.ytTitle || '');
+          }
+        });
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Bible Translations & Selector Persistence
+     -------------------------------------------------------------------------- */
+
+  /** Fetches and caches supported Persian Bible translation metadata and license status JSON. */
+  async function loadBibleTranslations() {
+    if (bibleTranslationsCache) return bibleTranslationsCache;
+    try {
+      const res = await fetch(`${BASE_PATH}/data/bible-translations.json`);
+      if (!res.ok) throw new Error('Failed to load bible-translations.json');
+      bibleTranslationsCache = await res.json();
+    } catch {
+      bibleTranslationsCache = [
+        {
+          code: 'NMV',
+          name_fa: 'هزارۀ نو',
+          publisher: 'Elam Ministries',
+          youversion_version_id: '118',
+          status: 'permission_required',
+          allow_full_text_display: 0,
+          required_copyright_text:
+            'Scripture quotations are from The New Millennium Version, copyright © 2014 by Elam Ministries.',
+          copyright_text_fa:
+            'ترجمۀ هزارۀ نو (NMV)، © ۲۰۱۴ Elam Ministries. در حال حاضر با ارجاع و لینک مستقیم به Bible.com.',
+        },
+      ];
+    }
+    return bibleTranslationsCache;
+  }
+
+  /** Returns the user's preferred Bible translation code (defaults to NMV). */
+  function getSelectedTranslationCode() {
+    return localStorage.getItem(BIBLE_PREF_KEY) || 'NMV';
+  }
+
+  /** Saves the preferred Bible translation code, highlights active cards, and updates Bible.com links. */
+  function setSelectedTranslationCode(code) {
+    const consent = getConsent();
+    if (!consent || consent.functional) {
+      localStorage.setItem(BIBLE_PREF_KEY, code);
+    }
+    document.querySelectorAll('[data-translation-code]').forEach((card) => {
+      const active = card.dataset.translationCode === code;
+      card.classList.toggle('is-selected', active);
+      card.setAttribute('aria-pressed', String(active));
+    });
+    updateDynamicBibleLinks(code);
+    window.dispatchEvent(new CustomEvent('bibleTranslationChanged', { detail: { code } }));
+  }
+
+  /** Rewrites all dynamic Bible.com links and active translation labels on the page. */
+  async function updateDynamicBibleLinks(code) {
+    const translations = await loadBibleTranslations();
+    const chosen = translations.find((t) => t.code === code) || translations[0];
+    if (!chosen) return;
+
+    document.querySelectorAll('[data-bible-path]').forEach((link) => {
+      const passage = link.dataset.biblePath;
+      if (passage) {
+        link.href = `https://www.bible.com/fa/bible/${chosen.youversion_version_id}/${passage}`;
+      }
+    });
+    document.querySelectorAll('[data-active-translation-label]').forEach((el) => {
+      el.textContent = `${chosen.name_fa} (${chosen.code})`;
+    });
+  }
+
+  /** Initializes click handlers and persisted state for Bible translation selector cards. */
+  function initTranslationSelectors() {
+    const initial = getSelectedTranslationCode();
+    setSelectedTranslationCode(initial);
+
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-translation-code]');
+      if (!card) return;
+      setSelectedTranslationCode(card.dataset.translationCode);
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Unified Accessible Modal System (Video, Devotional, Post, Bible)
+     -------------------------------------------------------------------------- */
+
+  /** Initializes the unified accessible modal system (Video, Devotional, Post, and Bible modals). */
+  function initModals() {
+    const backdrop = document.getElementById('site-modal-backdrop');
+    const titleEl = document.getElementById('site-modal-title');
+    const bodyEl = document.getElementById('site-modal-body');
+    const footerEl = document.getElementById('site-modal-footer');
+    const closeBtn = document.getElementById('site-modal-close');
+    if (!backdrop || !titleEl || !bodyEl || !footerEl) return;
+
+    /** Closes the active modal, unmounts iframes to stop video playback, and restores focus. */
+    function closeModal(fromPopState = false) {
+      if (backdrop.hidden) return;
+      // Immediately tear down body HTML so any active YouTube iframe stops playing
+      bodyEl.innerHTML = '';
+      footerEl.innerHTML = '';
+      backdrop.hidden = true;
+      document.body.classList.remove('modal-open');
+      if (!fromPopState && window.history.state?.jmfaModal) {
+        window.history.back();
+      }
+      if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+        lastFocusedElement.focus();
+      }
+    }
+
+    /** Opens the accessible modal dialog, locks background scroll, and pushes browser history state. */
+    function openModal({ title, bodyHtml, footerHtml, onMount }) {
+      lastFocusedElement = document.activeElement;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = bodyHtml;
+      footerEl.innerHTML = footerHtml || '';
+      backdrop.hidden = false;
+      document.body.classList.add('modal-open');
+      if (!window.history.state?.jmfaModal) {
+        window.history.pushState({ jmfaModal: true }, '');
+      }
+      if (typeof onMount === 'function') onMount(bodyEl);
+      closeBtn?.focus();
+    }
+
+    closeBtn?.addEventListener('click', () => closeModal(false));
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal(false);
+    });
+    window.addEventListener('popstate', () => closeModal(true));
+
+    document.addEventListener('keydown', (e) => {
+      if (backdrop.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal(false);
+        return;
+      }
+      // Focus trap inside modal
+      if (e.key === 'Tab') {
+        const focusables = backdrop.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // Delegate modal triggers across the site
+    document.addEventListener('click', async (e) => {
+      const videoBtn = e.target.closest('[data-open-video-modal]');
+      if (videoBtn) {
+        e.preventDefault();
+        const videoId = videoBtn.dataset.videoId;
+        const title = videoBtn.dataset.title || '';
+        const desc = videoBtn.dataset.description || '';
+        const date = videoBtn.dataset.date || '';
+        const category = videoBtn.dataset.category || '';
+        const sourceUrl = videoBtn.dataset.sourceUrl || '';
+        const detailUrl = videoBtn.dataset.detailUrl || '';
+
+        openModal({
+          title,
+          bodyHtml: `
+            <div class="yt-embed-box" id="modal-yt-box"></div>
+            <div class="card-meta">
+              ${category ? `<span class="badge">${escapeHtml(category)}</span>` : ''}
+              ${date ? `<span>تاریخ انتشار: ${escapeHtml(date)}</span>` : ''}
+            </div>
+            ${desc ? `<p style="margin:0;color:var(--text-secondary);">${escapeHtml(desc)}</p>` : ''}
+          `,
+          footerHtml: `
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+              ${detailUrl ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(detailUrl)}">صفحه کامل ویدیو</a>` : ''}
+              ${sourceUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">مشاهده در یوتیوب</a>` : ''}
+            </div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">پخش رسمی یوتیوب</span>
+          `,
+          onMount: (root) => {
+            const box = root.querySelector('#modal-yt-box');
+            if (box) renderYouTubeConsentWall(box, videoId, title);
+          },
+        });
+        return;
+      }
+
+      const contentBtn = e.target.closest('[data-open-content-modal]');
+      if (contentBtn) {
+        e.preventDefault();
+        const title = contentBtn.dataset.title || '';
+        const date = contentBtn.dataset.date || '';
+        const category = contentBtn.dataset.category || '';
+        const bodyText = contentBtn.dataset.body || contentBtn.dataset.description || '';
+        const sourceUrl = contentBtn.dataset.sourceUrl || '';
+        const detailUrl = contentBtn.dataset.detailUrl || '';
+
+        const paragraphs = bodyText
+          .split(/\n{2,}/)
+          .filter(Boolean)
+          .map((p) => `<p style="margin:0 0 0.9rem;line-height:1.9;">${escapeHtml(p)}</p>`)
+          .join('');
+
+        openModal({
+          title,
+          bodyHtml: `
+            <div class="card-meta">
+              ${category ? `<span class="badge">${escapeHtml(category)}</span>` : ''}
+              ${date ? `<span>تاریخ: ${escapeHtml(date)}</span>` : ''}
+            </div>
+            <div>${paragraphs}</div>
+            <div class="notice-box">
+              منبع اصلی: Joyce Meyer Ministries Farsi — این وب‌سایت یک آرشیو مستقل است.
+            </div>
+          `,
+          footerHtml: `
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+              ${detailUrl ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(detailUrl)}">صفحه کامل مطلب</a>` : ''}
+              ${sourceUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">مشاهده منبع اصلی</a>` : ''}
+            </div>
+          `,
+        });
+        return;
+      }
+
+      const bibleBtn = e.target.closest('[data-open-bible-modal]');
+      if (bibleBtn) {
+        e.preventDefault();
+        const refDisplay = bibleBtn.dataset.refDisplay || '';
+        const refPath = bibleBtn.dataset.refPath || '';
+        const translations = await loadBibleTranslations();
+
+        const renderBibleModalBody = (selectedCode) => {
+          const active = translations.find((t) => t.code === selectedCode) || translations[0];
+          const bibleUrl = `https://www.bible.com/fa/bible/${active.youversion_version_id}/${refPath}`;
+          const cards = translations
+            .map(
+              (t) => `
+              <button type="button" class="translation-card ${t.code === active.code ? 'is-selected' : ''}" data-modal-translation="${escapeHtml(t.code)}" aria-pressed="${t.code === active.code}">
+                <div class="translation-header">
+                  <strong>${escapeHtml(t.name_fa)}</strong>
+                  <bdi dir="ltr" class="translation-code">${escapeHtml(t.code)}</bdi>
+                </div>
+                <span style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(t.publisher)}</span>
+              </button>
+            `
+            )
+            .join('');
+
+          return {
+            body: `
+              <div>
+                <p style="margin:0 0 0.6rem;font-weight:700;">انتخاب ترجمه فارسی کتاب مقدس:</p>
+                <div class="translation-grid">${cards}</div>
+              </div>
+              <div class="notice-box notice-box-warning">
+                <strong>وضعیت نمایش متن (${escapeHtml(active.name_fa)}):</strong>
+                <p style="margin:0.4rem 0 0;">${escapeHtml(active.copyright_text_fa)}</p>
+                <p style="margin:0.4rem 0 0;font-size:0.8rem;"><bdi dir="ltr">${escapeHtml(active.required_copyright_text)}</bdi></p>
+              </div>
+            `,
+            footer: `
+              <a class="btn btn-primary btn-sm" href="${escapeHtml(bibleUrl)}" target="_blank" rel="noopener noreferrer">
+                مطالعه ${escapeHtml(refDisplay)} در Bible.com
+              </a>
+              <span style="font-size:0.8rem;color:var(--text-muted);">ناشر: ${escapeHtml(active.publisher)}</span>
+            `,
+          };
+        };
+
+        const initialCode = getSelectedTranslationCode();
+        const initialContent = renderBibleModalBody(initialCode);
+
+        const attachHandlers = (root) => {
+          root.querySelectorAll('[data-modal-translation]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const code = btn.dataset.modalTranslation;
+              setSelectedTranslationCode(code);
+              const next = renderBibleModalBody(code);
+              bodyEl.innerHTML = next.body;
+              footerEl.innerHTML = next.footer;
+              attachHandlers(bodyEl);
+            });
+          });
+        };
+
+        openModal({
+          title: `آیه کتاب مقدس: ${refDisplay}`,
+          bodyHtml: initialContent.body,
+          footerHtml: initialContent.footer,
+          onMount: attachHandlers,
+        });
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Midnight Daily Switcher (Protects against GitHub Actions cron jitter)
+     -------------------------------------------------------------------------- */
+
+  /** Synchronizes Daily Inspiration and Verse of the Day cards at midnight in the configured timezone. */
+  async function syncDailyCardsForTimezone() {
+    const highlightCard = document.getElementById('daily-highlight-card');
+    const verseCard = document.getElementById('daily-verse-card');
+    if (!highlightCard && !verseCard) return;
+
+    const todayIso = new Intl.DateTimeFormat('en-CA', {
+      timeZone: SITE_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+
+    if (highlightCard && highlightCard.dataset.date !== todayIso) {
+      try {
+        const res = await fetch(`${BASE_PATH}/data/daily-highlights.json`);
+        if (res.ok) {
+          const items = await res.json();
+          const match = items.find((i) => i.date === todayIso);
+          if (match) {
+            const titleLink = highlightCard.querySelector('[data-daily-title]');
+            const excerptEl = highlightCard.querySelector('[data-daily-excerpt]');
+            const ctaLink = highlightCard.querySelector('[data-daily-cta]');
+            if (titleLink) {
+              titleLink.textContent = match.title;
+              titleLink.href = match.url;
+            }
+            if (excerptEl) excerptEl.textContent = match.description;
+            if (ctaLink) ctaLink.href = match.url;
+            highlightCard.dataset.date = todayIso;
+          }
+        }
+      } catch {
+        // Keep static fallback rendered at build time
+      }
+    }
+
+    if (verseCard && verseCard.dataset.date !== todayIso) {
+      try {
+        const res = await fetch(`${BASE_PATH}/data/daily-verses.json`);
+        if (res.ok) {
+          const items = await res.json();
+          const match = items.find((i) => i.date === todayIso);
+          if (match) {
+            const refEl = verseCard.querySelector('[data-verse-display]');
+            const modalBtn = verseCard.querySelector('[data-open-bible-modal]');
+            const linkEl = verseCard.querySelector('[data-bible-path]');
+            if (refEl) refEl.textContent = match.displayFa;
+            if (modalBtn) {
+              modalBtn.dataset.refDisplay = match.displayFa;
+              modalBtn.dataset.refPath = match.bibleComPath;
+            }
+            if (linkEl) {
+              linkEl.dataset.biblePath = match.bibleComPath;
+              updateDynamicBibleLinks(getSelectedTranslationCode());
+            }
+            verseCard.dataset.date = todayIso;
+          }
+        }
+      } catch {
+        // Keep static fallback rendered at build time
+      }
+    }
+  }
+
+  /** Initializes the top reading progress bar and floating back-to-top button. */
+  function initScrollEnhancements() {
+    const progressBar = document.getElementById('reading-progress');
+    const backToTop = document.getElementById('back-to-top-btn');
+
+    const onScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      if (progressBar && docHeight > 0) {
+        const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+        progressBar.style.width = `${pct}%`;
+      }
+      if (backToTop) {
+        backToTop.classList.toggle('is-visible', scrollTop > 360);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    backToTop?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Live Instant Search Autocomplete Dropdown (Header + /search/)
+     -------------------------------------------------------------------------- */
+
+  let liveSearchIndexPromise = null;
+  const LIVE_PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  const LIVE_ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  const LIVE_TYPE_LABELS = {
+    devotional: 'تأمل روزانه',
+    post: 'مطلب',
+    video: 'ویدیو',
+    short: 'ویدیو کوتاه',
+  };
+
+  /** Normalizes Persian/Arabic characters, diacritics, ZWNJ, and digits for instant search matching. */
+  function normalizeLivePersian(input) {
+    return String(input || '')
+      .replace(/[۰-۹]/g, (c) => String(LIVE_PERSIAN_DIGITS.indexOf(c)))
+      .replace(/[٠-٩]/g, (c) => String(LIVE_ARABIC_DIGITS.indexOf(c)))
+      .normalize('NFC')
+      .replace(/[يیىئ]/g, 'ی')
+      .replace(/[كک]/g, 'ک')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/\u200C/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  /** Converts ASCII digits to Persian numerals for live dropdown counts. */
+  function toFaDigits(num) {
+    return String(num).replace(/[0-9]/g, (d) => LIVE_PERSIAN_DIGITS[Number(d)]);
+  }
+
+  /** Lazily fetches and caches the static Persian search index JSON once per session. */
+  function getLiveSearchIndex() {
+    if (!liveSearchIndexPromise) {
+      liveSearchIndexPromise = fetch(`${BASE_PATH}/data/search-index.json`)
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []);
+    }
+    return liveSearchIndexPromise;
+  }
+
+  /** Initializes shopping-style instant autocomplete dropdowns on all search inputs. */
+  function initLiveSearchDropdowns() {
+    const inputs = document.querySelectorAll('[data-live-search-input]');
+    if (!inputs.length) return;
+
+    inputs.forEach((input) => {
+      const container = input.parentElement;
+      const dropdown = container?.querySelector('[data-live-search-dropdown]');
+      if (!dropdown) return;
+
+      let activeIdx = -1;
+
+      const closeDropdown = () => {
+        dropdown.hidden = true;
+        activeIdx = -1;
+      };
+
+      const renderSuggestions = async () => {
+        const raw = input.value.trim();
+        const norm = normalizeLivePersian(raw);
+        if (norm.length < 2) {
+          closeDropdown();
+          return;
+        }
+
+        const index = await getLiveSearchIndex();
+        const terms = norm.split(' ').filter(Boolean);
+        const matches = [];
+
+        for (const item of index) {
+          let score = 0;
+          let allOk = true;
+          for (const term of terms) {
+            let s = 0;
+            if (item.tNorm.includes(term)) s += 6;
+            if (item.rNorm.includes(term)) s += 4;
+            if (item.cNorm.includes(term)) s += 3;
+            if (item.dNorm.includes(term)) s += 2;
+            if (s === 0) {
+              allOk = false;
+              break;
+            }
+            score += s;
+          }
+          if (allOk) matches.push({ item, score });
+        }
+
+        matches.sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date));
+        const top = matches.slice(0, 6);
+
+        if (top.length === 0) {
+          dropdown.innerHTML = `<div style="padding:0.75rem;text-align:center;font-size:0.84rem;color:var(--text-muted);">موردی برای «${escapeHtml(raw)}» یافت نشد.</div>`;
+          dropdown.hidden = false;
+          return;
+        }
+
+        const itemsHtml = top
+          .map(
+            ({ item }) => `
+            <a class="live-search-item" href="${escapeHtml(item.url)}" role="option">
+              <div class="live-search-item-head">
+                <span class="badge" style="font-size:0.72rem;">${escapeHtml(LIVE_TYPE_LABELS[item.type] || item.type)}</span>
+                <span style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(item.dateJalali || toFaDigits(item.date))}</span>
+              </div>
+              <span class="live-search-item-title">${escapeHtml(item.title)}</span>
+              <span class="live-search-item-desc">${escapeHtml(item.description)}</span>
+            </a>
+          `
+          )
+          .join('');
+
+        const searchAllUrl = `${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`;
+        dropdown.innerHTML = `
+          ${itemsHtml}
+          <div class="live-search-footer">
+            <a href="${escapeHtml(searchAllUrl)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>
+          </div>
+        `;
+        activeIdx = -1;
+        dropdown.hidden = false;
+      };
+
+      let debounceTimer;
+      input.addEventListener('input', () => {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(renderSuggestions, 120);
+      });
+
+      input.addEventListener('focus', () => {
+        if (input.value.trim().length >= 2) renderSuggestions();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (dropdown.hidden) return;
+        const options = dropdown.querySelectorAll('.live-search-item');
+        if (e.key === 'Escape') {
+          closeDropdown();
+          return;
+        }
+        if (!options.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % options.length;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeIdx = (activeIdx - 1 + options.length) % options.length;
+        } else if (e.key === 'Enter' && activeIdx >= 0) {
+          e.preventDefault();
+          options[activeIdx].click();
+          return;
+        } else {
+          return;
+        }
+        options.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIdx));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!container.contains(e.target)) closeDropdown();
+      });
+    });
+  }
+
+  /** Initializes instant client-side filtering for the 66 Persian Bible books on /bible/. */
+  function initBibleBookFilter() {
+    const filterInput = document.getElementById('bible-book-filter');
+    if (!filterInput) return;
+    const tiles = Array.from(document.querySelectorAll('[data-book-name]'));
+    filterInput.addEventListener('input', () => {
+      const q = normalizeLivePersian(filterInput.value);
+      tiles.forEach((tile) => {
+        const nameNorm = normalizeLivePersian(tile.dataset.bookName || '');
+        tile.style.display = !q || nameNorm.includes(q) ? '' : 'none';
+      });
+    });
+  }
+
+  /** Synchronizes all [data-live-stat] counters across the site from /api/v1/meta.json. */
+  async function syncLiveStats() {
+    const statEls = document.querySelectorAll('[data-live-stat]');
+    if (!statEls.length) return;
+    try {
+      const res = await fetch(`${BASE_PATH}/api/v1/meta.json`);
+      if (!res.ok) return;
+      const meta = await res.json();
+      const counts = meta?.counts || {};
+      statEls.forEach((el) => {
+        const key = el.dataset.liveStat;
+        if (key && typeof counts[key] === 'number') {
+          el.textContent = toFaDigits(counts[key]);
+        }
+      });
+    } catch {
+      // Keep build-time rendered counts as fallback
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initCookieConsent();
+    initThemeToggle();
+    initMobileDrawer();
+    initYouTubePlaceholders();
+    initTranslationSelectors();
+    initModals();
+    initScrollEnhancements();
+    initLiveSearchDropdowns();
+    initBibleBookFilter();
+    syncDailyCardsForTimezone();
+    syncLiveStats();
+  });
+})();

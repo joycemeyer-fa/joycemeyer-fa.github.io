@@ -1,0 +1,23 @@
+{
+  "siteNameFa": "جویس مایر فارسی",
+  "siteTaglineFa": "آرشیو مستقل و خودکار تأملات روزانه، ویدیوها و پیام‌های کتاب مقدسی به زبان فارسی",
+  "siteDescriptionFa": "مجموعه‌ای منظم و به‌روز از تأملات روزانه، پیام‌ها، ویدیوهای یوتیوب و ارجاعات کتاب مقدس به زبان فارسی با پشتیبانی کامل از حالت روشن و تاریک.",
+  "language": "fa",
+  "direction": "rtl",
+  "timezone": "Europe/Berlin",
+  "siteUrl": "https://joycemeyer-fa.github.io",
+  "basePath": "",
+  "websiteRepo": "https://github.com/joycemeyer-fa/joycemeyer-fa.github.io",
+  "upstreamRepo": "https://github.com/amirargani/JoyceMeyer",
+  "youtubeChannelUrl": "https://www.youtube.com/@JoyceMeyerMinistriesFars-gg3gu",
+  "instagramUrl": "https://www.instagram.com/joycemeyerfarsi",
+  "facebookUrl": "https://www.facebook.com/joycemeyerfarsi",
+  "officialFarsiUrl": "https://tv.joycemeyer.org/farsi/",
+  "contactEmail": "info@joycemeyer-fa.example",
+  "pagination": {
+    "devotionalsPerPage": 12,
+    "postsPerPage": 12,
+    "videosPerPage": 12,
+    "searchPerPage": 12
+  }
+}

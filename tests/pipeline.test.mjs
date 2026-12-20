@@ -1,0 +1,205 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { openDatabase, runMigrations } from '../db/database.mjs';
+import {
+  normalizePersian,
+  buildSearchablePersian,
+  toPersianDigits,
+  toAsciiDigits,
+} from '../scripts/sync/persianNormalizer.mjs';
+import { extractBibleReferences, buildBibleComUrl } from '../scripts/sync/bibleParser.mjs';
+import { categorizeContent } from '../scripts/sync/categorizer.mjs';
+import {
+  syncFromJoyceMeyerRepo,
+  sanitizeTextToHtml,
+} from '../scripts/sync/sourceAdapter.mjs';
+import {
+  updateDailyHighlights,
+  updateDailyBibleVerses,
+} from '../scripts/sync/dailySelector.mjs';
+import { buildStaticSite } from '../scripts/build/buildSite.mjs';
+
+test('persianNormalizer unifies Arabic/Persian characters, diacritics, ZWNJ, and digits', () => {
+  assert.equal(normalizePersian('يَكْ كِتاب'), 'یک کتاب');
+  assert.equal(toAsciiDigits('۱۲۳۴۵۶۷۸۹۰'), '1234567890');
+  assert.equal(toPersianDigits('2026-12-19'), '۲۰۲۶-۱۲-۱۹');
+  const searchable = buildSearchablePersian('می‌شود');
+  assert.ok(searchable.includes('می شود'));
+  assert.ok(searchable.includes('میشود'));
+});
+
+test('bibleParser extracts standard and reversed Persian Bible references safely', () => {
+  const text =
+    'انجیل یوحنا 18:3 و فیلیپیان 3:2 و متی ۱۶ : ۲۶ و افسسیان 4: 26 و 27 و فیلیپیان 6:4 و اول قرنتیان ۱۲:۱-۱۱';
+  const refs = extractBibleReferences(text);
+  const keys = refs.map((r) => r.refKey);
+
+  assert.ok(keys.includes('JHN.3.18'));
+  assert.ok(keys.includes('PHP.2.3'));
+  assert.ok(keys.includes('MAT.16.26'));
+  assert.ok(keys.includes('EPH.4.26-27'));
+  assert.ok(keys.includes('PHP.4.6'));
+  assert.ok(keys.includes('1CO.12.1-11'));
+  const php23 = refs.find((r) => r.refKey === 'PHP.2.3');
+  assert.equal(php23.displayFa, 'فیلیپیان، فصل ۲ آیه ۳');
+  assert.equal(
+    buildBibleComUrl('118', 'PHP', 4, 6),
+    'https://www.bible.com/fa/bible/118/PHP.4.6'
+  );
+});
+
+test('categorizer prefers metadata and falls back to weighted Persian rules', () => {
+  const metaResult = categorizeContent({
+    title: 'عنوان آزمایشی',
+    explicitCategories: ['faith-trust'],
+  });
+  assert.equal(metaResult.categories[0].slug, 'faith-trust');
+  assert.equal(metaResult.categories[0].source, 'metadata');
+
+  const ruleResult = categorizeContent({
+    title: 'قدرت بخشش و شفای زخم‌های گذشته',
+    description: 'رهایی از تلخی و عصبانیت',
+  });
+  assert.equal(ruleResult.categories[0].slug, 'forgiveness-healing');
+  assert.equal(ruleResult.usedFallback, false);
+});
+
+test('sanitizeTextToHtml prevents XSS injection and converts long URLs into short links', () => {
+  const malicious =
+    'سلام <script>alert("xss")</script>\n\nhttps://tv.joycemeyer.org/farsi/devotional/%D9%88-%D8%B5%D8%A8%D8%B1/';
+  const html = sanitizeTextToHtml(malicious);
+  assert.ok(!html.includes('<script>'));
+  assert.ok(html.includes('&lt;script&gt;'));
+  assert.ok(html.includes('مطالعه ادامه تأمل در وب‌سایت رسمی'));
+  assert.ok(html.includes('href="https://tv.joycemeyer.org/farsi/devotional/%D9%88-%D8%B5%D8%A8%D8%B1/"'));
+});
+
+test('SQLite sync, FTS5, license gate, daily engine, and static build work end-to-end', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jmfa-test-'));
+  const fixtureDir = path.join(tmpDir, 'source');
+  const distDir = path.join(tmpDir, 'dist');
+  const dbPath = path.join(tmpDir, 'test.sqlite');
+
+  try {
+    fs.mkdirSync(path.join(fixtureDir, 'data'), { recursive: true });
+    fs.writeFileSync(
+      path.join(fixtureDir, 'data', 'posts_archive.json'),
+      JSON.stringify([
+        {
+          postId: 'wp-1',
+          date: '2026-12-18',
+          title: 'آرامش در حضور خداوند',
+          contentText:
+            'برای هیچ چیز نگران نباشید. فیلیپیان ۴:۶\n\n<script>alert(1)</script> در آرامش زندگی کنید.',
+          postUrl: '',
+          devotionalUrl: 'https://tv.joycemeyer.org/farsi/devotional/test/',
+          devotionalStatus: 'ok',
+          type: 'Andacht',
+        },
+        {
+          postId: 'yt-post-2',
+          date: '2026-12-17',
+          title: 'ایمان و اعتماد روزانه',
+          contentText: 'به خداوند توکل کنید. امثال ۳:۵-۶',
+          postUrl: 'https://www.youtube.com/post/abc',
+          devotionalUrl: '',
+          devotionalStatus: '',
+          type: 'Bild',
+        },
+      ])
+    );
+
+    fs.writeFileSync(
+      path.join(fixtureDir, 'data', 'videos_archive.json'),
+      JSON.stringify([
+        {
+          videoId: 'PRGcZ6CwCeo',
+          kind: 'Video',
+          title: 'زندگی خارق‌العاده',
+          publishDate: '2026-12-16',
+          lengthSeconds: 1455,
+          lengthText: '24:15',
+          viewCount: 1200,
+          playlists: ['فصل پانزدهم'],
+          shortDescription: 'تعلیم درباره روح‌القدس با استناد به اعمال ۱:۸',
+          url: 'https://www.youtube.com/watch?v=PRGcZ6CwCeo',
+        },
+      ])
+    );
+
+    const db = openDatabase(dbPath);
+    runMigrations(db);
+
+    // 1. Initial sync
+    const stats = syncFromJoyceMeyerRepo(db, fixtureDir);
+    assert.equal(stats.itemsAdded, 3);
+    assert.equal(stats.itemsArchived, 0);
+
+    // 2. Idempotent re-sync produces zero duplicates
+    const stats2 = syncFromJoyceMeyerRepo(db, fixtureDir);
+    assert.equal(stats2.itemsAdded, 0);
+    assert.equal(stats2.itemsUpdated, 0);
+
+    // 3. FTS5 Persian search works
+    const ftsHits = db
+      .prepare(`SELECT content_id FROM content_fts WHERE content_fts MATCH ?`)
+      .all('ارامش');
+    assert.ok(ftsHits.length >= 1);
+
+    // 4. License gate: zero unlicensed Bible full text stored
+    const storedTexts = db
+      .prepare('SELECT COUNT(*) AS cnt FROM bible_references WHERE licensed_text_fa IS NOT NULL')
+      .get();
+    assert.equal(storedTexts.cnt, 0);
+
+    // 5. Daily highlight & daily Bible verse 7-day rolling window
+    const hDates = updateDailyHighlights(db, 'Asia/Tehran');
+    const vDates = updateDailyBibleVerses(db, 'Asia/Tehran');
+    assert.equal(hDates.length, 7);
+    assert.equal(vDates.length, 7);
+
+    // 6. Fail-safe abort on missing source directory
+    assert.throws(() => syncFromJoyceMeyerRepo(db, path.join(tmpDir, 'missing')));
+    db.close();
+
+    // 7. Static site generation verification
+    const buildResult = buildStaticSite({ dbPath, distDir, basePath: '' });
+    assert.ok(buildResult.totalPages >= 80);
+
+    const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    assert.ok(indexHtml.includes('lang="fa" dir="rtl"'));
+    assert.ok(!indexHtml.includes('<script>alert(1)</script>'));
+    assert.ok(!indexHtml.includes('youtube.com/embed'));
+    assert.ok(!indexHtml.includes('fonts.googleapis.com'));
+    assert.ok(fs.existsSync(path.join(distDir, 'assets', 'fonts', 'Vazirmatn-Variable.woff2')));
+    assert.ok(fs.existsSync(path.join(distDir, '404.html')));
+    assert.ok(fs.existsSync(path.join(distDir, 'sitemap.xml')));
+    assert.ok(fs.existsSync(path.join(distDir, 'robots.txt')));
+    assert.ok(fs.existsSync(path.join(distDir, '.nojekyll')));
+    assert.ok(fs.existsSync(path.join(distDir, 'data', 'search-index.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'data', 'daily-highlights.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'data', 'daily-verses.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'index.html')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'meta.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'devotionals.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'videos.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'daily.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'resources.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'openapi.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'resources', 'index.html')));
+    assert.ok(fs.existsSync(path.join(distDir, 'audiobooks', 'index.html')));
+    assert.ok(fs.existsSync(path.join(distDir, 'ebooks', 'index.html')));
+    assert.ok(fs.existsSync(path.join(distDir, 'audio', 'index.html')));
+    assert.ok(fs.existsSync(path.join(distDir, 'airing-schedule', 'index.html')));
+    const apiMeta = JSON.parse(fs.readFileSync(path.join(distDir, 'api', 'v1', 'meta.json'), 'utf8'));
+    assert.equal(apiMeta.version, '1.0.0');
+    assert.equal(apiMeta.readOnly, true);
+    // Ensure no admin dashboard routes exist
+    assert.ok(!fs.existsSync(path.join(distDir, 'admin')));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

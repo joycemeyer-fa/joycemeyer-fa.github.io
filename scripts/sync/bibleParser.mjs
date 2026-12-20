@@ -1,0 +1,134 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { toAsciiDigits, toPersianDigits } from './persianNormalizer.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BOOKS_PATH = path.resolve(__dirname, '../../config/bible-books.json');
+const BIBLE_BOOKS = JSON.parse(fs.readFileSync(BOOKS_PATH, 'utf8'));
+
+/**
+ * Builds an alias lookup list sorted longest-first so multi-word names like
+ * "اول قرنتیان" or "انجیل یوحنا" match before shorter substrings.
+ */
+const ALIAS_ENTRIES = BIBLE_BOOKS.flatMap((book) =>
+  book.aliases.map((alias) => ({
+    alias,
+    book,
+  }))
+).sort((a, b) => b.alias.length - a.alias.length);
+
+/** Escapes regular expression metacharacters in a literal string. */
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const BOOK_PATTERN = ALIAS_ENTRIES.map((e) => escapeRegex(e.alias)).join('|');
+// Matches Persian or ASCII digits, keeping raw token to detect RTL-reversed ASCII citations
+const REFERENCE_REGEX = new RegExp(
+  `(${BOOK_PATTERN})\\s+([0-9۰-۹٠-٩]{1,3})(\\s*:\\s*)([0-9۰-۹٠-٩]{1,3})(?:\\s*(?:[-–—]|و|تا)\\s*([0-9۰-۹٠-٩]{1,3}))?`,
+  'g'
+);
+
+const ALIAS_MAP = new Map(ALIAS_ENTRIES.map((e) => [e.alias, e.book]));
+
+/**
+ * Builds a Bible.com deep link for a given USFM reference and YouVersion version ID.
+ * @param {string} versionId
+ * @param {string} usfm
+ * @param {number} chapter
+ * @param {number | null} verseStart
+ * @param {number | null} verseEnd
+ * @returns {string}
+ */
+export function buildBibleComUrl(versionId, usfm, chapter, verseStart = null, verseEnd = null) {
+  let passage = `${usfm}.${chapter}`;
+  if (verseStart) {
+    passage += `.${verseStart}`;
+    if (verseEnd && verseEnd > verseStart) {
+      passage += `-${verseEnd}`;
+    }
+  }
+  return `https://www.bible.com/fa/bible/${versionId}/${passage}`;
+}
+
+/**
+ * Extracts deduplicated Persian Bible references from free text.
+ * Handles RTL-reversed ASCII citations from tv.joycemeyer.org/farsi (e.g. "یوحنا 18:3" -> John 3:18)
+ * and formats display text unambiguously in Persian ("یوحنا، فصل ۳ آیه ۱۸").
+ * @param {string} text
+ * @returns {Array<{
+ *   refKey: string,
+ *   bookCode: string,
+ *   bookNameFa: string,
+ *   chapter: number,
+ *   verseStart: number,
+ *   verseEnd: number | null,
+ *   displayFa: string,
+ *   bibleComPath: string
+ * }>}
+ */
+export function extractBibleReferences(text) {
+  if (!text) return [];
+  const normalizedLetters = String(text)
+    .replace(/[يیى]/g, 'ی')
+    .replace(/[كک]/g, 'ک');
+
+  const results = new Map();
+  let match;
+  REFERENCE_REGEX.lastIndex = 0;
+
+  while ((match = REFERENCE_REGEX.exec(normalizedLetters)) !== null) {
+    const [, matchedAlias, rawNum1, rawColon, rawNum2, rawNum3] = match;
+    const book = ALIAS_MAP.get(matchedAlias);
+    if (!book) continue;
+
+    const isTightAsciiSingle =
+      /^[0-9]+$/.test(rawNum1) &&
+      /^[0-9]+$/.test(rawNum2) &&
+      rawColon === ':' &&
+      !rawNum3;
+
+    let chapter = Number(toAsciiDigits(rawNum1));
+    let verseStart = Number(toAsciiDigits(rawNum2));
+    let verseEnd = rawNum3 ? Number(toAsciiDigits(rawNum3)) : null;
+
+    // tv.joycemeyer.org/farsi stores tight ASCII citations in visual RTL verse:chapter order
+    // (e.g. "انجیل یوحنا 18:3" = John 3:18, "فیلیپیان 3:2" = Philippians 2:3, "رومیان 11:10" = Romans 10:11).
+    if ((isTightAsciiSingle || chapter > book.chapters) && verseStart <= book.chapters && !verseEnd) {
+      const swapped = chapter;
+      chapter = verseStart;
+      verseStart = swapped;
+    }
+
+    if (chapter < 1 || chapter > book.chapters || verseStart < 1 || verseStart > 176) {
+      continue;
+    }
+    if (verseEnd !== null && (verseEnd <= verseStart || verseEnd > 176)) {
+      verseEnd = null;
+    }
+
+    const passagePath = verseEnd
+      ? `${book.usfm}.${chapter}.${verseStart}-${verseEnd}`
+      : `${book.usfm}.${chapter}.${verseStart}`;
+    const refKey = passagePath;
+
+    if (!results.has(refKey)) {
+      const verseLabel = verseEnd
+        ? `آیات ${toPersianDigits(verseStart)} تا ${toPersianDigits(verseEnd)}`
+        : `آیه ${toPersianDigits(verseStart)}`;
+      results.set(refKey, {
+        refKey,
+        bookCode: book.usfm,
+        bookNameFa: book.nameFa,
+        chapter,
+        verseStart,
+        verseEnd,
+        displayFa: `${book.nameFa}، فصل ${toPersianDigits(chapter)} ${verseLabel}`,
+        bibleComPath: passagePath,
+      });
+    }
+  }
+
+  return Array.from(results.values());
+}

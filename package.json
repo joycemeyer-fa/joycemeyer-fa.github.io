@@ -1,0 +1,20 @@
+{
+  "name": "joycemeyer-fa-github-io",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated Persian (Farsi, RTL) static website for Joyce Meyer Ministries Farsi content, powered by build-time SQLite and GitHub Pages.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "db:migrate": "node db/database.mjs --migrate",
+    "sync": "node scripts/sync/runSync.mjs",
+    "build": "node scripts/build/buildSite.mjs",
+    "build:all": "npm run db:migrate && npm run sync && npm run build",
+    "preview": "node scripts/dev/previewServer.mjs",
+    "readme": "node scripts/ops/updateReadme.mjs",
+    "changelog": "node scripts/ops/updateChangelog.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

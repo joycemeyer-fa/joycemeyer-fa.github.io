@@ -1,0 +1,62 @@
+[
+  {
+    "code": "NMV",
+    "nameFa": "هزارۀ نو",
+    "nameEn": "New Millennium Version",
+    "publisher": "Elam Ministries",
+    "rightsHolder": "Elam Ministries",
+    "youversionVersionId": "118",
+    "bibleComUrl": "https://www.bible.com/fa/versions/118-nmv",
+    "isDefault": true,
+    "isActive": true,
+    "permission": {
+      "licenseType": "Proprietary — Written Permission Required",
+      "status": "permission_required",
+      "allowFullTextDisplay": false,
+      "allowSqliteStorage": false,
+      "allowSearchIndexing": false,
+      "requiredCopyrightText": "Scripture quotations are from The New Millennium Version, copyright © 2014 by Elam Ministries. Used by permission. All rights reserved.",
+      "copyrightTextFa": "ترجمۀ هزارۀ نو (NMV)، © ۲۰۱۴ Elam Ministries. نمایش متن کامل منوط به مجوز کتبی ناشر است؛ در حال حاضر فقط ارجاع و لینک مستقیم به Bible.com نمایش داده می‌شود."
+    }
+  },
+  {
+    "code": "PCB",
+    "nameFa": "کتاب مقدس، ترجمۀ معاصر",
+    "nameEn": "Biblica® Open Persian Contemporary Bible",
+    "publisher": "Biblica",
+    "rightsHolder": "Biblica, Inc.",
+    "youversionVersionId": "1619",
+    "bibleComUrl": "https://www.bible.com/fa/versions/1619-pcb",
+    "isDefault": false,
+    "isActive": true,
+    "permission": {
+      "licenseType": "CC BY-SA 4.0 (Open Persian Contemporary Bible)",
+      "status": "under_review",
+      "allowFullTextDisplay": false,
+      "allowSqliteStorage": false,
+      "allowSearchIndexing": false,
+      "requiredCopyrightText": "Biblica® Open Persian Contemporary Bible™, Copyright © 1995, 2005, 2018, 2022 by Biblica, Inc. Licensed under CC BY-SA 4.0.",
+      "copyrightTextFa": "کتاب مقدس، ترجمۀ معاصر رایگان Biblica® (PCB). © ۱۹۹۵، ۲۰۰۵، ۲۰۱۸، ۲۰۲۲ توسط Biblica, Inc. تحت بررسی نهایی مجوز؛ در حال حاضر با ارجاع و لینک مستقیم به Bible.com."
+    }
+  },
+  {
+    "code": "TPV",
+    "nameFa": "مژده برای عصر جدید",
+    "nameEn": "Today's Persian Version",
+    "publisher": "United Bible Societies (UBS)",
+    "rightsHolder": "United Bible Societies (UBS)",
+    "youversionVersionId": "181",
+    "bibleComUrl": "https://www.bible.com/fa/versions/181-tpv",
+    "isDefault": false,
+    "isActive": true,
+    "permission": {
+      "licenseType": "Proprietary — Written Permission Required",
+      "status": "permission_required",
+      "allowFullTextDisplay": false,
+      "allowSqliteStorage": false,
+      "allowSearchIndexing": false,
+      "requiredCopyrightText": "Today's Persian Version (TPV), Copyright © 2007 United Bible Societies. All Rights Reserved.",
+      "copyrightTextFa": "ترجمۀ مژده برای عصر جدید (TPV)، حق چاپ و نشر منحصراً متعلق به انجمن‌های متحد کتاب مقدس (United Bible Societies) است. در حال حاضر با ارجاع و لینک مستقیم به Bible.com."
+    }
+  }
+]

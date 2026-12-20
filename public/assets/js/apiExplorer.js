@@ -1,0 +1,136 @@
+/**
+ * Interactive Live API Explorer for /api/ (Static JSON API v1).
+ * Lets developers test any /api/v1/*.json endpoint live in the browser,
+ * inspect status/latency/size, and copy endpoint URLs, curl commands, or JSON.
+ */
+
+(function () {
+  const BASE_PATH = document.documentElement.dataset.basePath || '';
+
+  /** Initializes the interactive API Explorer controls and runs an initial live request. */
+  function initApiExplorer() {
+    const endpointSelect = document.getElementById('api-endpoint-select');
+    const runBtn = document.getElementById('api-run-btn');
+    const copyUrlBtn = document.getElementById('api-copy-url-btn');
+    const copyCurlBtn = document.getElementById('api-copy-curl-btn');
+    const copyJsonBtn = document.getElementById('api-copy-json-btn');
+    const urlPreview = document.getElementById('api-url-preview');
+    const statusBadge = document.getElementById('api-status-badge');
+    const metaEl = document.getElementById('api-response-meta');
+    const outputEl = document.getElementById('api-response-output');
+
+    if (!endpointSelect || !runBtn || !outputEl) return;
+
+    let lastRawJson = '';
+
+    /** Resolves an API endpoint path against the current origin and configured basePath. */
+    function buildFullUrl(endpointPath) {
+      return `${window.location.origin}${BASE_PATH}${endpointPath}`;
+    }
+
+    /** Updates the displayed GET request URL preview bar. */
+    function updatePreview() {
+      const ep = endpointSelect.value;
+      if (urlPreview) urlPreview.textContent = buildFullUrl(ep);
+    }
+
+    /** Fetches the selected static JSON endpoint live and displays status, latency, size, and payload. */
+    async function executeRequest() {
+      const ep = endpointSelect.value;
+      const fullUrl = buildFullUrl(ep);
+      updatePreview();
+
+      runBtn.disabled = true;
+      outputEl.textContent = 'در حال ارسال درخواست...';
+      if (statusBadge) {
+        statusBadge.textContent = 'در حال بارگذاری...';
+        statusBadge.className = 'badge badge-neutral';
+      }
+
+      const start = performance.now();
+      try {
+        const res = await fetch(fullUrl, { headers: { Accept: 'application/json' } });
+        const elapsed = Math.round(performance.now() - start);
+        const text = await res.text();
+        const bytes = new Blob([text]).size;
+
+        let formatted = text;
+        try {
+          const parsed = JSON.parse(text);
+          formatted = JSON.stringify(parsed, null, 2);
+        } catch {
+          // Keep raw text if not valid JSON
+        }
+        lastRawJson = formatted;
+
+        if (statusBadge) {
+          statusBadge.textContent = `HTTP ${res.status} ${res.ok ? 'OK' : 'ERROR'}`;
+          statusBadge.className = res.ok ? 'badge' : 'badge badge-accent';
+        }
+        if (metaEl) {
+          const kb = (bytes / 1024).toFixed(1);
+          metaEl.textContent = `زمان پاسخ: ${elapsed} ms · حجم: ${kb} KB`;
+        }
+        // Truncate visual preview for very large payloads while keeping full JSON copyable
+        outputEl.textContent =
+          formatted.length > 28000
+            ? `${formatted.slice(0, 28000)}\n\n... [نمایش خلاصه‌شده — برای دریافت کامل از دکمه «کپی JSON» یا URL مستقیم استفاده کنید]`
+            : formatted;
+      } catch (err) {
+        if (statusBadge) {
+          statusBadge.textContent = 'خطا در اتصال';
+          statusBadge.className = 'badge badge-accent';
+        }
+        outputEl.textContent = `Error: ${err?.message || err}`;
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    /** Copies text to the clipboard and temporarily displays a confirmation label on the button. */
+    async function copyText(text, btn, doneLabel) {
+      if (!text) return;
+      const prev = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = doneLabel;
+        window.setTimeout(() => {
+          btn.textContent = prev;
+        }, 1800);
+      } catch {
+        // Fallback silently
+      }
+    }
+
+    endpointSelect.addEventListener('change', () => {
+      updatePreview();
+      executeRequest();
+    });
+
+    runBtn.addEventListener('click', executeRequest);
+
+    document.querySelectorAll('[data-api-quick-endpoint]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        endpointSelect.value = btn.dataset.apiQuickEndpoint;
+        updatePreview();
+        executeRequest();
+        outputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+
+    copyUrlBtn?.addEventListener('click', () =>
+      copyText(buildFullUrl(endpointSelect.value), copyUrlBtn, 'کپی شد ✓')
+    );
+    copyCurlBtn?.addEventListener('click', () =>
+      copyText(`curl -s "${buildFullUrl(endpointSelect.value)}"`, copyCurlBtn, 'کپی شد ✓')
+    );
+    copyJsonBtn?.addEventListener('click', () =>
+      copyText(lastRawJson, copyJsonBtn, 'کپی شد ✓')
+    );
+
+    updatePreview();
+    executeRequest();
+  }
+
+  document.addEventListener('DOMContentLoaded', initApiExplorer);
+})();
