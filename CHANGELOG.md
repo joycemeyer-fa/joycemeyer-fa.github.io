@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `355bb98` – chore(share): remove Instagram button from share bar
 - `0836379` – fix(og): move meta refresh inside noscript so WhatsApp/social crawlers render preview
 - `88ab762` – fix(og): optimize preview image under 300KB and add image dimensions/refresh delay for WhatsApp
 - `8876c0d` – feat(share): add Instagram icon button to social share bar
