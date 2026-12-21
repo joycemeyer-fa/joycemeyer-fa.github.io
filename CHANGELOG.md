@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `cf89c96` – docs(agent): document 6h cron, rebase autostash, daily filter, and progress bar fix
 - `76d726a` – ci: use git pull --rebase --autostash and stage farsi_resources.json
 - `21710bc` – fix(ui): snap reading progress bar to 100% at bottom across all viewports
 - `2ba2c8e` – fix(build): exclude future-dated devotionals from Featured Devotional
