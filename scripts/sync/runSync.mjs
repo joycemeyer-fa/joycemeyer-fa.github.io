@@ -18,6 +18,7 @@ import {
   syncBibleComVerseOfTheDay,
 } from './dailySelector.mjs';
 import { syncFarsiResources } from './farsiResourcesSync.mjs';
+import { syncMissingFarsiDevotionals } from './farsiDevotionalsSync.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -33,6 +34,14 @@ const sourceDir = process.env.CONTENT_SOURCE_DIR
 const db = openDatabase();
 try {
   runMigrations(db);
+  let fullDevotionalsResult = { status: 'skipped' };
+  if (!process.env.SKIP_LIVE_FETCH) {
+    const postsPath = path.join(sourceDir, 'data', 'posts_archive.json');
+    if (fs.existsSync(postsPath)) {
+      const postsRaw = JSON.parse(fs.readFileSync(postsPath, 'utf8'));
+      fullDevotionalsResult = await syncMissingFarsiDevotionals(postsRaw);
+    }
+  }
   const stats = syncFromJoyceMeyerRepo(db, sourceDir, {
     commitSha: process.env.CONTENT_COMMIT_SHA || undefined,
   });
@@ -50,6 +59,7 @@ try {
     dailyVersesWindow: verseDates.length,
     bibleComVotd: votd,
     farsiResources: resourcesResult.status,
+    fullDevotionals: fullDevotionalsResult,
   });
 } finally {
   db.close();

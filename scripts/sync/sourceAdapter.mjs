@@ -4,6 +4,7 @@ import path from 'node:path';
 import { autoCorrectPersianText, buildSearchablePersian } from './persianNormalizer.mjs';
 import { extractBibleReferences } from './bibleParser.mjs';
 import { categorizeContent } from './categorizer.mjs';
+import { loadCachedFarsiDevotionals } from './farsiDevotionalsSync.mjs';
 import { renderIcon } from '../build/icons.mjs';
 
 /**
@@ -187,6 +188,7 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
   const playlistsRaw = fs.existsSync(playlistsPath)
     ? JSON.parse(fs.readFileSync(playlistsPath, 'utf8'))
     : [];
+  const cachedFullDevotionals = loadCachedFarsiDevotionals();
 
   if (!Array.isArray(postsRaw) || !Array.isArray(videosRaw)) {
     throw new Error('Upstream JSON archives are malformed (expected arrays).');
@@ -295,7 +297,11 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       const hasVerifiedDevotional = Boolean(entry.devotionalUrl && entry.devotionalStatus === 'ok');
       const contentType = entry.type === 'Andacht' || hasVerifiedDevotional ? 'devotional' : 'post';
       const title = autoCorrectPersianText(String(entry.title).trim());
-      const bodyText = autoCorrectPersianText(String(entry.contentText || '').trim());
+      const cachedFull = hasVerifiedDevotional
+        ? cachedFullDevotionals[String(entry.devotionalUrl).trim()]?.fullText
+        : '';
+      const rawBodyText = cachedFull || String(entry.contentText || '').trim();
+      const bodyText = autoCorrectPersianText(rawBodyText);
       const description = buildExcerpt(bodyText, 190);
       const bodyHtml = sanitizeTextToHtml(bodyText);
       const publishedAt = String(entry.date || '2026-01-01').trim();
