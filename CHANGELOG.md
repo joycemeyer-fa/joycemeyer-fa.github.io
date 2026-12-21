@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `712b864` – style(share): switch social share buttons to icon-only circles
 - `2f62215` – fix(changelog): escape HTML angle brackets in commit subjects
 - `48ce2a6` – feat: add automatic ShortLinks (/s/&lt;code&gt;/), Open Graph/Twitter Cards, and social share bar
 - `23c1bff` – feat(i18n): add automatic Persian orthography normalization and tests
