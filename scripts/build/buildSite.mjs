@@ -1177,7 +1177,7 @@ export function buildStaticSite(options = {}) {
                 `
                     )
                     .join('')}</div>`
-                : `<div class="empty-state">اطلاعات جدول پخش در همگام‌سازی بعدی به‌روزرسانی می‌شود.</div>`
+                : `<div class="empty-state">اطلاعات جدول پخش در همگام‌سازی بعدی بروزرسانی می‌شود.</div>`
             }
 
             <div class="notice-box" style="margin-top:1rem;">
@@ -1400,7 +1400,7 @@ export function buildStaticSite(options = {}) {
           <p>وب‌سایت <bdi dir="ltr">joycemeyer-fa.github.io</bdi> یک پروژه غیرتجاری، اطلاعاتی و مستقل به زبان فارسی است که به صورت استاتیک بر بستر <bdi dir="ltr">GitHub Pages</bdi> ارائه می‌شود.</p>
           <h2>منبع داده‌ها و استقلال پروژه</h2>
           <ul>
-            <li>تمامی مطالب و ویدیوها به صورت خودکار از آرشیو فارسی به‌روزرسانی و اعتبارسنجی می‌شوند.</li>
+            <li>تمامی مطالب و ویدیوها به صورت خودکار از آرشیو فارسی بروزرسانی و اعتبارسنجی می‌شوند.</li>
             <li>این وب‌سایت وابستگی رسمی به <bdi dir="ltr">Joyce Meyer Ministries</bdi>، یوتیوب یا ناشران کتاب مقدس ندارد.</li>
           </ul>
           <h2>مسئولیت لینک‌های خارجی</h2>
