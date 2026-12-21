@@ -278,11 +278,13 @@ export function renderShortLinkRedirectHtml({ siteConfig, basePath, link }) {
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(shortFullUrl)}">
   <meta property="og:image" content="${escapeHtml(imageUrl)}">
+  <meta property="og:image:alt" content="${escapeHtml(title)}">
+  ${imageUrl.endsWith('/joyce-meyer-editorial.jpg') ? '<meta property="og:image:type" content="image/jpeg">\n  <meta property="og:image:width" content="1152">\n  <meta property="og:image:height" content="864">' : ''}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${escapeHtml(imageUrl)}">
-  <meta http-equiv="refresh" content="0; url=${escapeHtml(targetRelative)}">
+  <meta http-equiv="refresh" content="1; url=${escapeHtml(targetRelative)}">
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
     .card { max-width: 480px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 1.75rem; text-align: center; }
