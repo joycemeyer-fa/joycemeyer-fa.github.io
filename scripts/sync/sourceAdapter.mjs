@@ -84,7 +84,7 @@ export function sanitizeTextToHtml(text) {
         const cleanUrl = escapedUrl.replace(/&amp;/g, '&').replace(/[.,،؛)\]]+$/, '');
         const trailing = escapedUrl.slice(cleanUrl.replace(/&/g, '&amp;').length);
         const meta = buildShortLinkMeta(cleanUrl);
-        return `<a class="btn btn-secondary btn-sm" style="margin-top:0.35rem;" href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer">${renderIcon(meta.icon, 15)} <span>${escapeHtml(meta.label)}</span> ${renderIcon('external', 13)}</a>${trailing}`;
+        return `<a class="share-btn" href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(meta.label)}" title="${escapeHtml(meta.label)}">${renderIcon(meta.icon, 18)}</a>${trailing}`;
       });
       return `<p>${escaped.replace(/\n/g, '<br>')}</p>`;
     })
