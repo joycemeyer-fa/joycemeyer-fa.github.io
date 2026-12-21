@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `bab6453` – docs: document full devotional text sync and YouTube boilerplate cleanup
 - `2c555c3` – ci(sync): persist farsi_devotionals_cache.json on scheduled sync
 - `2e94c53` – feat(sync): fetch and cache full Farsi devotional texts from tv.joycemeyer.org
 - `f4ec60d` – feat(ui): strip YouTube social boilerplate from Farsi video text and render official channels share-bar card
