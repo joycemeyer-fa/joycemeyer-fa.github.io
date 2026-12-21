@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildSearchablePersian } from './persianNormalizer.mjs';
+import { autoCorrectPersianText, buildSearchablePersian } from './persianNormalizer.mjs';
 import { extractBibleReferences } from './bibleParser.mjs';
 import { categorizeContent } from './categorizer.mjs';
 import { renderIcon } from '../build/icons.mjs';
@@ -279,8 +279,8 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
 
       const hasVerifiedDevotional = Boolean(entry.devotionalUrl && entry.devotionalStatus === 'ok');
       const contentType = entry.type === 'Andacht' || hasVerifiedDevotional ? 'devotional' : 'post';
-      const title = String(entry.title).trim();
-      const bodyText = String(entry.contentText || '').trim();
+      const title = autoCorrectPersianText(String(entry.title).trim());
+      const bodyText = autoCorrectPersianText(String(entry.contentText || '').trim());
       const description = buildExcerpt(bodyText, 190);
       const bodyHtml = sanitizeTextToHtml(bodyText);
       const publishedAt = String(entry.date || '2026-01-01').trim();
@@ -385,8 +385,8 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
 
       const isShort = video.kind === 'Short';
       const contentType = isShort ? 'short' : 'video';
-      const title = String(video.title).trim();
-      const bodyText = String(video.shortDescription || '').trim();
+      const title = autoCorrectPersianText(String(video.title).trim());
+      const bodyText = autoCorrectPersianText(String(video.shortDescription || '').trim());
       const description = buildExcerpt(bodyText || title, 190);
       const bodyHtml = sanitizeTextToHtml(bodyText);
       const publishedAt = String(video.publishDate || '2026-01-01').trim();

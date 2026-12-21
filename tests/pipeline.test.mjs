@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { openDatabase, runMigrations } from '../db/database.mjs';
 import {
+  autoCorrectPersianText,
   normalizePersian,
   buildSearchablePersian,
   toPersianDigits,
@@ -202,4 +203,16 @@ test('SQLite sync, FTS5, license gate, daily engine, and static build work end-t
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('Persian auto-correction fixes به‌روز while preserving بهروز and روزبه‌روز', () => {
+  assert.equal(
+    autoCorrectPersianText('اطلاعات به‌روزرسانی و نسخه به‌روز است'),
+    'اطلاعات بروزرسانی و نسخه بروز است'
+  );
+  assert.equal(
+    autoCorrectPersianText('بهروز روزبه‌روز در ایمان رشد می‌کند'),
+    'بهروز روزبه‌روز در ایمان رشد می‌کند'
+  );
+  assert.equal(autoCorrectPersianText('سلامتي و كتاب'), 'سلامتی و کتاب');
 });

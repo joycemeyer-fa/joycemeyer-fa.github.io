@@ -110,3 +110,24 @@ export function buildSearchablePersian(input) {
   const collapsed = base.replace(/(^|\s)(می|نمی)\s+/g, '$1$2');
   return collapsed === base ? base : `${base} ${collapsed}`;
 }
+
+/**
+ * Automatically corrects common Persian orthography and Arabic-to-Persian character
+ * variants for display text without altering personal names (e.g. "بهروز") or
+ * compound adverbs (e.g. "روزبه‌روز").
+ * @param {string} input
+ * @returns {string}
+ */
+export function autoCorrectPersianText(input) {
+  if (!input) return '';
+  return String(input)
+    .normalize('NFC')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(
+      /(?<![\p{L}\p{N}\u200C])به‌روز(?=$|[\s\u00A0)»"'،؛:.!?-]|رسانی|شده|سازی|ترین|ی|ها)/gu,
+      'بروز'
+    )
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
