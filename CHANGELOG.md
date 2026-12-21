@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `88ab762` – fix(og): optimize preview image under 300KB and add image dimensions/refresh delay for WhatsApp
 - `8876c0d` – feat(share): add Instagram icon button to social share bar
 - `712b864` – style(share): switch social share buttons to icon-only circles
 - `2f62215` – fix(changelog): escape HTML angle brackets in commit subjects
