@@ -672,7 +672,7 @@
 
     if (highlightCard && highlightCard.dataset.date !== todayIso) {
       try {
-        const res = await fetch(`${BASE_PATH}/data/daily-highlights.json`);
+        const res = await fetch(`${BASE_PATH}/data/daily-highlights.json`, { cache: 'no-store' });
         if (res.ok) {
           const items = await res.json();
           const match = items.find((i) => i.date === todayIso);
@@ -696,7 +696,7 @@
 
     if (verseCard && verseCard.dataset.date !== todayIso) {
       try {
-        const res = await fetch(`${BASE_PATH}/data/daily-verses.json`);
+        const res = await fetch(`${BASE_PATH}/data/daily-verses.json`, { cache: 'no-store' });
         if (res.ok) {
           const items = await res.json();
           const match = items.find((i) => i.date === todayIso);

@@ -4,9 +4,8 @@ on:
   push:
     branches: ['main']
   schedule:
-    # Runs at 20:15 UTC (~23:45/00:15 Asia/Tehran) and 08:15 UTC daily
-    - cron: '15 20 * * *'
-    - cron: '15 8 * * *'
+    # Runs every 6 hours at :10 past the hour (00:10, 06:10, 12:10, 18:10 UTC)
+    - cron: '10 */6 * * *'
   repository_dispatch:
     types: ['content-updated']
   workflow_dispatch:
