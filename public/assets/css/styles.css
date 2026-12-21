@@ -2119,14 +2119,14 @@ main {
 .share-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.82rem;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.82rem;
-  font-weight: 600;
   text-decoration: none;
   transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }

@@ -439,12 +439,12 @@ export function renderShareBar({ title, shortUrl }) {
         </div>
       </div>
       <div class="share-buttons">
-        <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}" target="_blank" rel="noopener noreferrer">${renderIcon('facebook', 15)} Facebook</a>
-        <a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}" target="_blank" rel="noopener noreferrer">${renderIcon('linkedin', 15)} LinkedIn</a>
-        <a class="share-btn share-x" href="https://twitter.com/intent/tweet?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer">${renderIcon('x', 15)} X</a>
-        <a class="share-btn share-whatsapp" href="https://wa.me/?text=${encWa}" target="_blank" rel="noopener noreferrer">${renderIcon('whatsapp', 15)} WhatsApp</a>
-        <a class="share-btn share-telegram" href="https://t.me/share/url?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer">${renderIcon('telegram', 15)} Telegram</a>
-        <a class="share-btn share-email" href="mailto:?subject=${encTitle}&amp;body=${encMailBody}">${renderIcon('mail', 15)} ایمیل</a>
+        <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">${renderIcon('facebook', 18)}</a>
+        <a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">${renderIcon('linkedin', 18)}</a>
+        <a class="share-btn share-x" href="https://twitter.com/intent/tweet?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">${renderIcon('x', 18)}</a>
+        <a class="share-btn share-whatsapp" href="https://wa.me/?text=${encWa}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">${renderIcon('whatsapp', 18)}</a>
+        <a class="share-btn share-telegram" href="https://t.me/share/url?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">${renderIcon('telegram', 18)}</a>
+        <a class="share-btn share-email" href="mailto:?subject=${encTitle}&amp;body=${encMailBody}" aria-label="ایمیل" title="ایمیل">${renderIcon('mail', 18)}</a>
       </div>
     </section>
   `;
