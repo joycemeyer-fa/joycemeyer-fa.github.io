@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T19:31:43.811Z",
+  "syncedAt": "2026-12-21T21:00:08.096Z",
   "audiobooks": [
     {
       "title": "امید برای زمانهای دشوار",
@@ -70,6 +70,11 @@
     }
   ],
   "audio": [
+    {
+      "title": "مثال‌های عیسی: کشاورز ۱-۲",
+      "url": "https://tv.joycemeyer.org/farsi/videos/%d9%85%d8%ab%d8%a7%d9%84%d9%87%d8%a7%db%8c-%d8%b9%db%8c%d8%b3%db%8c-%da%a9%d8%b4%d8%a7%d9%88%d8%b1%d8%b2-%db%b1-%db%b2/?audio",
+      "subtitle": ""
+    },
     {
       "title": "شادی و لذت بردن ۲-۱",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%b4%d8%a7%d8%af%db%8c-%d9%88-%d9%84%d8%b0%d8%aa-%d8%a8%d8%b1%d8%af%d9%86-%db%b2-%db%b1/?audio",
@@ -163,11 +168,6 @@
     {
       "title": "عزم راسخ",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%b9%d8%b2%d9%85-%d8%b1%d8%a7%d8%b3%d8%ae/?audio",
-      "subtitle": ""
-    },
-    {
-      "title": "ثبات عاطفی",
-      "url": "https://tv.joycemeyer.org/farsi/videos/%d8%ab%d8%a8%d8%a7%d8%aa-%d8%b9%d8%a7%d8%b7%d9%81%db%8c/?audio",
       "subtitle": ""
     }
   ],
