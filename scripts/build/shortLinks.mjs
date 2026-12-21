@@ -284,7 +284,7 @@ export function renderShortLinkRedirectHtml({ siteConfig, basePath, link }) {
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${escapeHtml(imageUrl)}">
-  <meta http-equiv="refresh" content="1; url=${escapeHtml(targetRelative)}">
+  <noscript><meta http-equiv="refresh" content="0; url=${escapeHtml(targetRelative)}"></noscript>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
     .card { max-width: 480px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 1.75rem; text-align: center; }
