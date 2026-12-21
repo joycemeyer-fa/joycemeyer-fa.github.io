@@ -38,6 +38,7 @@ joycemeyer-fa.github.io/
 │   │   ├── bibleParser.mjs        # Persian Bible reference extractor + Bible.com deep links
 │   │   ├── categorizer.mjs        # Metadata-first + weighted rule-based Persian categorizer
 │   │   ├── sourceAdapter.mjs      # Ingests amirargani/JoyceMeyer JSON archives safely
+│   │   ├── farsiDevotionalsSync.mjs # Fetches & caches full devotional texts from tv.joycemeyer.org/farsi
 │   │   ├── dailySelector.mjs      # Deterministic 7-day daily highlight & verse engine
 │   │   └── runSync.mjs            # CLI entry point for sync + SQLite update
 │   └── build/
