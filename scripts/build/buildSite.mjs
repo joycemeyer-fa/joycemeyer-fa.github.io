@@ -691,24 +691,6 @@ export function buildStaticSite(options = {}) {
                 ${item.body_html || `<p>${escapeHtml(item.description)}</p>`}
               </div>
 
-              ${
-                isVideo
-                  ? `
-                <section class="share-bar" aria-label="کانال‌های رسمی جویس مایر فارسی">
-                  <div class="share-bar-header">
-                    <span class="share-bar-label">${renderIcon('globe', 16)} <span>کانال‌های رسمی جویس مایر فارسی</span></span>
-                  </div>
-                  <div class="share-buttons">
-                    <a class="share-btn" href="${escapeHtml(siteConfig.officialFarsiUrl)}" target="_blank" rel="noopener noreferrer" aria-label="وب‌سایت رسمی فارسی (tv.joycemeyer.org)" title="وب‌سایت رسمی فارسی (tv.joycemeyer.org)">${renderIcon('globe', 18)}</a>
-                    <a class="share-btn" href="${escapeHtml(siteConfig.facebookUrl)}" target="_blank" rel="noopener noreferrer" aria-label="فیسبوک فارسی" title="فیسبوک فارسی">${renderIcon('facebook', 18)}</a>
-                    <a class="share-btn" href="${escapeHtml(siteConfig.instagramUrl)}" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام فارسی" title="اینستاگرام فارسی">${renderIcon('instagram', 18)}</a>
-                    <a class="share-btn" href="${escapeHtml(siteConfig.youtubeChannelUrl)}" target="_blank" rel="noopener noreferrer" aria-label="یوتیوب رسمی فارسی" title="یوتیوب رسمی فارسی">${renderIcon('video', 18)}</a>
-                  </div>
-                </section>
-              `
-                  : ''
-              }
-
               ${refsHtml}
 
               ${renderShareBar({ title: item.title, shortUrl: itemShort.shortUrl })}
