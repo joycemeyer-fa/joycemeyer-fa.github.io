@@ -92,6 +92,21 @@ export function sanitizeTextToHtml(text) {
 }
 
 /**
+ * Strips trailing YouTube channel-footer boilerplate (Website/Facebook/Instagram/Donate + FAR Master codes)
+ * from Farsi video descriptions so official channel links are rendered cleanly in the dedicated card.
+ * @param {string} text
+ * @returns {string}
+ */
+export function cleanFarsiVideoDescription(text) {
+  return String(text || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\n*(?:وبسایت|وب‌سایت)\s*:\s*\n?\s*https?:\/\/[\s\S]*$/i, '')
+    .replace(/\n*(?:فیسبوک|اینستاگرام|هدایای مالی|یوتیوب)\s*:\s*\n?\s*https?:\/\/[\s\S]*$/i, '')
+    .replace(/\n+FAR\s+Master\b[^\n]*$/im, '')
+    .trim();
+}
+
+/**
  * Generates a short plain-text excerpt without raw URLs or broken words.
  * @param {string} text
  * @param {number} [maxLen]
@@ -386,7 +401,7 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       const isShort = video.kind === 'Short';
       const contentType = isShort ? 'short' : 'video';
       const title = autoCorrectPersianText(String(video.title).trim());
-      const bodyText = autoCorrectPersianText(String(video.shortDescription || '').trim());
+      const bodyText = autoCorrectPersianText(cleanFarsiVideoDescription(String(video.shortDescription || '').trim()));
       const description = buildExcerpt(bodyText || title, 190);
       const bodyHtml = sanitizeTextToHtml(bodyText);
       const publishedAt = String(video.publishDate || '2026-01-01').trim();

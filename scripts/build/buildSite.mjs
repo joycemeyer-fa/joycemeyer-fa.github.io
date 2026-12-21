@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDatabase, runMigrations } from '../../db/database.mjs';
-import { escapeHtml } from '../sync/sourceAdapter.mjs';
+import { escapeHtml, cleanFarsiVideoDescription, sanitizeTextToHtml } from '../sync/sourceAdapter.mjs';
 import { normalizePersian, toPersianDigits, formatDualDate } from '../sync/persianNormalizer.mjs';
 import { formatDateInTimezone } from '../sync/dailySelector.mjs';
 import { loadCachedFarsiResources, RESOURCE_SOURCES } from '../sync/farsiResourcesSync.mjs';
@@ -688,8 +688,30 @@ export function buildStaticSite(options = {}) {
               }
 
               <div class="prose-body">
-                ${item.body_html || `<p>${escapeHtml(item.description)}</p>`}
+                ${
+                  isVideo && item.body_markdown
+                    ? sanitizeTextToHtml(cleanFarsiVideoDescription(item.body_markdown))
+                    : item.body_html || `<p>${escapeHtml(item.description)}</p>`
+                }
               </div>
+
+              ${
+                isVideo
+                  ? `
+                <section class="share-bar" aria-label="کانال‌های رسمی جویس مایر فارسی">
+                  <div class="share-bar-header">
+                    <span class="share-bar-label">${renderIcon('globe', 16)} <span>کانال‌های رسمی جویس مایر فارسی</span></span>
+                  </div>
+                  <div class="share-buttons">
+                    <a class="share-btn" href="${escapeHtml(siteConfig.officialFarsiUrl)}" target="_blank" rel="noopener noreferrer" aria-label="وب‌سایت رسمی فارسی (tv.joycemeyer.org)" title="وب‌سایت رسمی فارسی (tv.joycemeyer.org)">${renderIcon('globe', 18)}</a>
+                    <a class="share-btn" href="${escapeHtml(siteConfig.facebookUrl)}" target="_blank" rel="noopener noreferrer" aria-label="فیسبوک فارسی" title="فیسبوک فارسی">${renderIcon('facebook', 18)}</a>
+                    <a class="share-btn" href="${escapeHtml(siteConfig.instagramUrl)}" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام فارسی" title="اینستاگرام فارسی">${renderIcon('instagram', 18)}</a>
+                    <a class="share-btn" href="${escapeHtml(siteConfig.youtubeChannelUrl)}" target="_blank" rel="noopener noreferrer" aria-label="یوتیوب رسمی فارسی" title="یوتیوب رسمی فارسی">${renderIcon('video', 18)}</a>
+                  </div>
+                </section>
+              `
+                  : ''
+              }
 
               ${refsHtml}
 
