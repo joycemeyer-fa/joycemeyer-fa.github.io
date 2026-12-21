@@ -50,15 +50,15 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
    - Otherwise, select from eligible pool $P$ (`status = 'published'`, copyright approved/valid).
    - Exclude the most recent $K = \min(\lfloor |P| / 2 \rfloor, 30)$ items to avoid back-to-back repeats (safely handles small pools of 1–3 items).
    - Pick index deterministically via `SHA256(dateIso + ":" + salt) mod |C|`.
-3. Export `dist/data/daily-highlights.json`, `dist/data/daily-verses.json`, and `dist/api/v1/daily.json`, render today's item directly into static HTML for SEO (displaying the content's true publication date), and let `public/assets/js/app.js` switch seamlessly at `00:00` in the configured timezone even if cron runs late.
+3. Export `dist/data/daily-highlights.json`, `dist/data/daily-verses.json`, and `dist/api/v1/daily.json`, render today's item directly into static HTML for SEO (excluding future-dated devotionals where `published_at > todayIso` from Featured Devotional), and let `public/assets/js/app.js` fetch daily JSON with `{ cache: 'no-store' }` at `00:00` in the configured timezone. Also snaps `#reading-progress` to `100%` at the bottom across all viewports.
 
 ---
 
 ## 4. GitHub Actions Workflows
 
 - **`.github/workflows/sync-and-deploy.yml`**:
-  - Triggers: `schedule` (`15 20 * * *` UTC ≈ `23:45`/`00:15` Tehran, plus every 12h), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
-  - Steps: Checkout site repo → Checkout `amirargani/JoyceMeyer` (using `CONTENT_REPO_TOKEN` secret with retry) → `npm run sync` (including `syncBibleComVerseOfTheDay()`) → `npm run build` → `npm test` → `npm run readme` (updates `README.md` snapshot on scheduled/dispatch runs) → Upload & deploy to GitHub Pages (`actions/upload-pages-artifact` + `actions/deploy-pages`).
+  - Triggers: `schedule` (`10 */6 * * *` — every 6 hours at `00:10`, `06:10`, `12:10`, `18:10 UTC`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
+  - Steps: Checkout site repo → Checkout `amirargani/JoyceMeyer` (using `CONTENT_REPO_TOKEN` secret with retry) → `npm run sync` (including `syncBibleComVerseOfTheDay()`) → `npm run build` → `npm test` → `npm run readme` (stages `data/farsi_resources.json` + `README.md` and uses `git pull --rebase --autostash origin main` on scheduled/dispatch runs) → Upload & deploy to GitHub Pages (`actions/upload-pages-artifact` + `actions/deploy-pages`).
   - Job-level concurrency: `build-and-verify` (`cancel-in-progress: true` so the latest commit always builds) and `deploy` (`cancel-in-progress: false`).
   - Permissions: `contents: write`, `pages: write`, `id-token: write`.
 - **`.github/workflows/auto-changelog.yml`**:
