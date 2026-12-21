@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `3cb3529` – fix(i18n): replace به‌روز with بروز across Persian UI and config
 - `de75acf` – feat(changelog): add English Auto-Sync entries to CHANGELOG.md
 - `cf89c96` – docs(agent): document 6h cron, rebase autostash, daily filter, and progress bar fix
 - `76d726a` – ci: use git pull --rebase --autostash and stage farsi_resources.json
