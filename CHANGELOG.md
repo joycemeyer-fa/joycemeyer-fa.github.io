@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `2e94c53` – feat(sync): fetch and cache full Farsi devotional texts from tv.joycemeyer.org
 - `f4ec60d` – feat(ui): strip YouTube social boilerplate from Farsi video text and render official channels share-bar card
 - `da63492` – chore(ui): remove duplicate official channels card on Farsi video pages
 - `a2d5c63` – style(ui): add official channels share-bar card on Farsi video pages
