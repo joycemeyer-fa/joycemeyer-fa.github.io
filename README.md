@@ -36,6 +36,7 @@ All content is synchronized automatically from [`amirargani/JoyceMeyer`](https:/
 - **Privacy & Cookies:** Persian Cookie Consent Manager (adapted from `amirargani.github.io`) plus a **Two-Click YouTube privacy wall** (`youtube-nocookie.com` loaded only after user consent).
 - **Public Read-Only JSON API (`/api/v1/` & `/api/`):** Versioned static JSON endpoints (`meta`, `daily`, `devotionals`, `posts`, `videos`, `categories`, `resources`, `bible/translations`, `bible/books`, `search-index`, `openapi.json`) with a built-in interactive Live API Tester at `/api/`.
 - **Accessible Modal System:** Video, Devotional, Post, and Bible modals with `dvh` mobile-safe scrollbars, `Escape` closing, focus trapping, and instant YouTube stop on close.
+- **ShortLinks (`/s/<code>/`) & Social Sharing:** Deterministic 5-character Base62 ShortLinks generated for all devotionals, posts, videos, categories, and resources with full Open Graph / Twitter Card previews, open-redirect protection, archived-content fallbacks, and native + one-click sharing (Facebook, LinkedIn, X, WhatsApp, Telegram, Email, Copy Link).
 
 ---
 

@@ -42,7 +42,8 @@ joycemeyer-fa.github.io/
 │   │   └── runSync.mjs            # CLI entry point for sync + SQLite update
 │   └── build/
 │       ├── htmlUtils.mjs          # Strict HTML escaping, Markdown sanitizer, Persian digits
-│       ├── templates/             # Layout, Header, Footer, Cards, Modals, CookieBanner
+│       ├── shortLinks.mjs         # Deterministic Base62 short links (/s/<code>/) & OG/Twitter redirect pages
+│       ├── templates/             # Layout, Header, Footer, Cards, Modals, ShareBar, CookieBanner
 │       ├── pages/                 # Page generators (Home, Lists, Details, Bible, Search, Legal)
 │       ├── searchIndex.mjs        # Generates static Persian client search index JSON
 │       └── buildSite.mjs          # Main static site generator -> dist/

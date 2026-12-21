@@ -203,8 +203,23 @@ CREATE VIRTUAL TABLE IF NOT EXISTS content_fts USING fts5(
   bible_refs_norm
 );
 
+CREATE TABLE IF NOT EXISTS short_links (
+  code TEXT PRIMARY KEY,
+  entity_type TEXT NOT NULL,
+  entity_key TEXT UNIQUE NOT NULL,
+  target_path TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'archived')),
+  fallback_path TEXT NOT NULL DEFAULT '/',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_contents_type_status_date ON contents(content_type, status, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_contents_slug ON contents(slug);
 CREATE INDEX IF NOT EXISTS idx_content_categories_cat ON content_categories(category_id);
 CREATE INDEX IF NOT EXISTS idx_bible_refs_book_chapter ON bible_references(book_code, chapter);
 CREATE INDEX IF NOT EXISTS idx_content_bible_refs_ref ON content_bible_references(bible_reference_id);
+CREATE INDEX IF NOT EXISTS idx_short_links_entity ON short_links(entity_type, entity_key);

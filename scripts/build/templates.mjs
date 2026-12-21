@@ -69,12 +69,16 @@ export function renderLayout({
   activeNav = '',
   jsonLd = null,
   extraScripts = [],
+  ogImage = '',
+  ogType = 'website',
   bodyHtml,
 }) {
   const basePath = siteConfig.basePath || '';
   const fullTitle = title ? `${title} | ${siteConfig.siteNameFa}` : siteConfig.siteNameFa;
   const metaDesc = description || siteConfig.siteDescriptionFa;
-  const canonicalUrl = `${siteConfig.siteUrl.replace(/\/+$/, '')}${canonicalPath}`;
+  const siteRoot = siteConfig.siteUrl.replace(/\/+$/, '');
+  const canonicalUrl = `${siteRoot}${canonicalPath}`;
+  const previewImage = ogImage || `${siteRoot}${withBase(basePath, '/assets/images/joyce-meyer-editorial.jpg')}`;
 
   const navLinksHtml = NAV_ITEMS.map(
     (item) =>
@@ -101,12 +105,16 @@ export function renderLayout({
   <meta name="description" content="${escapeHtml(metaDesc)}">
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
   <meta property="og:locale" content="fa_IR">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${escapeHtml(ogType)}">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
   <meta property="og:description" content="${escapeHtml(metaDesc)}">
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
   <meta property="og:site_name" content="${escapeHtml(siteConfig.siteNameFa)}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="${escapeHtml(previewImage)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(fullTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
+  <meta name="twitter:image" content="${escapeHtml(previewImage)}">
   <link rel="icon" type="image/png" sizes="32x32" href="${withBase(basePath, '/assets/images/favicon-32x32.png')}">
   <link rel="icon" type="image/png" sizes="64x64" href="${withBase(basePath, '/assets/images/favicon-64x64.png')}">
   <link rel="apple-touch-icon" sizes="180x180" href="${withBase(basePath, '/assets/images/apple-touch-icon.png')}">
@@ -408,4 +416,36 @@ export function renderPagination(basePath, sectionRoot, currentPage, totalPages)
   }
 
   return `<nav class="pagination" aria-label="صفحه‌بندی">${links.join('')}</nav>`;
+}
+
+/**
+ * Renders a localized social media share bar with deterministic ShortLink copy & platform intents.
+ */
+export function renderShareBar({ title, shortUrl }) {
+  if (!shortUrl) return '';
+  const encUrl = encodeURIComponent(shortUrl);
+  const encTitle = encodeURIComponent(title || '');
+  const encWa = encodeURIComponent(`${title || ''} ${shortUrl}`.trim());
+  const encMailBody = encodeURIComponent(`${title || ''}\n\n${shortUrl}`.trim());
+
+  return `
+    <section class="share-bar" aria-label="اشتراک‌گذاری در شبکه‌های اجتماعی">
+      <div class="share-bar-header">
+        <span class="share-bar-label">${renderIcon('share', 16)} <span>اشتراک‌گذاری و لینک کوتاه</span></span>
+        <div class="share-shortlink-box">
+          <code class="share-short-url" dir="ltr">${escapeHtml(shortUrl)}</code>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(shortUrl)}">${renderIcon('copy', 14)} کپی لینک</button>
+          <button type="button" class="btn btn-primary btn-sm" data-native-share data-share-title="${escapeHtml(title || '')}" data-share-url="${escapeHtml(shortUrl)}" hidden>${renderIcon('share', 14)} اشتراک</button>
+        </div>
+      </div>
+      <div class="share-buttons">
+        <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}" target="_blank" rel="noopener noreferrer">${renderIcon('facebook', 15)} Facebook</a>
+        <a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}" target="_blank" rel="noopener noreferrer">${renderIcon('linkedin', 15)} LinkedIn</a>
+        <a class="share-btn share-x" href="https://twitter.com/intent/tweet?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer">${renderIcon('x', 15)} X</a>
+        <a class="share-btn share-whatsapp" href="https://wa.me/?text=${encWa}" target="_blank" rel="noopener noreferrer">${renderIcon('whatsapp', 15)} WhatsApp</a>
+        <a class="share-btn share-telegram" href="https://t.me/share/url?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer">${renderIcon('telegram', 15)} Telegram</a>
+        <a class="share-btn share-email" href="mailto:?subject=${encTitle}&amp;body=${encMailBody}">${renderIcon('mail', 15)} ایمیل</a>
+      </div>
+    </section>
+  `;
 }

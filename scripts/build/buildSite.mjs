@@ -13,10 +13,16 @@ import {
   renderTranslationSelector,
   renderPagination,
   renderDualDate,
+  renderShareBar,
   withBase,
   contentUrl,
   CONTENT_TYPE_LABELS,
 } from './templates.mjs';
+import {
+  syncShortLinks,
+  renderShortLinkRedirectHtml,
+  resolvePreviewImage,
+} from './shortLinks.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -275,6 +281,41 @@ export function buildStaticSite(options = {}) {
             ? path.join(outDir, route.replace(/^\/+/, ''))
             : path.join(outDir, route.replace(/^\/+/, ''), 'index.html');
       writeFileEnsuringDir(target, html);
+    }
+
+    const { map: shortLinkMap, allLinks: shortLinksAll } = syncShortLinks(db, {
+      siteConfig,
+      basePath,
+      contents: allContents,
+      categories,
+      resourcePages: [
+        { key: 'resources', route: '/resources/', title: 'منابع رسمی فارسی', description: 'کتاب‌های صوتی، کتاب‌های الکترونیکی، فایل‌های صوتی و جدول پخش فارسی' },
+        { key: 'audiobooks', route: '/audiobooks/', title: 'کتاب‌های صوتی فارسی', description: 'فهرست کتاب‌های صوتی رسمی جویس مایر به زبان فارسی' },
+        { key: 'ebooks', route: '/ebooks/', title: 'کتاب‌های الکترونیکی (E-Books)', description: 'فهرست کتاب‌های الکترونیکی رسمی جویس مایر به زبان فارسی' },
+        { key: 'audio', route: '/audio/', title: 'آرشیو صوتی برنامه‌ها', description: 'فهرست فایل‌های صوتی رسمی جویس مایر به زبان فارسی' },
+        { key: 'airing-schedule', route: '/airing-schedule/', title: 'جدول پخش برنامه‌های فارسی', description: 'زمان‌بندی پخش برنامه‌های تلویزیونی جویس مایر به زبان فارسی' },
+      ],
+      staticPages: [
+        { key: 'bible', route: '/bible/', title: 'کتاب مقدس فارسی', description: 'نمایه ۶۶ کتاب کتاب مقدس فارسی با پیوند مستقیم به Bible.com' },
+        { key: 'about-jm', route: '/about-joyce-meyer/', title: 'درباره جویس مایر', description: 'معرفی جویس مایر و شبکه‌های رسمی فارسی' },
+      ],
+    });
+
+    const siteRootUrl = siteConfig.siteUrl.replace(/\/+$/, '');
+    function shortInfoForKey(entityKey) {
+      const link = shortLinkMap.get(entityKey);
+      if (!link) return { shortCode: null, shortUrl: null };
+      return {
+        shortCode: link.code,
+        shortUrl: `${siteRootUrl}${withBase(basePath, `/s/${link.code}/`)}`,
+      };
+    }
+
+    for (const link of shortLinksAll) {
+      writeFileEnsuringDir(
+        path.join(outDir, 's', link.code, 'index.html'),
+        renderShortLinkRedirectHtml({ siteConfig, basePath, link })
+      );
     }
 
     // ------------------------------------------------------------------------
@@ -612,6 +653,9 @@ export function buildStaticSite(options = {}) {
             .slice(0, 3)
         : [];
 
+      const itemShort = shortInfoForKey(
+        item.source_id ? `content:${item.source_id}` : `content:slug:${item.slug}`
+      );
       const detailBody = `
         <section class="section">
           <div class="container prose-container">
@@ -649,6 +693,8 @@ export function buildStaticSite(options = {}) {
 
               ${refsHtml}
 
+              ${renderShareBar({ title: item.title, shortUrl: itemShort.shortUrl })}
+
               <div class="notice-box" style="margin-top:1.75rem;">
                 <strong>منبع و حق نشر:</strong>
                 <p style="margin:0.35rem 0 0.65rem;">${escapeHtml(item.copyright_notice_fa || 'منبع اصلی: Joyce Meyer Ministries Farsi')}</p>
@@ -684,6 +730,8 @@ export function buildStaticSite(options = {}) {
           description: item.description,
           canonicalPath: route,
           activeNav: navKey,
+          ogImage: resolvePreviewImage(siteConfig, basePath, item),
+          ogType: isVideo ? 'video.other' : 'article',
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': isVideo ? 'VideoObject' : 'Article',
@@ -744,6 +792,7 @@ export function buildStaticSite(options = {}) {
     for (const cat of categories) {
       const catItems = allContents.filter((c) => c.categories.some((cc) => cc.slug === cat.slug));
       const route = `/categories/${cat.slug}/`;
+      const catShort = shortInfoForKey(`category:${cat.slug}`);
       const body = `
         <section class="section">
           <div class="container">
@@ -754,6 +803,7 @@ export function buildStaticSite(options = {}) {
               </div>
               <a class="btn btn-secondary btn-sm" href="${withBase(basePath, `/search/?category=${cat.slug}`)}">فیلتر پیشرفته در جستجو</a>
             </div>
+            ${renderShareBar({ title: cat.name_fa, shortUrl: catShort.shortUrl })}
             <div class="cards-grid">
               ${catItems.slice(0, 36).map((item) => renderContentCard(basePath, item)).join('')}
             </div>
@@ -1501,6 +1551,7 @@ export function buildStaticSite(options = {}) {
       publishedAt: item.published_at,
       publishedAtJalali: formatDualDate(item.published_at).jalali,
       url: `${siteConfig.siteUrl.replace(/\/+$/, '')}${contentUrl('', item)}`,
+      ...shortInfoForKey(item.source_id ? `content:${item.source_id}` : `content:slug:${item.slug}`),
       externalUrl: item.external_url || null,
       devotionalUrl: item.devotional_url || null,
       categories: item.categories.map((c) => ({ slug: c.slug, nameFa: c.name_fa, nameEn: c.name_en })),
@@ -1535,6 +1586,7 @@ export function buildStaticSite(options = {}) {
       { path: '/api/v1/bible/translations.json', label: 'ترجمه‌های فارسی کتاب مقدس و وضعیت مجوز (NMV, PCB, TPV)' },
       { path: '/api/v1/bible/books.json', label: 'فهرست ۶۶ کتاب کتاب مقدس فارسی و تعداد ارجاعات' },
       { path: '/api/v1/resources.json', label: 'منابع رسمی فارسی (کتاب صوتی، کتاب الکترونیکی، صوت، جدول پخش)' },
+      { path: '/api/v1/shortlinks.json', label: `فهرست لینک‌های کوتاه (/s/...) (${toPersianDigits(shortLinksAll.length)})` },
       { path: '/api/v1/search-index.json', label: `فهرست جستجوی نرمال‌سازی‌شده فارسی (${toPersianDigits(searchIndex.length)})` },
       { path: '/api/v1/openapi.json', label: 'مشخصات استاندارد OpenAPI 3.1' },
     ];
@@ -1597,6 +1649,7 @@ export function buildStaticSite(options = {}) {
             nameEn: c.name_en,
             descriptionFa: c.description_fa,
             itemCount: c.item_count,
+            ...shortInfoForKey(`category:${c.slug}`),
             url: `${siteConfig.siteUrl.replace(/\/+$/, '')}/categories/${c.slug}/`,
           })),
         },
@@ -1665,6 +1718,26 @@ export function buildStaticSite(options = {}) {
     writeFileEnsuringDir(
       path.join(outDir, 'api', 'v1', 'resources.json'),
       JSON.stringify({ version: apiVersion, generatedAt, ...farsiResources }, null, 2)
+    );
+    writeFileEnsuringDir(
+      path.join(outDir, 'api', 'v1', 'shortlinks.json'),
+      JSON.stringify(
+        {
+          version: apiVersion,
+          generatedAt,
+          count: shortLinksAll.length,
+          items: shortLinksAll.map((l) => ({
+            code: l.code,
+            shortUrl: `${siteRootUrl}${withBase(basePath, `/s/${l.code}/`)}`,
+            targetUrl: `${siteRootUrl}${withBase(basePath, l.target_path)}`,
+            entityType: l.entity_type,
+            title: l.title,
+            status: l.status,
+          })),
+        },
+        null,
+        2
+      )
     );
     writeFileEnsuringDir(
       path.join(outDir, 'api', 'v1', 'search-index.json'),

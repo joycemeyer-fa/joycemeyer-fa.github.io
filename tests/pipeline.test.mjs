@@ -22,6 +22,7 @@ import {
   updateDailyBibleVerses,
 } from '../scripts/sync/dailySelector.mjs';
 import { buildStaticSite } from '../scripts/build/buildSite.mjs';
+import { isSafeInternalPath, generateShortCode } from '../scripts/build/shortLinks.mjs';
 
 test('persianNormalizer unifies Arabic/Persian characters, diacritics, ZWNJ, and digits', () => {
   assert.equal(normalizePersian('يَكْ كِتاب'), 'یک کتاب');
@@ -189,7 +190,19 @@ test('SQLite sync, FTS5, license gate, daily engine, and static build work end-t
     assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'videos.json')));
     assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'daily.json')));
     assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'resources.json')));
+    assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'shortlinks.json')));
     assert.ok(fs.existsSync(path.join(distDir, 'api', 'v1', 'openapi.json')));
+    const shortlinksPayload = JSON.parse(
+      fs.readFileSync(path.join(distDir, 'api', 'v1', 'shortlinks.json'), 'utf8')
+    );
+    assert.ok(shortlinksPayload.count > 0);
+    const firstShort = shortlinksPayload.items[0];
+    const shortHtmlPath = path.join(distDir, 's', firstShort.code, 'index.html');
+    assert.ok(fs.existsSync(shortHtmlPath));
+    const shortHtml = fs.readFileSync(shortHtmlPath, 'utf8');
+    assert.ok(shortHtml.includes('property="og:title"'));
+    assert.ok(shortHtml.includes('name="twitter:card"'));
+    assert.ok(shortHtml.includes('http-equiv="refresh"'));
     assert.ok(fs.existsSync(path.join(distDir, 'resources', 'index.html')));
     assert.ok(fs.existsSync(path.join(distDir, 'audiobooks', 'index.html')));
     assert.ok(fs.existsSync(path.join(distDir, 'ebooks', 'index.html')));
@@ -215,4 +228,15 @@ test('Persian auto-correction fixes به‌روز while preserving بهروز an
     'بهروز روزبه‌روز در ایمان رشد می‌کند'
   );
   assert.equal(autoCorrectPersianText('سلامتي و كتاب'), 'سلامتی و کتاب');
+});
+
+test('ShortLink security and deterministic Base62 generation', () => {
+  assert.equal(isSafeInternalPath('/videos/v-123/'), true);
+  assert.equal(isSafeInternalPath('//evil.example/phish'), false);
+  assert.equal(isSafeInternalPath('https://evil.example/'), false);
+  const used = new Set();
+  const c1 = generateShortCode('content:video:abc', used);
+  const c2 = generateShortCode('content:video:abc', new Set());
+  assert.equal(c1, c2);
+  assert.equal(c1.length, 5);
 });

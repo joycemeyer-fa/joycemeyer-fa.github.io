@@ -21,6 +21,7 @@ Every automated sync and build generates versioned, read-only JSON endpoints und
 | `/api/v1/bible/translations.json` | Supported Persian translations (`NMV`, `PCB`, `TPV`), Bible.com version IDs, and license status |
 | `/api/v1/bible/books.json` | 66 canonical Persian Bible books with chapter counts and linked reference counts |
 | `/api/v1/resources.json` | Official Farsi resources synced from `tv.joycemeyer.org/farsi` (audiobooks, e-books, audio archive, and TV airing schedule) |
+| `/api/v1/shortlinks.json` | Deterministic Base62 short links (`/s/<code>/`) mapping to content, category, resource, and static routes |
 | `/api/v1/search-index.json` | Pre-normalized Persian search index for client-side search implementations |
 | `/api/v1/openapi.json` | Standard OpenAPI 3.1 schema |
 
