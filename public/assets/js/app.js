@@ -728,12 +728,19 @@
     const backToTop = document.getElementById('back-to-top-btn');
 
     const onScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
       const docHeight =
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      if (progressBar && docHeight > 0) {
-        const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-        progressBar.style.width = `${pct}%`;
+      if (progressBar) {
+        if (docHeight <= 0) {
+          progressBar.style.width = '0%';
+        } else {
+          const pct =
+            scrollTop + 2 >= docHeight
+              ? 100
+              : Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+          progressBar.style.width = `${pct}%`;
+        }
       }
       if (backToTop) {
         backToTop.classList.toggle('is-visible', scrollTop > 360);
@@ -741,6 +748,7 @@
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     onScroll();
 
     backToTop?.addEventListener('click', () => {
