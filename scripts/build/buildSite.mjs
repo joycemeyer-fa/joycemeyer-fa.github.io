@@ -280,7 +280,10 @@ export function buildStaticSite(options = {}) {
     // ------------------------------------------------------------------------
     // 1. Landing Page (/)
     // ------------------------------------------------------------------------
-    const featuredDevotional = devotionals[0] || allContents[0] || null;
+    const currentDevotionals = devotionals.filter(
+      (d) => String(d.published_at || '').slice(0, 10) <= todayIso
+    );
+    const featuredDevotional = currentDevotionals[0] || devotionals[0] || allContents[0] || null;
     const homeBody = `
       <section class="hero-section">
         <div class="container hero-grid">
