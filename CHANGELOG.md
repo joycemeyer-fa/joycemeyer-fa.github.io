@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-21
 
+- `da63492` – chore(ui): remove duplicate official channels card on Farsi video pages
 - `a2d5c63` – style(ui): add official channels share-bar card on Farsi video pages
 - `07ced4a` – style(ui): render official channel and inline source links as icon-only circular buttons
 - `355bb98` – chore(share): remove Instagram button from share bar
