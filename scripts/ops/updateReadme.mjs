@@ -26,8 +26,7 @@ function countHtmlFiles(dir) {
   return total;
 }
 
-export function updateReadmeSnapshot() {
-  if (!fs.existsSync(README_PATH)) return { changed: false };
+export function collectSnapshotMetrics() {
   const siteConfig = JSON.parse(
     fs.readFileSync(path.join(ROOT_DIR, 'config', 'site.json'), 'utf8')
   );
@@ -66,6 +65,13 @@ export function updateReadmeSnapshot() {
   } finally {
     db.close();
   }
+
+  return { todayIso, counts };
+}
+
+export function updateReadmeSnapshot() {
+  if (!fs.existsSync(README_PATH)) return { changed: false };
+  const { todayIso, counts } = collectSnapshotMetrics();
 
   const block = `${START_MARKER}
 ## Current Snapshot (\`${todayIso}\`)

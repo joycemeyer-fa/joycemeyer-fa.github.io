@@ -10,11 +10,14 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { collectSnapshotMetrics } from './updateReadme.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
 const CHANGELOG_PATH = path.join(ROOT_DIR, 'CHANGELOG.md');
 const BASELINE_MARKER = '<!-- AUTO-CHANGELOG-ABOVE -->';
+const AUTO_SYNC_START = '<!-- AUTO-SYNC-START -->';
+const AUTO_SYNC_END = '<!-- AUTO-SYNC-END -->';
 
 const HISTORICAL_BASELINE = `## [1.0.0] - 2026-12-20
 
@@ -79,15 +82,43 @@ function readGitCommits() {
           c.hash &&
           !BASELINE_SUBJECTS.has(c.subject) &&
           !c.subject.startsWith('docs(changelog):') &&
-          !c.subject.startsWith('docs: update CHANGELOG.md')
+          !c.subject.startsWith('docs: update CHANGELOG.md') &&
+          !c.subject.startsWith('docs(readme):') &&
+          !c.subject.startsWith('chore(sync):')
       );
   } catch {
     return [];
   }
 }
 
+function readExistingAutoSyncEntries() {
+  if (!fs.existsSync(CHANGELOG_PATH)) return '';
+  const prev = fs.readFileSync(CHANGELOG_PATH, 'utf8');
+  const startIdx = prev.indexOf(AUTO_SYNC_START);
+  const endIdx = prev.indexOf(AUTO_SYNC_END);
+  if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) return '';
+  return prev.slice(startIdx + AUTO_SYNC_START.length, endIdx).trim();
+}
+
+function buildAutoSyncSection(postsLabel) {
+  const { todayIso, counts } = collectSnapshotMetrics();
+  const entry = `## [Auto-Sync ${todayIso}] - ${todayIso}
+
+### Automatically Updated (\`github-actions[bot]\`)
+- Static site rebuilt (**${counts.htmlCount}** HTML pages, **${counts.totalSearch}** search index entries).
+- Content snapshot: **${counts.devotionals}** devotionals, **${counts.posts}** ${postsLabel}, **${counts.totalVideos}** videos & Shorts (**${counts.videosOnly}** videos + **${counts.shortsOnly}** Shorts).
+- \`README.md\` snapshot metrics and cached resources updated to \`${todayIso}\`.`;
+
+  const existing = readExistingAutoSyncEntries();
+  if (!existing) return entry;
+  const heading = `## [Auto-Sync ${todayIso}] - ${todayIso}`;
+  const blocks = existing.split(/(?=^## \[Auto-Sync )/m).map((b) => b.trim()).filter(Boolean);
+  const filtered = blocks.filter((b) => !b.startsWith(heading));
+  return [entry, ...filtered].join('\n\n');
+}
+
 /** Generates updated CHANGELOG.md grouped by commit date above the historical baseline. */
-export function updateChangelogFile() {
+export function updateChangelogFile({ autoSync = false, postsLabel = 'community posts' } = {}) {
   const commits = readGitCommits();
   const byDate = new Map();
   for (const c of commits) {
@@ -104,6 +135,11 @@ export function updateChangelogFile() {
     autoSections.push('');
   }
 
+  const autoSyncBody = autoSync ? buildAutoSyncSection(postsLabel) : readExistingAutoSyncEntries();
+  const autoSyncBlock = autoSyncBody
+    ? `${AUTO_SYNC_START}\n${autoSyncBody}\n${AUTO_SYNC_END}\n\n`
+    : '';
+
   const content = `# Changelog
 
 All notable changes to \`joycemeyer-fa.github.io\` are documented in this file.
@@ -111,7 +147,7 @@ All notable changes to \`joycemeyer-fa.github.io\` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ${BASELINE_MARKER}
-${autoSections.join('\n')}${autoSections.length ? '\n' : ''}${HISTORICAL_BASELINE}`;
+${autoSections.join('\n')}${autoSections.length ? '\n' : ''}${autoSyncBlock}${HISTORICAL_BASELINE}`;
 
   const prev = fs.existsSync(CHANGELOG_PATH) ? fs.readFileSync(CHANGELOG_PATH, 'utf8') : '';
   if (prev === content) {
@@ -122,6 +158,7 @@ ${autoSections.join('\n')}${autoSections.length ? '\n' : ''}${HISTORICAL_BASELIN
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const result = updateChangelogFile();
+  const autoSync = process.argv.includes('--auto-sync');
+  const result = updateChangelogFile({ autoSync, postsLabel: 'community posts' });
   console.log('CHANGELOG.md update result:', result);
 }

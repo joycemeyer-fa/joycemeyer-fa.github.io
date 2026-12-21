@@ -68,6 +68,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/farsi_resources.json README.md
           if ! git diff --cached --quiet; then
+            node scripts/ops/updateChangelog.mjs --auto-sync
+            git add CHANGELOG.md
             git commit -m "docs(readme): auto-update snapshot metrics [skip ci]"
             git pull --rebase --autostash origin main
             git push origin HEAD:main
