@@ -5,41 +5,12 @@ All notable changes to `joycemeyer-fa.github.io` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- AUTO-CHANGELOG-ABOVE -->
-## [Commits] - 2026-12-22
-
-- `96cdff5` – fix(sync): bypass Bible.com CDN cache on VOTD fetch and shift cron to 01:10/07:10/13:10/19:10 UTC
-
-## [Commits] - 2026-12-21
-
-- `bab6453` – docs: document full devotional text sync and YouTube boilerplate cleanup
-- `2c555c3` – ci(sync): persist farsi_devotionals_cache.json on scheduled sync
-- `2e94c53` – feat(sync): fetch and cache full Farsi devotional texts from tv.joycemeyer.org
-- `f4ec60d` – feat(ui): strip YouTube social boilerplate from Farsi video text and render official channels share-bar card
-- `da63492` – chore(ui): remove duplicate official channels card on Farsi video pages
-- `a2d5c63` – style(ui): add official channels share-bar card on Farsi video pages
-- `07ced4a` – style(ui): render official channel and inline source links as icon-only circular buttons
-- `355bb98` – chore(share): remove Instagram button from share bar
-- `0836379` – fix(og): move meta refresh inside noscript so WhatsApp/social crawlers render preview
-- `88ab762` – fix(og): optimize preview image under 300KB and add image dimensions/refresh delay for WhatsApp
-- `8876c0d` – feat(share): add Instagram icon button to social share bar
-- `712b864` – style(share): switch social share buttons to icon-only circles
-- `2f62215` – fix(changelog): escape HTML angle brackets in commit subjects
-- `48ce2a6` – feat: add automatic ShortLinks (/s/&lt;code&gt;/), Open Graph/Twitter Cards, and social share bar
-- `23c1bff` – feat(i18n): add automatic Persian orthography normalization and tests
-- `3cb3529` – fix(i18n): replace به‌روز with بروز across Persian UI and config
-- `de75acf` – feat(changelog): add English Auto-Sync entries to CHANGELOG.md
-- `cf89c96` – docs(agent): document 6h cron, rebase autostash, daily filter, and progress bar fix
-- `76d726a` – ci: use git pull --rebase --autostash and stage farsi_resources.json
-- `21710bc` – fix(ui): snap reading progress bar to 100% at bottom across all viewports
-- `2ba2c8e` – fix(build): exclude future-dated devotionals from Featured Devotional
-- `a2df602` – ci(sync): switch scheduled sync to every 6 hours and bypass daily JSON cache
-
 <!-- AUTO-SYNC-START -->
 ## [Auto-Sync 2026-12-22] - 2026-12-22
 
 ### Automatically Updated (`github-actions[bot]`)
-- Static site rebuilt (**1663** HTML pages, **745** search index entries).
-- Content snapshot: **157** devotionals, **59** community posts, **529** videos & Shorts (**408** videos + **121** Shorts).
+- Static site rebuilt (**1665** HTML pages, **746** search index entries).
+- Content snapshot: **158** devotionals, **59** community posts, **529** videos & Shorts (**408** videos + **121** Shorts).
 - `README.md` snapshot metrics and cached resources updated to `2026-12-22`.
 
 ## [Auto-Sync 2026-12-21] - 2026-12-21
