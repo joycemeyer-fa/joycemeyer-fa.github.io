@@ -170,9 +170,10 @@ export async function syncBibleComVerseOfTheDay(
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
-    const res = await fetch('https://www.bible.com/verse-of-the-day', {
+    const res = await fetch(`https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
       signal: controller.signal,
-      headers: { Accept: 'text/html' },
+      cache: 'no-store',
+      headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' },
     });
     clearTimeout(timer);
     if (!res.ok) return null;
