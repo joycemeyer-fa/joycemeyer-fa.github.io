@@ -60,3 +60,4 @@
 - [x] **T13.2 – Push local Git repo to `joycemeyer-fa.github.io` & configure GitHub Pages + `CONTENT_REPO_TOKEN` secret** — `P0` | **Status:** Done (Live at `https://joycemeyer-fa.github.io/` with auto-changelog, auto-README snapshot, Bible.com VOTD sync, and footer language switcher)
 - [x] **T13.3 – Add automatic ShortLinks (`/s/<code>/`), Open Graph / Twitter Cards, `/api/v1/shortlinks.json`, and Social Share Bar** — `P1` | **Status:** Done
 - [x] **T13.4 – Auto-fetch & cache full Farsi devotional texts (`farsiDevotionalsSync.mjs`) and strip YouTube social boilerplate** — `P1` | **Status:** Done
+- [x] **T13.5 – Add Google Search Console verification + `48×48` `/favicon.ico`, chapter-only Bible parsing (`bibleParser.mjs`), and playlist-aware tagging (`categorizer.mjs`)** — `P1` | **Status:** Done
