@@ -5,7 +5,7 @@ on:
     branches: ['main']
   schedule:
     # Runs every 6 hours at :10 past the hour (00:10, 06:10, 12:10, 18:10 UTC)
-    - cron: '10 1,7,13,19 * * *'
+    - cron: '30 1,7,13,19 * * *'
   repository_dispatch:
     types: ['content-updated']
   workflow_dispatch:
