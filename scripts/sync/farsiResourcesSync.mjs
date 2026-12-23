@@ -66,7 +66,7 @@ export function parseListItemsFromHtml(html, fallbackPageUrl) {
     const title = cleanText(headingMatch?.[1] || dataTitleMatch?.[1] || '');
     if (!title) continue;
 
-    let url = hrefMatch?.[1] || fallbackPageUrl;
+    let url = (hrefMatch?.[1] || fallbackPageUrl).trim();
     if (url.startsWith('#') || !url.startsWith('http')) {
       url = fallbackPageUrl;
     }
