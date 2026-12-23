@@ -489,8 +489,8 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
         now
       );
 
-      // Auto-categorize
-      const catResult = categorizeContent({ title, description, body: bodyText });
+      // Auto-categorize (include playlistTitle for series consistency)
+      const catResult = categorizeContent({ title, description, body: bodyText, playlistTitle });
       if (catResult.usedFallback) warningsCount += 1;
       clearContentCats.run(contentId);
       for (const c of catResult.categories) {
