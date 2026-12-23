@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-23
 
+- `7d3d499` – docs(agent): document /ebooks/ PDF fix and /audio/ mic icon
 - `84aceac` – fix(ui): give /audio/ a distinct mic icon separate from /audiobooks/
 - `fa20be0` – fix(resources): fix FA PDF URLs, DE podcast/ratgeber links, and EN 404 resource links
 - `f4b0061` – docs(agent): document short_links table, Google verification, and 48x48 favicon in DATABASE.md & SEO_AND_PERFORMANCE.md
