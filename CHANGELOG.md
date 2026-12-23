@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-23
 
+- `8ef87b5` – docs(agent): record SEO favicon, chapter-only Bible parser, and playlist tagging updates
 - `3ba3d22` – feat(tags): improve multi-tag consistency via playlistTitle, deduplicated scoring, and series chips
 - `b90bf0f` – fix(bible): extract chapter-only Bible references across videos, devotionals, and posts
 - `6e64d06` – feat(seo): add root /favicon.ico and 48x48 PNG icon for Google Search Console
