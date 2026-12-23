@@ -61,3 +61,4 @@
 - [x] **T13.3 – Add automatic ShortLinks (`/s/<code>/`), Open Graph / Twitter Cards, `/api/v1/shortlinks.json`, and Social Share Bar** — `P1` | **Status:** Done
 - [x] **T13.4 – Auto-fetch & cache full Farsi devotional texts (`farsiDevotionalsSync.mjs`) and strip YouTube social boilerplate** — `P1` | **Status:** Done
 - [x] **T13.5 – Add Google Search Console verification + `48×48` `/favicon.ico`, chapter-only Bible parsing (`bibleParser.mjs`), and playlist-aware tagging (`categorizer.mjs`)** — `P1` | **Status:** Done
+- [x] **T13.6 – Fix Farsi `/ebooks/` PDF links (`farsiResourcesSync.mjs`) and give `/audio/` a distinct `mic` icon separate from `/audiobooks/`** — `P1` | **Status:** Done
