@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-23
 
+- `6e64d06` – feat(seo): add root /favicon.ico and 48x48 PNG icon for Google Search Console
 - `b576648` – chore(seo): replace Google Search Console verification file for new owner account
 - `6b28c5f` – chore(seo): add Google Search Console verification file
 - `5ca5396` – docs: update scheduled sync cron to 30 1,7,13,19 * * *
