@@ -57,7 +57,7 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
 ## 4. GitHub Actions Workflows
 
 - **`.github/workflows/sync-and-deploy.yml`**:
-  - Triggers: `schedule` (`10 */6 * * *` — every 6 hours at `00:10`, `06:10`, `12:10`, `18:10 UTC`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
+  - Triggers: `schedule` (`30 1,7,13,19 * * *` — every 6 hours at `01:30`, `07:30`, `13:30`, `19:30 UTC`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
   - Steps: Checkout site repo → Checkout `amirargani/JoyceMeyer` (using `CONTENT_REPO_TOKEN` secret with retry) → `npm run sync` (including `syncBibleComVerseOfTheDay()`) → `npm run build` → `npm test` → `npm run readme` (stages `data/farsi_resources.json` + `README.md` and uses `git pull --rebase --autostash origin main` on scheduled/dispatch runs) → Upload & deploy to GitHub Pages (`actions/upload-pages-artifact` + `actions/deploy-pages`).
   - Job-level concurrency: `build-and-verify` (`cancel-in-progress: true` so the latest commit always builds) and `deploy` (`cancel-in-progress: false`).
   - Permissions: `contents: write`, `pages: write`, `id-token: write`.
