@@ -38,6 +38,7 @@ All queries use parameterized prepared statements and `PRAGMA foreign_keys = ON`
 - **`copyright_permissions`**: Content copyright/license status records.
 - **`settings`**: Key-value site settings (`timezone`, `last_sync_at`, etc.).
 - **`sync_history`**: Audit log of every sync run (`started_at`, `finished_at`, `source_commit_sha`, `status`, `items_added`, `items_updated`, `items_archived`, `warnings_count`, `error_log`).
+- **`short_links`**: Deterministic Base62 short links (`code` PK, `entity_type`, `entity_key` UNIQUE, `target_path`, `title`, `description`, `image_url`, `status` `'active'|'archived'`, `fallback_path`, `created_at`, `updated_at`).
 - **`content_fts`**: Virtual `FTS5` table indexing normalized Persian text (`title_norm`, `description_norm`, `body_norm`, `categories_norm`, `bible_refs_norm`) strictly for published & licensed entries.
 
 ---

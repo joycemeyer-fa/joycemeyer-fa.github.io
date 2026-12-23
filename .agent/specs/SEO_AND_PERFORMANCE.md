@@ -7,7 +7,7 @@
   - `WebSite` with `SearchAction` on `/`
   - `Article` on devotional and post detail pages
   - `VideoObject` on video detail pages
-- **Crawlability:** Automatically generated `dist/sitemap.xml` (892+ canonical URLs), `dist/robots.txt`, and `dist/.nojekyll`.
+- **Crawlability:** Automatically generated `dist/sitemap.xml` (900+ canonical URLs), `dist/robots.txt`, `dist/.nojekyll`, Google Search Console verification (`public/google9264623f3f192e0f.html`), root `/favicon.ico` (`48×48`) + `favicon-48x48.png`, and `noindex, follow` on `/s/<code>/` redirect pages.
 
 ## 2. Core Web Vitals & Performance Budget
 - **Zero Heavy Frameworks:** Pure static HTML + single compact stylesheet (`styles.css`) + lightweight deferred vanilla JS (`app.js`, and `search.js` only on `/search/`).
