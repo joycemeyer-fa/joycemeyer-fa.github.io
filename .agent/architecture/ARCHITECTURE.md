@@ -88,3 +88,11 @@ Adapted directly from `amirargani.github.io` and localized to Persian (RTL):
 - **Categories:** `necessary` (always on), `functional` (theme + preferred Bible translation), `analytics` (off by default, no trackers loaded), `external_media` (YouTube embeds & external Bible embeds).
 - **Controls:** Accept All (`پذیرش همه`), Reject Optional (`رد غیرضروری‌ها`), Customize (`تنظیمات اختصاصی`), Save (`ذخیره تنظیمات`), Footer reopen button, and dedicated `/cookies/` page.
 - **Event Bus:** Dispatches `CustomEvent('cookieConsentChanged', { detail })` so all YouTube placeholders and functional preferences update live without reloading.
+
+---
+
+## 6. Categorization, Bible Parsing & Series Tagging
+
+- **Weighted Categorizer (`scripts/sync/categorizer.mjs`):** Scores `title` (`+3`), `playlistTitle` (`+2`), and `description` (`+2`) or `body` (`+1`, no excerpt/body double-counting). Secondary tags use a capped threshold `Math.max(3, Math.min(6, topScore * 0.5))` for consistent multi-part series tagging.
+- **Series Chips (`scripts/build/buildSite.mjs`):** Video detail pages display a clickable `badge-accent` playlist/series chip linking to `/search/?q=<playlistTitle>`, with `playlist_title` indexed in `search-index.json`.
+- **Bible Reference Parser (`scripts/sync/bibleParser.mjs`):** Extracts both chapter:verse citations (including RTL-reversed ASCII citations) and chapter-only citations (e.g., `اول قرنتیان ۱۲`).
