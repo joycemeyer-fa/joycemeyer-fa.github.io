@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-23
 
+- `5ca5396` – docs: update scheduled sync cron to 30 1,7,13,19 * * *
 - `59459a3` – fix(sync,ui): shift cron to :30 UTC after Bible.com rollover and prevent horizontal overflow
 
 ## [Commits] - 2026-12-22
