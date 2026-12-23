@@ -24,9 +24,10 @@ function escapeRegex(str) {
 }
 
 const BOOK_PATTERN = ALIAS_ENTRIES.map((e) => escapeRegex(e.alias)).join('|');
-// Matches Persian or ASCII digits, keeping raw token to detect RTL-reversed ASCII citations
+// Matches Persian or ASCII digits, including chapter-only citations (e.g. "اول قرنتیان ۱۲", "امثال ۸")
+// as well as chapter:verse citations, keeping raw token to detect RTL-reversed ASCII citations.
 const REFERENCE_REGEX = new RegExp(
-  `(${BOOK_PATTERN})\\s+([0-9۰-۹٠-٩]{1,3})(\\s*:\\s*)([0-9۰-۹٠-٩]{1,3})(?:\\s*(?:[-–—]|و|تا)\\s*([0-9۰-۹٠-٩]{1,3}))?`,
+  `(?:^|[\\s«»("''،؛.!؟])(${BOOK_PATTERN})\\s+([0-9۰-۹٠-٩]{1,3})(?:(\\s*:\\s*)([0-9۰-۹٠-٩]{1,3})(?:\\s*(?:[-–—]|و|تا)\\s*([0-9۰-۹٠-٩]{1,3}))?)?(?![0-9۰-۹٠-٩:\\/])`,
   'g'
 );
 
@@ -83,40 +84,52 @@ export function extractBibleReferences(text) {
     const book = ALIAS_MAP.get(matchedAlias);
     if (!book) continue;
 
-    const isTightAsciiSingle =
-      /^[0-9]+$/.test(rawNum1) &&
-      /^[0-9]+$/.test(rawNum2) &&
-      rawColon === ':' &&
-      !rawNum3;
-
     let chapter = Number(toAsciiDigits(rawNum1));
-    let verseStart = Number(toAsciiDigits(rawNum2));
+    let verseStart = rawNum2 ? Number(toAsciiDigits(rawNum2)) : null;
     let verseEnd = rawNum3 ? Number(toAsciiDigits(rawNum3)) : null;
 
-    // tv.joycemeyer.org/farsi stores tight ASCII citations in visual RTL verse:chapter order
-    // (e.g. "انجیل یوحنا 18:3" = John 3:18, "فیلیپیان 3:2" = Philippians 2:3, "رومیان 11:10" = Romans 10:11).
-    if ((isTightAsciiSingle || chapter > book.chapters) && verseStart <= book.chapters && !verseEnd) {
-      const swapped = chapter;
-      chapter = verseStart;
-      verseStart = swapped;
-    }
+    if (verseStart !== null) {
+      const isTightAsciiSingle =
+        /^[0-9]+$/.test(rawNum1) &&
+        /^[0-9]+$/.test(rawNum2) &&
+        rawColon === ':' &&
+        !rawNum3;
 
-    if (chapter < 1 || chapter > book.chapters || verseStart < 1 || verseStart > 176) {
+      // tv.joycemeyer.org/farsi stores tight ASCII citations in visual RTL verse:chapter order
+      // (e.g. "انجیل یوحنا 18:3" = John 3:18, "فیلیپیان 3:2" = Philippians 2:3, "رومیان 11:10" = Romans 10:11).
+      if ((isTightAsciiSingle || chapter > book.chapters) && verseStart <= book.chapters && !verseEnd) {
+        const swapped = chapter;
+        chapter = verseStart;
+        verseStart = swapped;
+      }
+
+      if (chapter < 1 || chapter > book.chapters || verseStart < 1 || verseStart > 176) {
+        continue;
+      }
+      if (verseEnd !== null && (verseEnd <= verseStart || verseEnd > 176)) {
+        verseEnd = null;
+      }
+    } else if (chapter < 1 || chapter > book.chapters) {
       continue;
     }
-    if (verseEnd !== null && (verseEnd <= verseStart || verseEnd > 176)) {
-      verseEnd = null;
-    }
 
-    const passagePath = verseEnd
-      ? `${book.usfm}.${chapter}.${verseStart}-${verseEnd}`
-      : `${book.usfm}.${chapter}.${verseStart}`;
+    const passagePath =
+      verseStart === null
+        ? `${book.usfm}.${chapter}`
+        : verseEnd
+          ? `${book.usfm}.${chapter}.${verseStart}-${verseEnd}`
+          : `${book.usfm}.${chapter}.${verseStart}`;
     const refKey = passagePath;
 
     if (!results.has(refKey)) {
-      const verseLabel = verseEnd
-        ? `آیات ${toPersianDigits(verseStart)} تا ${toPersianDigits(verseEnd)}`
-        : `آیه ${toPersianDigits(verseStart)}`;
+      const displayFa =
+        verseStart === null
+          ? `${book.nameFa}، فصل ${toPersianDigits(chapter)}`
+          : `${book.nameFa}، فصل ${toPersianDigits(chapter)} ${
+              verseEnd
+                ? `آیات ${toPersianDigits(verseStart)} تا ${toPersianDigits(verseEnd)}`
+                : `آیه ${toPersianDigits(verseStart)}`
+            }`;
       results.set(refKey, {
         refKey,
         bookCode: book.usfm,
@@ -124,7 +137,7 @@ export function extractBibleReferences(text) {
         chapter,
         verseStart,
         verseEnd,
-        displayFa: `${book.nameFa}، فصل ${toPersianDigits(chapter)} ${verseLabel}`,
+        displayFa,
         bibleComPath: passagePath,
       });
     }
