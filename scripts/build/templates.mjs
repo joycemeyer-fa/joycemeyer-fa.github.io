@@ -115,6 +115,8 @@ export function renderLayout({
   <meta name="twitter:title" content="${escapeHtml(fullTitle)}">
   <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
   <meta name="twitter:image" content="${escapeHtml(previewImage)}">
+  <link rel="icon" href="${withBase(basePath, '/favicon.ico')}" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="${withBase(basePath, '/assets/images/favicon-48x48.png')}">
   <link rel="icon" type="image/png" sizes="32x32" href="${withBase(basePath, '/assets/images/favicon-32x32.png')}">
   <link rel="icon" type="image/png" sizes="64x64" href="${withBase(basePath, '/assets/images/favicon-64x64.png')}">
   <link rel="apple-touch-icon" sizes="180x180" href="${withBase(basePath, '/assets/images/apple-touch-icon.png')}">
