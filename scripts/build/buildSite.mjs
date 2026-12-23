@@ -1103,7 +1103,7 @@ export function buildStaticSite(options = {}) {
         title: 'آرشیو صوتی برنامه‌ها',
         subtitle: 'فهرست فایل‌های صوتی رسمی از tv.joycemeyer.org/farsi/audio/',
         sourceUrl: RESOURCE_SOURCES.audio,
-        icon: 'headphones',
+        icon: 'mic',
         items: farsiResources.audio || [],
       },
     ];
