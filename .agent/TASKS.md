@@ -52,11 +52,11 @@
 - [x] **T11.1 – Implement Persian Cookie Banner & Two-Click YouTube wall** — `P0` | **Status:** Done
 
 ## Phase 12: Testing
-- [x] **T12.1 – Write & run unit, integration, security, and static-build verification tests (`tests/pipeline.test.mjs`)** — `P0` | **Status:** Done (5/5 passing)
+- [x] **T12.1 – Write & run unit, integration, security, and static-build verification tests (`tests/pipeline.test.mjs`)** — `P0` | **Status:** Done (7/7 passing)
 - [x] **T12.2 – Add local preview server (`scripts/dev/previewServer.mjs`) for full local browser testing** — `P0` | **Status:** Done
 
 ## Phase 13: Deployment
-- [x] **T13.1 – Verify full local sync & static build against real `amirargani/JoyceMeyer` archive** — `P0` | **Status:** Done (899 static HTML pages)
+- [x] **T13.1 – Verify full local sync & static build against real `amirargani/JoyceMeyer` archive** — `P0` | **Status:** Done (905 content/resource HTML pages; 1,670 total HTML files incl. ShortLinks)
 - [x] **T13.2 – Push local Git repo to `joycemeyer-fa.github.io` & configure GitHub Pages + `CONTENT_REPO_TOKEN` secret** — `P0` | **Status:** Done (Live at `https://joycemeyer-fa.github.io/` with auto-changelog, auto-README snapshot, Bible.com VOTD sync, and footer language switcher)
 - [x] **T13.3 – Add automatic ShortLinks (`/s/<code>/`), Open Graph / Twitter Cards, `/api/v1/shortlinks.json`, and Social Share Bar** — `P1` | **Status:** Done
 - [x] **T13.4 – Auto-fetch & cache full Farsi devotional texts (`farsiDevotionalsSync.mjs`) and strip YouTube social boilerplate** — `P1` | **Status:** Done
