@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-24
 
+- `aaab442` – fix(share): move icon-only QR button next to email and cache-bust app.js
 - `ffe3fb6` – feat(share): add offline SVG QR code button, modal, and PNG download to share bar
 - `cdade6f` – fix(videos): replace repeated/short YouTube descriptions with contextual summaries
 - `d234508` – docs(deployment): remove incorrect amirargani.github.io URL from FA DEPLOYMENT.md
