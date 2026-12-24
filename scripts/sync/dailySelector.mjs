@@ -157,6 +157,46 @@ export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', referenceDa
   return selectedDates;
 }
 
+async function fetchBibleComUsfm() {
+  try {
+    const res = await fetch(`https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
+      signal: AbortSignal.timeout(10000),
+      cache: 'no-store',
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        Accept: 'text/html',
+        'Cache-Control': 'no-cache',
+      },
+    });
+    if (res.ok) {
+      const html = await res.text();
+      const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
+      if (m) return m[1];
+    }
+  } catch {
+    // Fall back to Jina reader proxy when Bible.com blocks direct bot requests (403/HTTP2)
+  }
+
+  try {
+    const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day`, {
+      signal: AbortSignal.timeout(15000),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    const direct = text.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
+    if (direct) return direct[1];
+    const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)/);
+    if (!chapMatch) return null;
+    const [, bookCode, chapter] = chapMatch;
+    const verseMatch = text.match(new RegExp(`#\\s*Bible Verse of the Day[\\s\\S]{0,200}?\\b${chapter}:(\\d+)(?:-(\\d+))?`, 'i'));
+    if (!verseMatch) return null;
+    return `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Fetches today's official Verse of the Day from Bible.com and stores it for todayIso
  * so FA, EN, and DE match Bible.com's daily verse. Falls back gracefully if offline.
@@ -168,20 +208,8 @@ export async function syncBibleComVerseOfTheDay(
 ) {
   const todayIso = formatDateInTimezone(referenceDate, timezone);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    const res = await fetch(`https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
-      signal: controller.signal,
-      cache: 'no-store',
-      headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' },
-    });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const html = await res.text();
-    const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-    if (!m) return null;
-
-    const usfmPath = m[1];
+    const usfmPath = await fetchBibleComUsfm();
+    if (!usfmPath) return null;
     const parts = usfmPath.match(/^([A-Z0-9]{3})\.(\d+)\.(\d+)(?:-(\d+))?$/);
     if (!parts) return null;
 
