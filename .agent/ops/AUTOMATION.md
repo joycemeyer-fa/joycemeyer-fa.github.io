@@ -58,7 +58,7 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
 
 - **`.github/workflows/sync-and-deploy.yml`**:
   - Triggers: `schedule` (`15 0,6,12,18 * * *` — every 6 hours at `00:15`, `06:15`, `12:15`, `18:15 UTC`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
-  - Steps: Checkout site repo → Checkout `amirargani/JoyceMeyer` (using `CONTENT_REPO_TOKEN` secret with retry) → `npm run sync` (including `syncBibleComVerseOfTheDay()`) → `npm run build` → `npm test` → `npm run readme` (stages `data/farsi_resources.json` + `README.md` and uses `git pull --rebase --autostash origin main` on scheduled/dispatch runs) → Upload & deploy to GitHub Pages (`actions/upload-pages-artifact` + `actions/deploy-pages`).
+  - Steps: Checkout site repo → Checkout `amirargani/JoyceMeyer` (using `CONTENT_REPO_TOKEN` secret with retry) → `npm run sync` (including `syncBibleComVerseOfTheDay()` with `https://r.jina.ai/https://www.bible.com/verse-of-the-day` fallback when Bible.com returns `403`) → `npm run build` → `npm test` → `npm run readme` (stages `data/farsi_resources.json` + `README.md` and uses `git pull --rebase --autostash origin main` on scheduled/dispatch runs) → Upload & deploy to GitHub Pages (`actions/upload-pages-artifact` + `actions/deploy-pages`).
   - Job-level concurrency: `build-and-verify` (`cancel-in-progress: true` so the latest commit always builds) and `deploy` (`cancel-in-progress: false`).
   - Permissions: `contents: write`, `pages: write`, `id-token: write`.
 - **`.github/workflows/auto-changelog.yml`**:
