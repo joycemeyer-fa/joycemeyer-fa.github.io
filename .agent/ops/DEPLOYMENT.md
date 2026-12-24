@@ -17,8 +17,8 @@ npm run preview
 2. **Repository Secrets (`Settings → Secrets and variables → Actions`):**
    - Add `CONTENT_REPO_TOKEN`: Fine-Grained Personal Access Token with **read-only `Contents`** access to `amirargani/JoyceMeyer`.
 3. **Repository Variables (optional, `Settings → Secrets and variables → Actions → Variables`):**
-   - `SITE_URL`: `https://joycemeyer-fa.github.io` (default) or `https://amirargani.github.io/joycemeyer-fa.github.io` for a project site.
-   - `BASE_PATH`: `""` for root user/org site (default) or `"/joycemeyer-fa.github.io"` for a project site.
+   - `SITE_URL`: `https://joycemeyer-fa.github.io` (default).
+   - `BASE_PATH`: `""` for root organization site (default).
 
 ## 3. Automated Workflow & Rollback Safety
 - `.github/workflows/sync-and-deploy.yml` runs on schedule every 6 hours (`15 0,6,12,18 * * *`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
