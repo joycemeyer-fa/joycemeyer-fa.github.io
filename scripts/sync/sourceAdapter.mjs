@@ -98,13 +98,49 @@ export function sanitizeTextToHtml(text) {
  * @param {string} text
  * @returns {string}
  */
-export function cleanFarsiVideoDescription(text) {
-  return String(text || '')
+export function cleanFarsiVideoDescription(rawDesc, fallbackTitle = '', meta = {}) {
+  let text = String(rawDesc || '')
+    .replace(/\u00A0/g, ' ')
     .replace(/\r\n/g, '\n')
     .replace(/\n*(?:وبسایت|وب‌سایت)\s*:\s*\n?\s*https?:\/\/[\s\S]*$/i, '')
     .replace(/\n*(?:فیسبوک|اینستاگرام|هدایای مالی|یوتیوب)\s*:\s*\n?\s*https?:\/\/[\s\S]*$/i, '')
     .replace(/\n+FAR\s+Master\b[^\n]*$/im, '')
     .trim();
+
+  const norm = (s) =>
+    String(s || '')
+      .replace(/\u00A0/g, ' ')
+      .replace(/\.{3,}/g, '…')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  const normText = norm(text);
+  for (const candidate of [fallbackTitle, meta.rawTitle]) {
+    const normCand = norm(candidate);
+    if (normCand && normText.startsWith(normCand)) {
+      text = text.replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+      const idx = normText === normCand ? text.length : Math.min(text.length, String(candidate).trim().length);
+      text = text.slice(idx).replace(/^[\s–—\-:|.…|]+/, '').trim();
+      break;
+    }
+  }
+
+  if (!text || text.length < 15) {
+    const { isShort = false, playlistTitle = '', categoryName = '', durationText = '' } = meta;
+    const categoryPart = categoryName ? ` با موضوع «${categoryName}»` : '';
+    const durationPart = durationText ? ` (${durationText})` : '';
+    if (playlistTitle) {
+      return `قسمتی از مجموعه «${playlistTitle}» جویس مایر فارسی${categoryPart}${durationPart}.`;
+    }
+    if (isShort) {
+      return `ویدیوی کوتاه (Short) جویس مایر فارسی${categoryPart}${durationPart}.`;
+    }
+    if (categoryPart || durationPart) {
+      return `پیام ویدیویی جویس مایر فارسی${categoryPart}${durationPart}.`;
+    }
+    return fallbackTitle ? `مشاهده «${fallbackTitle}» در کانال رسمی یوتیوب جویس مایر فارسی.` : '';
+  }
+  return text;
 }
 
 /**
@@ -407,15 +443,32 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       const isShort = video.kind === 'Short';
       const contentType = isShort ? 'short' : 'video';
       const title = autoCorrectPersianText(String(video.title).trim());
-      const bodyText = autoCorrectPersianText(cleanFarsiVideoDescription(String(video.shortDescription || '').trim()));
-      const description = buildExcerpt(bodyText || title, 190);
-      const bodyHtml = sanitizeTextToHtml(bodyText);
       const publishedAt = String(video.publishDate || '2026-01-01').trim();
       const slug = buildSafeSlug(isShort ? 's' : 'v', publishedAt, video.videoId);
       const playlistTitle = Array.isArray(video.playlists) && video.playlists.length > 0 ? video.playlists[0] : '';
       const playlistId = playlistIdByTitle.get(playlistTitle) || '';
       const durationSeconds = resolveDurationSeconds(video.lengthSeconds, video.lengthText);
       const durationText = video.lengthText || (durationSeconds > 0 ? `${Math.floor(durationSeconds / 60)}:${String(durationSeconds % 60).padStart(2, '0')}` : '');
+      const preCat = categorizeContent({
+        title,
+        description: '',
+        body: String(video.shortDescription || ''),
+        playlistTitle,
+      });
+      const primaryCategoryName = preCat.categories[0]
+        ? catBySlug.get(preCat.categories[0].slug)?.name_fa || ''
+        : '';
+      const bodyText = autoCorrectPersianText(
+        cleanFarsiVideoDescription(String(video.shortDescription || '').trim(), title, {
+          rawTitle: video.title,
+          isShort,
+          playlistTitle,
+          categoryName: primaryCategoryName,
+          durationText,
+        })
+      );
+      const description = buildExcerpt(bodyText || title, 190);
+      const bodyHtml = sanitizeTextToHtml(bodyText);
       const viewCount = Number(video.viewCount || 0);
       const isFeatured = !isShort && idx < 4 ? 1 : 0;
 
