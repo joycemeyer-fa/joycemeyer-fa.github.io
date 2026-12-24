@@ -481,6 +481,168 @@
     });
     window.addEventListener('popstate', () => closeModal(true));
 
+    function buildQrSvg(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const SPECS = [null, [16, 10, 1], [28, 16, 1], [44, 26, 1], [64, 18, 2], [86, 24, 2], [108, 16, 4]];
+      let ver = 1;
+      while (ver < SPECS.length && bytes.length + 2 > SPECS[ver][0]) ver += 1;
+      if (ver >= SPECS.length) return '';
+      const [totalData, ecLen, numBlocks] = SPECS[ver];
+      const size = 17 + ver * 4;
+      const bits = [];
+      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i -= 1) bits.push((val >> i) & 1); };
+      pushBits(4, 4);
+      pushBits(bytes.length, 8);
+      bytes.forEach((b) => pushBits(b, 8));
+      const maxBits = totalData * 8;
+      for (let i = 0; i < 4 && bits.length < maxBits; i += 1) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      const dataCW = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j += 1) v = (v << 1) | bits[i + j];
+        dataCW.push(v);
+      }
+      const pads = [0xec, 0x11];
+      for (let i = 0; dataCW.length < totalData; i += 1) dataCW.push(pads[i % 2]);
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      for (let x = 1, i = 0; i < 255; i += 1) {
+        EXP[i] = x; LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i += 1) EXP[i] = EXP[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+      let gen = [1];
+      for (let i = 0; i < ecLen; i += 1) {
+        const next = new Array(gen.length + 1).fill(0);
+        for (let j = 0; j < gen.length; j += 1) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], EXP[i]);
+        }
+        gen = next;
+      }
+      const rsRem = (data) => {
+        const res = data.concat(new Array(gen.length - 1).fill(0));
+        for (let i = 0; i < data.length; i += 1) {
+          const coef = res[i];
+          if (coef !== 0) for (let j = 0; j < gen.length; j += 1) res[i + j] ^= gfMul(gen[j], coef);
+        }
+        return res.slice(data.length);
+      };
+      const blockSize = Math.floor(totalData / numBlocks);
+      const blocks = [];
+      const ecBlocks = [];
+      for (let b = 0, off = 0; b < numBlocks; b += 1, off += blockSize) {
+        const blk = dataCW.slice(off, off + blockSize);
+        blocks.push(blk);
+        ecBlocks.push(rsRem(blk));
+      }
+      const finalCW = [];
+      for (let i = 0; i < blockSize; i += 1) for (let b = 0; b < numBlocks; b += 1) finalCW.push(blocks[b][i]);
+      for (let i = 0; i < ecLen; i += 1) for (let b = 0; b < numBlocks; b += 1) finalCW.push(ecBlocks[b][i]);
+      const mod = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+      const isFn = Array.from({ length: size }, () => new Uint8Array(size));
+      const setFn = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = v; isFn[r][c] = 1; } };
+      const finder = (r0, c0) => {
+        for (let r = -1; r <= 7; r += 1) for (let c = -1; c <= 7; c += 1) {
+          const on = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setFn(r0 + r, c0 + c, on ? 1 : 0);
+        }
+      };
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      for (let i = 8; i < size - 8; i += 1) { setFn(6, i, i % 2 === 0 ? 1 : 0); setFn(i, 6, i % 2 === 0 ? 1 : 0); }
+      setFn(size - 8, 8, 1);
+      if (ver >= 2) {
+        const pos = size - 7;
+        for (let r = -2; r <= 2; r += 1) for (let c = -2; c <= 2; c += 1) setFn(pos + r, pos + c, Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0);
+      }
+      for (let i = 0; i <= 8; i += 1) { if (!isFn[8][i]) isFn[8][i] = 1; if (!isFn[i][8]) isFn[i][8] = 1; }
+      for (let i = 0; i < 8; i += 1) { isFn[8][size - 1 - i] = 1; if (i < 7) isFn[size - 1 - i][8] = 1; }
+      const allBits = [];
+      finalCW.forEach((cw) => { for (let i = 7; i >= 0; i -= 1) allBits.push((cw >> i) & 1); });
+      let bitIdx = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert += 1) {
+          for (let j = 0; j < 2; j += 1) {
+            const c = right - j;
+            const r = (right + 1) & 2 ? vert : size - 1 - vert;
+            if (!isFn[r][c]) {
+              const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              mod[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0);
+            }
+          }
+        }
+      }
+      const fmt = 0x5412;
+      for (let i = 0; i <= 5; i += 1) setFn(8, i, (fmt >> (14 - i)) & 1);
+      setFn(8, 7, (fmt >> 8) & 1); setFn(8, 8, (fmt >> 7) & 1); setFn(7, 8, (fmt >> 6) & 1);
+      for (let i = 9; i < 15; i += 1) setFn(14 - i, 8, (fmt >> (14 - i)) & 1);
+      for (let i = 0; i < 8; i += 1) setFn(8, size - 1 - i, (fmt >> i) & 1);
+      for (let i = 0; i < 7; i += 1) setFn(size - 1 - i, 8, (fmt >> (14 - i)) & 1);
+      const pad = 2;
+      const total = size + pad * 2;
+      let rects = '';
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          if (mod[r][c] === 1) rects += `<rect x="${c + pad}" y="${r + pad}" width="1" height="1" rx="0.18"/>`;
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="220" height="220" role="img" aria-label="QR Code" style="display:block;"><rect width="${total}" height="${total}" fill="#ffffff" rx="2"/><g fill="#0b1324">${rects}</g></svg>`;
+    }
+
+    document.addEventListener('click', (e) => {
+      const qrBtn = e.target.closest('[data-qr-shortlink]');
+      if (!qrBtn) return;
+      const url = qrBtn.getAttribute('data-qr-shortlink') || '';
+      const itemTitle = qrBtn.getAttribute('data-qr-title') || '';
+      const svgMarkup = buildQrSvg(url);
+      if (!url || !svgMarkup) return;
+      const codeMatch = url.match(/\/s\/([A-Za-z0-9]+)\/?$/);
+      const fileSlug = codeMatch ? codeMatch[1] : 'shortlink';
+      openModal({
+        title: 'کد QR لینک کوتاه',
+        bodyHtml: `
+          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:0.9rem;">
+            ${itemTitle ? `<p style="margin:0;font-weight:700;">${escapeHtml(itemTitle)}</p>` : ''}
+            <p class="text-muted" style="margin:0;font-size:0.88rem;">با اسکن این کد QR با دوربین گوشی، مستقیماً به این صفحه هدایت می‌شوید:</p>
+            <div data-qr-box style="background:#ffffff;padding:14px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.18);display:inline-block;">${svgMarkup}</div>
+            <code class="share-short-url" dir="ltr" style="max-width:100%;">${escapeHtml(url)}</code>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-primary btn-sm" data-qr-download>دانلود تصویر PNG</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(url)}">کپی لینک</button>
+        `,
+        onMount: () => {
+          const dlBtn = footerEl.querySelector('[data-qr-download]');
+          dlBtn?.addEventListener('click', () => {
+            const svgEl = bodyEl.querySelector('[data-qr-box] svg');
+            if (!svgEl) return;
+            const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+            const objUrl = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = 512;
+              canvas.height = 512;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, 512, 512);
+              ctx.drawImage(img, 0, 0, 512, 512);
+              URL.revokeObjectURL(objUrl);
+              const a = document.createElement('a');
+              a.href = canvas.toDataURL('image/png');
+              a.download = `qr-${fileSlug}.png`;
+              a.click();
+            };
+            img.src = objUrl;
+          });
+        },
+      });
+    });
+
     document.addEventListener('keydown', (e) => {
       if (backdrop.hidden) return;
       if (e.key === 'Escape') {
