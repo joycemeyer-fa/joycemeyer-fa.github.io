@@ -5,6 +5,10 @@ All notable changes to `joycemeyer-fa.github.io` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- AUTO-CHANGELOG-ABOVE -->
+## [Commits] - 2026-12-24
+
+- `4702c4c` – fix(votd): add Jina reader fallback for Bible.com 403 and shift cron to 00:15/06:15 UTC
+
 ## [Commits] - 2026-12-23
 
 - `7d3d499` – docs(agent): document /ebooks/ PDF fix and /audio/ mic icon
