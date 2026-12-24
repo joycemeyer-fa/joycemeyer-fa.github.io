@@ -481,12 +481,12 @@
     });
     window.addEventListener('popstate', () => closeModal(true));
 
-    function buildQrSvg(text) {
+    function buildQrMatrix(text) {
       const bytes = Array.from(new TextEncoder().encode(text));
       const SPECS = [null, [16, 10, 1], [28, 16, 1], [44, 26, 1], [64, 18, 2], [86, 24, 2], [108, 16, 4]];
       let ver = 1;
       while (ver < SPECS.length && bytes.length + 2 > SPECS[ver][0]) ver += 1;
-      if (ver >= SPECS.length) return '';
+      if (ver >= SPECS.length) return null;
       const [totalData, ecLen, numBlocks] = SPECS[ver];
       const size = 17 + ver * 4;
       const bits = [];
@@ -581,6 +581,12 @@
       for (let i = 9; i < 15; i += 1) setFn(14 - i, 8, (fmt >> (14 - i)) & 1);
       for (let i = 0; i < 8; i += 1) setFn(8, size - 1 - i, (fmt >> i) & 1);
       for (let i = 0; i < 7; i += 1) setFn(size - 1 - i, 8, (fmt >> (14 - i)) & 1);
+      return mod;
+    }
+
+    function buildQrSvg(mod) {
+      if (!mod) return '';
+      const size = mod.length;
       const pad = 2;
       const total = size + pad * 2;
       let rects = '';
@@ -597,7 +603,8 @@
       if (!qrBtn) return;
       const url = qrBtn.getAttribute('data-qr-shortlink') || '';
       const itemTitle = qrBtn.getAttribute('data-qr-title') || '';
-      const svgMarkup = buildQrSvg(url);
+      const qrMatrix = buildQrMatrix(url);
+      const svgMarkup = buildQrSvg(qrMatrix);
       if (!url || !svgMarkup) return;
       const codeMatch = url.match(/\/s\/([A-Za-z0-9]+)\/?$/);
       const fileSlug = codeMatch ? codeMatch[1] : 'shortlink';
@@ -618,26 +625,29 @@
         onMount: () => {
           const dlBtn = footerEl.querySelector('[data-qr-download]');
           dlBtn?.addEventListener('click', () => {
-            const svgEl = bodyEl.querySelector('[data-qr-box] svg');
-            if (!svgEl) return;
-            const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
-            const objUrl = URL.createObjectURL(blob);
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              canvas.width = 512;
-              canvas.height = 512;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, 512, 512);
-              ctx.drawImage(img, 0, 0, 512, 512);
-              URL.revokeObjectURL(objUrl);
-              const a = document.createElement('a');
-              a.href = canvas.toDataURL('image/png');
-              a.download = `qr-${fileSlug}.png`;
-              a.click();
-            };
-            img.src = objUrl;
+            const size = qrMatrix.length;
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 512, 512);
+            const cell = Math.floor(512 / (size + 4));
+            const offset = Math.floor((512 - cell * size) / 2);
+            ctx.fillStyle = '#0b1324';
+            for (let r = 0; r < size; r += 1) {
+              for (let c = 0; c < size; c += 1) {
+                if (qrMatrix[r][c] === 1) {
+                  ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+                }
+              }
+            }
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = `qr-${fileSlug}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
           });
         },
       });
