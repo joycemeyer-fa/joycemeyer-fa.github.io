@@ -5,64 +5,14 @@ All notable changes to `joycemeyer-fa.github.io` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- AUTO-CHANGELOG-ABOVE -->
-## [Commits] - 2026-12-24
-
-- `88e1885` – fix(qr): render PNG directly on canvas to avoid CSP blob block
-- `aaab442` – fix(share): move icon-only QR button next to email and cache-bust app.js
-- `ffe3fb6` – feat(share): add offline SVG QR code button, modal, and PNG download to share bar
-- `cdade6f` – fix(videos): replace repeated/short YouTube descriptions with contextual summaries
-- `d234508` – docs(deployment): remove incorrect amirargani.github.io URL from FA DEPLOYMENT.md
-- `f5c9db7` – docs(agent): update test counts, page counts, and resource routes
-- `edc999f` – docs(automation): document full r.jina.ai Bible.com VOTD fallback URL
-- `cb410fa` – docs: update cron schedule (15 0,6,12,18 * * *) and Bible.com VOTD fallback
-- `4702c4c` – fix(votd): add Jina reader fallback for Bible.com 403 and shift cron to 00:15/06:15 UTC
-
-## [Commits] - 2026-12-23
-
-- `7d3d499` – docs(agent): document /ebooks/ PDF fix and /audio/ mic icon
-- `84aceac` – fix(ui): give /audio/ a distinct mic icon separate from /audiobooks/
-- `fa20be0` – fix(resources): fix FA PDF URLs, DE podcast/ratgeber links, and EN 404 resource links
-- `f4b0061` – docs(agent): document short_links table, Google verification, and 48x48 favicon in DATABASE.md & SEO_AND_PERFORMANCE.md
-- `0b1048a` – docs(architecture): document playlist-aware categorizer, series chips, and chapter-only Bible parsing
-- `8ef87b5` – docs(agent): record SEO favicon, chapter-only Bible parser, and playlist tagging updates
-- `3ba3d22` – feat(tags): improve multi-tag consistency via playlistTitle, deduplicated scoring, and series chips
-- `b90bf0f` – fix(bible): extract chapter-only Bible references across videos, devotionals, and posts
-- `6e64d06` – feat(seo): add root /favicon.ico and 48x48 PNG icon for Google Search Console
-- `b576648` – chore(seo): replace Google Search Console verification file for new owner account
-- `6b28c5f` – chore(seo): add Google Search Console verification file
-- `5ca5396` – docs: update scheduled sync cron to 30 1,7,13,19 * * *
-- `59459a3` – fix(sync,ui): shift cron to :30 UTC after Bible.com rollover and prevent horizontal overflow
-
-## [Commits] - 2026-12-22
-
-- `96cdff5` – fix(sync): bypass Bible.com CDN cache on VOTD fetch and shift cron to 01:10/07:10/13:10/19:10 UTC
-
-## [Commits] - 2026-12-21
-
-- `bab6453` – docs: document full devotional text sync and YouTube boilerplate cleanup
-- `2c555c3` – ci(sync): persist farsi_devotionals_cache.json on scheduled sync
-- `2e94c53` – feat(sync): fetch and cache full Farsi devotional texts from tv.joycemeyer.org
-- `f4ec60d` – feat(ui): strip YouTube social boilerplate from Farsi video text and render official channels share-bar card
-- `da63492` – chore(ui): remove duplicate official channels card on Farsi video pages
-- `a2d5c63` – style(ui): add official channels share-bar card on Farsi video pages
-- `07ced4a` – style(ui): render official channel and inline source links as icon-only circular buttons
-- `355bb98` – chore(share): remove Instagram button from share bar
-- `0836379` – fix(og): move meta refresh inside noscript so WhatsApp/social crawlers render preview
-- `88ab762` – fix(og): optimize preview image under 300KB and add image dimensions/refresh delay for WhatsApp
-- `8876c0d` – feat(share): add Instagram icon button to social share bar
-- `712b864` – style(share): switch social share buttons to icon-only circles
-- `2f62215` – fix(changelog): escape HTML angle brackets in commit subjects
-- `48ce2a6` – feat: add automatic ShortLinks (/s/&lt;code&gt;/), Open Graph/Twitter Cards, and social share bar
-- `23c1bff` – feat(i18n): add automatic Persian orthography normalization and tests
-- `3cb3529` – fix(i18n): replace به‌روز with بروز across Persian UI and config
-- `de75acf` – feat(changelog): add English Auto-Sync entries to CHANGELOG.md
-- `cf89c96` – docs(agent): document 6h cron, rebase autostash, daily filter, and progress bar fix
-- `76d726a` – ci: use git pull --rebase --autostash and stage farsi_resources.json
-- `21710bc` – fix(ui): snap reading progress bar to 100% at bottom across all viewports
-- `2ba2c8e` – fix(build): exclude future-dated devotionals from Featured Devotional
-- `a2df602` – ci(sync): switch scheduled sync to every 6 hours and bypass daily JSON cache
-
 <!-- AUTO-SYNC-START -->
+## [Auto-Sync 2026-12-24] - 2026-12-24
+
+### Automatically Updated (`github-actions[bot]`)
+- Static site rebuilt (**1674** HTML pages, **750** search index entries).
+- Content snapshot: **160** devotionals, **60** community posts, **530** videos & Shorts (**409** videos + **121** Shorts).
+- `README.md` snapshot metrics and cached resources updated to `2026-12-24`.
+
 ## [Auto-Sync 2026-12-23] - 2026-12-23
 
 ### Automatically Updated (`github-actions[bot]`)
