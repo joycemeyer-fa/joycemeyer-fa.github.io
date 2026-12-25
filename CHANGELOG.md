@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `060aafb` – fix(text): normalize parentheses, guillemets, and punctuation spacing
 - `5a051c8` – docs: document QR code, VOTD history, staggered cron, and content cleanup
 - `fee3618` – feat(votd): persist daily Bible.com verses in data/archive/votd_history.json
 - `6a40b59` – fix(votd): remove custom User-Agent header on r.jina.ai to avoid Cloudflare 403
