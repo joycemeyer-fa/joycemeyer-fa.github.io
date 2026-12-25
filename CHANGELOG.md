@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `656d68d` – feat(docs,api): add multi-item and batch request examples across 14 languages
 - `06582a0` – feat(docs): include all share channels in share code examples
 - `137a742` – fix(css): scope fixed 460px height to #api-response-output only
 - `f094d78` – test(docs): validate all 14 languages across all 8 API scenarios
