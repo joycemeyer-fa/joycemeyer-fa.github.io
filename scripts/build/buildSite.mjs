@@ -1941,13 +1941,13 @@ export function buildStaticSite(options = {}) {
     const mcpCodexConfig = `[mcp_servers.joycemeyer]\ncommand = "node"\nargs = ["/path/to/joycemeyer-mcp/src/transports/stdio.mjs"]`;
 
     const mcpClients = [
-      { name: 'Google Antigravity', file: '~/.gemini/config/mcp_config.json', icon: 'sparkles', transport: 'stdio / HTTP' },
-      { name: 'Claude Code', file: '.mcp.json / ~/.claude.json', icon: 'code', transport: 'stdio / HTTP' },
-      { name: 'VS Code & Copilot', file: '.vscode/mcp.json', icon: 'sliders', transport: 'stdio / HTTP' },
-      { name: 'Cursor', file: '.cursor/mcp.json', icon: 'compass', transport: 'stdio / HTTP' },
-      { name: 'Gemini CLI', file: '.gemini/settings.json', icon: 'search', transport: 'stdio / HTTP' },
-      { name: 'OpenAI Codex CLI', file: '.codex/config.toml', icon: 'send', transport: 'stdio / HTTP' },
-      { name: 'ChatGPT & Claude Web', file: 'Remote Connectors', icon: 'globe', transport: 'Streamable HTTP' },
+      { name: 'Google Antigravity', file: '~/.gemini/config/mcp_config.json', icon: 'antigravity', transport: 'stdio / HTTP' },
+      { name: 'Claude Code', file: '.mcp.json / ~/.claude.json', icon: 'claude', transport: 'stdio / HTTP' },
+      { name: 'VS Code & Copilot', file: '.vscode/mcp.json', icon: 'vscode', transport: 'stdio / HTTP' },
+      { name: 'Cursor', file: '.cursor/mcp.json', icon: 'cursor', transport: 'stdio / HTTP' },
+      { name: 'Gemini CLI', file: '.gemini/settings.json', icon: 'gemini', transport: 'stdio / HTTP' },
+      { name: 'OpenAI Codex CLI', file: '.codex/config.toml', icon: 'openai', transport: 'stdio / HTTP' },
+      { name: 'ChatGPT & Claude Web', file: 'Remote Connectors', icons: ['openai', 'claude'], transport: 'Streamable HTTP' },
     ];
     const renderMcpBlock = (title, fileLabel, icon, codeText) => `
       <div class="api-console" style="margin-bottom:1.25rem;">
@@ -1991,7 +1991,7 @@ export function buildStaticSite(options = {}) {
                 ${mcpClients.map((c) => `
                   <div class="card">
                     <div class="card-meta" style="justify-content:space-between;">
-                      <span class="cat-icon-box">${renderIcon(c.icon, 19)}</span>
+                      ${c.icons ? `<div style="display:flex;gap:0.4rem;">${c.icons.map((ic) => `<span class="cat-icon-box">${renderIcon(ic, 18)}</span>`).join('')}</div>` : `<span class="cat-icon-box">${renderIcon(c.icon, 19)}</span>`}
                       <span class="badge"><bdi dir="ltr">${escapeHtml(c.transport)}</bdi></span>
                     </div>
                     <h2 class="card-title" style="font-size:1rem;"><bdi dir="ltr">${escapeHtml(c.name)}</bdi></h2>
@@ -2010,9 +2010,9 @@ export function buildStaticSite(options = {}) {
                 </table>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', 'sparkles', mcpStdioConfig)}
-              ${renderMcpBlock('<bdi dir="ltr">VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'sliders', mcpVsCodeConfig)}
-              ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'send', mcpCodexConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', 'antigravity', mcpStdioConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'openai', mcpCodexConfig)}
 
               <div class="notice-box notice-box-warning">
                 <strong>نکته درباره GitHub Pages:</strong>
