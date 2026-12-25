@@ -1,5 +1,11 @@
 # `joycemeyer-fa-mcp`
 
+[![Protocol](https://img.shields.io/badge/PROTOCOL-MCP-6E40C9?style=for-the-badge)](https://joycemeyer-fa.github.io/mcp/)
+[![Language](https://img.shields.io/badge/LANGUAGE-PERSIAN%20(FA)-0078D4?style=for-the-badge)](#)
+[![Runtime](https://img.shields.io/badge/RUNTIME-NODE.JS%2022%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](#)
+[![Transports](https://img.shields.io/badge/TRANSPORTS-STDIO%20%7C%20HTTP-0078D4?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/STATUS-ACTIVE-2EA043?style=for-the-badge)](#)
+
 Standalone **Model Context Protocol (MCP)** server for **Joyce Meyer Farsi** (`https://joycemeyer-fa.github.io`).
 
 ## Quick Start

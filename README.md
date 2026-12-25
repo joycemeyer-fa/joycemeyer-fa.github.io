@@ -1,5 +1,11 @@
 # Joyce Meyer Farsi (`joycemeyer-fa.github.io`)
 
+[![Platform](https://img.shields.io/badge/PLATFORM-GITHUB%20PAGES-0078D4?style=for-the-badge&logo=githubpages&logoColor=white)](https://joycemeyer-fa.github.io/)
+[![Language](https://img.shields.io/badge/LANGUAGE-PERSIAN%20(FA%20·%20RTL)-0078D4?style=for-the-badge)](#)
+[![Runtime](https://img.shields.io/badge/RUNTIME-NODE.JS%2022%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](#)
+[![API & MCP](https://img.shields.io/badge/API%20%26%20MCP-OPENAPI%203.1%20%7C%20MCP-6E40C9?style=for-the-badge)](https://joycemeyer-fa.github.io/mcp/)
+[![Status](https://img.shields.io/badge/STATUS-ACTIVE-2EA043?style=for-the-badge)](#)
+
 Automated, zero-dependency, Persian-language (`fa`, RTL) static web platform for GitHub Pages (`*.github.io`).  
 All content is synchronized automatically from [`amirargani/JoyceMeyer`](https://github.com/amirargani/JoyceMeyer) into a build-time SQLite database (`node:sqlite` + FTS5) and compiled into fast static HTML pages — **with no admin dashboard and no always-on backend server**.
 
