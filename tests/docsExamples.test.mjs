@@ -34,11 +34,12 @@ const EXPECTED_ENDPOINT_PARTS = {
   resources: '/api/v1/resources.json',
   qr: 'api.qrserver.com/v1/create-qr-code/',
   share: '/api/v1/shortlinks.json',
+  batch: '/api/v1/shortlinks.json',
 };
 
-test('docsExamples provides all 8 scenarios across all 14 languages with valid code and endpoints', () => {
+test('docsExamples provides all 9 scenarios across all 14 languages with valid code and endpoints', () => {
   const cases = buildMultiLangExamples(SITE_URL);
-  assert.equal(cases.length, 8);
+  assert.equal(cases.length, 9);
   assert.deepEqual(
     cases.map((c) => c.caseId),
     Object.keys(EXPECTED_ENDPOINT_PARTS)
@@ -94,7 +95,7 @@ test('buildMultiEndpointCurlExamples has no comments and valid FA jq paths', () 
   }
 });
 
-test('renderMultiLangExplorer renders .filter-bar, all 112 language panels, and LTR bdi tabs', () => {
+test('renderMultiLangExplorer renders .filter-bar, all 126 language panels, and LTR bdi tabs', () => {
   const cases = buildMultiLangExamples(SITE_URL);
   const html = renderMultiLangExplorer({
     title: 'Test',

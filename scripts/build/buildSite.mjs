@@ -1896,6 +1896,14 @@ export function buildStaticSite(options = {}) {
 
           ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
 
+              <div class="prose-card" style="margin-bottom:1.5rem;">
+                <h2 style="margin:0 0 0.65rem;font-size:1.1rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
+                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
+                  <li><strong>چند آیتم از یک <bdi dir="ltr">Endpoint</bdi>:</strong> به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از برش‌هایی مثل <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.[:10]</code></bdi> (یا <bdi dir="ltr"><code>.items[]</code></bdi> برای همه) در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>slice(0, 5)</code></bdi> در جاوااسکریپت/پایتون استفاده کنید.</li>
+                  <li><strong>چند <bdi dir="ltr">Endpoint</bdi> همزمان:</strong> در <bdi dir="ltr"><code>cURL</code></bdi> چند آدرس را پشت‌سرهم به <bdi dir="ltr"><code>jq -s</code></bdi> بدهید و در جاوااسکریپت از <bdi dir="ltr"><code>Promise.all(...)</code></bdi> یا در پایتون از <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi> استفاده کنید (نمونه ۹ در انتخابگر بالا).</li>
+                </ul>
+              </div>
+
           <div class="notice-box notice-box-warning">
             <strong>شرایط استفاده و حق نشر API:</strong>
             استفاده از این API برای پروژه‌های غیرتجاری با ذکر منبع اصلی (<bdi dir="ltr">Joyce Meyer Ministries Farsi</bdi> و ناشران کتاب مقدس) آزاد است. هیچ متن کامل بدون مجوز کتاب مقدس در خروجی API قرار نمی‌گیرد و ویدیوها تنها با شناسه رسمی یوتیوب ارائه می‌شوند.
@@ -2106,6 +2114,14 @@ export function buildStaticSite(options = {}) {
               })}
 
               ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
+
+              <div class="prose-card" style="margin-bottom:1.5rem;">
+                <h2 style="margin:0 0 0.65rem;font-size:1.1rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
+                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
+                  <li><strong>چند آیتم از یک <bdi dir="ltr">Endpoint</bdi>:</strong> به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از برش‌هایی مثل <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.[:10]</code></bdi> (یا <bdi dir="ltr"><code>.items[]</code></bdi> برای همه) در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>slice(0, 5)</code></bdi> در جاوااسکریپت/پایتون استفاده کنید.</li>
+                  <li><strong>چند <bdi dir="ltr">Endpoint</bdi> همزمان:</strong> در <bdi dir="ltr"><code>cURL</code></bdi> چند آدرس را پشت‌سرهم به <bdi dir="ltr"><code>jq -s</code></bdi> بدهید و در جاوااسکریپت از <bdi dir="ltr"><code>Promise.all(...)</code></bdi> یا در پایتون از <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi> استفاده کنید (نمونه ۹ در انتخابگر بالا).</li>
+                </ul>
+              </div>
 
               <div class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
