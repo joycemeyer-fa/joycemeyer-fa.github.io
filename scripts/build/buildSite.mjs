@@ -1851,7 +1851,7 @@ export function buildStaticSite(options = {}) {
                 <span id="api-status-badge" class="badge badge-neutral">آماده تست</span>
                 <span id="api-response-meta" style="font-size:0.82rem;color:var(--text-muted);"></span>
               </div>
-              <button id="api-copy-json-inline-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی JSON</button>
+
             </div>
 
             <pre id="api-response-output" class="api-output-pre">در حال بارگذاری...</pre>
@@ -2160,7 +2160,7 @@ export function buildStaticSite(options = {}) {
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Windows · PowerShell</bdi></span></div>
                     <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.45rem;">ویندوز (<bdi dir="ltr">PowerShell</bdi>)</h3>
                     <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
-                      <li><strong>پوشه خانه:</strong> <bdi dir="ltr"><code>~/</code></bdi> معادل <bdi dir="ltr"><code>C:\Users\&lt;Name&gt;\</code></bdi> (<bdi dir="ltr"><code>%USERPROFILE%\</code></bdi>) است.</li>
+                      <li><strong>پوشه خانه:</strong> <bdi dir="ltr"><code>~/</code></bdi> معادل <bdi dir="ltr"><code>C:\\Users\\&lt;Name&gt;\\</code></bdi> (<bdi dir="ltr"><code>%USERPROFILE%\\</code></bdi>) است.</li>
                       <li><strong>مسیر در <bdi dir="ltr"><code>args</code></bdi>:</strong> از <bdi dir="ltr"><code>/</code></bdi> استفاده کنید: <bdi dir="ltr"><code>"C:/Users/&lt;Name&gt;/.../stdio.mjs"</code></bdi></li>
                       <li><strong>اجرای HTTP:</strong> در PowerShell از <bdi dir="ltr"><code>$env:PORT</code></bdi> و <bdi dir="ltr"><code>$env:MCP_BEARER_TOKEN</code></bdi> استفاده کنید (کادر زیر).</li>
                     </ul>

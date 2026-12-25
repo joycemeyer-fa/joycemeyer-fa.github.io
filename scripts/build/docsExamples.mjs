@@ -287,12 +287,9 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
 
   return `
     <div class="api-console" data-code-tabs data-active-case="${escapeHtml(firstCase.caseId)}" data-active-lang="${escapeHtml(firstEx.id)}" style="margin-bottom:1.5rem;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
-        <div>
-          <strong style="display:block;font-size:1rem;">${title}</strong>
-          <span style="font-size:0.82rem;color:var(--text-muted);">${subtitle}</span>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" data-code-copy-target data-copy-shortlink="${escapeHtml(firstCopy)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}">${renderIcon('copy', 14)} ${escapeHtml(copyLabel)}</button>
+      <div>
+        <strong style="display:block;font-size:1rem;">${title}</strong>
+        <span style="font-size:0.82rem;color:var(--text-muted);">${subtitle}</span>
       </div>
       ${cases.length > 1 ? `<div class="filter-bar" style="margin:0;padding:0.55rem 0.75rem;"><select data-code-case aria-label="API Example" style="flex:1;min-width:220px;">${cases.map((c) => `<option value="${escapeHtml(c.caseId)}">${escapeHtml(c.caseLabel)}</option>`).join('')}</select></div>` : ''}
       <div class="code-tabs" dir="ltr" role="tablist" aria-label="Programming languages">
@@ -302,6 +299,9 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
               `<button type="button" dir="ltr" class="code-tab${idx === 0 ? ' is-active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-code-tab="${escapeHtml(ex.id)}"><bdi dir="ltr">${escapeHtml(ex.label)}</bdi></button>`
           )
           .join('')}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:0.25rem;">
+        <button type="button" class="btn btn-secondary btn-sm" data-code-copy-target data-copy-shortlink="${escapeHtml(firstCopy)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}">${renderIcon('copy', 14)} ${escapeHtml(copyLabel)}</button>
       </div>
       ${cases
         .map((c, cIdx) =>

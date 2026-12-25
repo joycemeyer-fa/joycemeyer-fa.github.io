@@ -760,10 +760,13 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  max-width: 100%;
   padding: 0.2rem 0.65rem;
   border-radius: var(--radius-full);
   font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
   background: var(--brand-primary-soft);
   color: var(--brand-primary);
 }
@@ -1786,6 +1789,18 @@ main {
   transform: scale(1.12);
 }
 
+.card,
+.prose-card {
+  min-width: 0;
+}
+
+.card code,
+.prose-card code,
+.detail-body code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 /* ==========================================================================
    Tablet & Mobile Responsive Polish
    ========================================================================== */
@@ -1797,6 +1812,25 @@ main {
 
   .hero-section {
     padding-block: 2rem 1.75rem;
+  }
+
+  .detail-title {
+    font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+    line-height: 1.42;
+  }
+
+  .detail-meta {
+    gap: 0.45rem;
+  }
+
+  .detail-meta .badge {
+    font-size: 0.74rem;
+    padding: 0.22rem 0.6rem;
+  }
+
+  .detail-body {
+    font-size: 0.96rem;
+    line-height: 1.85;
   }
 
   .filter-bar {
@@ -1817,6 +1851,29 @@ main {
 @media (max-width: 640px) {
   .container {
     padding-inline: 0.9rem;
+  }
+
+  .detail-card {
+    padding: 1.15rem;
+  }
+
+  .prose-card {
+    padding: 1.1rem;
+  }
+
+  .detail-title {
+    font-size: 1.24rem;
+    line-height: 1.44;
+  }
+
+  .detail-meta .badge {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+  }
+
+  .detail-body {
+    font-size: 0.94rem;
+    line-height: 1.8;
   }
 
   .header-inner {
