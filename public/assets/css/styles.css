@@ -1282,13 +1282,16 @@ main {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.8rem;
   line-height: 1.6;
-  height: 460px;
   max-height: 460px;
   overflow: auto;
-  overflow-anchor: none;
   direction: ltr;
   text-align: left;
   white-space: pre;
+}
+
+#api-response-output {
+  height: 460px;
+  overflow-anchor: none;
 }
 
 .api-endpoint-table {
