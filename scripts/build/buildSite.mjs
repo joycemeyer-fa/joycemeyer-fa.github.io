@@ -2209,13 +2209,35 @@ export function buildStaticSite(options = {}) {
 
               <div id="api-quickstart" class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۱. شروع سریع با <bdi dir="ltr">REST JSON API v1</bdi></h2>
-                <p style="margin:0 0 0.75rem;color:var(--text-secondary);">تمامی Endpointها فقط-خواندنی (<bdi dir="ltr">Read-Only</bdi>)، رایگان، بدون نیاز به <bdi dir="ltr">API Key</bdi> و دارای <bdi dir="ltr">CORS: *</bdi> روی آدرس پایه <bdi dir="ltr"><code>https://joycemeyer-fa.github.io/api/v1/</code></bdi> هستند.</p>
-                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.35rem;color:var(--text-secondary);">
-                  <li><bdi dir="ltr"><code>daily.json</code></bdi>: آیه روز و پیام برگزیده روز</li>
-                  <li><bdi dir="ltr"><code>devotionals.json</code></bdi>, <bdi dir="ltr"><code>posts.json</code></bdi>, <bdi dir="ltr"><code>videos.json</code></bdi>: فهرست کامل تعلیم‌ها، مطالب و ویدیوها</li>
-                  <li><bdi dir="ltr"><code>search-index.json</code></bdi>: ایندکس یکپارچه برای جستجوی سریع در کلاینت</li>
-                  <li><bdi dir="ltr"><code>resources.json</code></bdi>, <bdi dir="ltr"><code>shortlinks.json</code></bdi>, <bdi dir="ltr"><code>bible/books.json</code></bdi>: منابع رسمی، لینک‌های کوتاه و ۶۶ کتاب مقدس</li>
-                </ul>
+                <div class="api-url-bar" dir="ltr" style="margin-bottom:0.85rem;justify-content:space-between;">
+                  <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                    <span class="api-method-pill">GET</span>
+                    <code>https://joycemeyer-fa.github.io/api/v1/</code>
+                  </div>
+                  <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                    <span class="badge">Read-Only</span>
+                    <span class="badge badge-neutral">No API Key</span>
+                    <span class="badge badge-neutral">CORS: *</span>
+                  </div>
+                </div>
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+                  <div class="card" style="padding:0.9rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json</bdi></span></div>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">آیه روز (<bdi dir="ltr">Bible.com</bdi>) و پیام برگزیده روز.</p>
+                  </div>
+                  <div class="card" style="padding:0.9rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">devotionals · posts · videos</bdi></span></div>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">فهرست کامل تأملات، مقالات و ویدیوهای رسمی یوتیوب.</p>
+                  </div>
+                  <div class="card" style="padding:0.9rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">ایندکس یکپارچه برای جستجوی سریع و فیلتر در کلاینت.</p>
+                  </div>
+                  <div class="card" style="padding:0.9rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">resources · shortlinks · bible</bdi></span></div>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">منابع رسمی، لینک‌های کوتاه و فهرست ۶۶ کتاب کتاب مقدس.</p>
+                  </div>
+                </div>
               </div>
 
               <div id="code-examples">
