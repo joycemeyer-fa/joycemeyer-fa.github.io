@@ -8,7 +8,7 @@ import { formatDateInTimezone } from '../sync/dailySelector.mjs';
 import { loadCachedFarsiResources, RESOURCE_SOURCES } from '../sync/farsiResourcesSync.mjs';
 import { renderIcon } from './icons.mjs';
 import { highlightCode } from './syntaxHighlight.mjs';
-import { buildMultiLangExamples, renderMultiLangExplorer } from './docsExamples.mjs';
+import { buildMultiLangExamples, buildMultiEndpointCurlExamples, renderMultiLangExplorer } from './docsExamples.mjs';
 import {
   renderLayout,
   renderContentCard,
@@ -1894,6 +1894,8 @@ export function buildStaticSite(options = {}) {
             examples: buildMultiLangExamples('https://joycemeyer-fa.github.io'),
           })}
 
+          ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
+
           <div class="notice-box notice-box-warning">
             <strong>شرایط استفاده و حق نشر API:</strong>
             استفاده از این API برای پروژه‌های غیرتجاری با ذکر منبع اصلی (<bdi dir="ltr">Joyce Meyer Ministries Farsi</bdi> و ناشران کتاب مقدس) آزاد است. هیچ متن کامل بدون مجوز کتاب مقدس در خروجی API قرار نمی‌گیرد و ویدیوها تنها با شناسه رسمی یوتیوب ارائه می‌شوند.
@@ -1967,7 +1969,7 @@ export function buildStaticSite(options = {}) {
       { name: 'OpenAI Codex CLI', file: '.codex/config.toml', icon: 'openai', transport: 'stdio / HTTP' },
       { name: 'ChatGPT & Claude Web', file: 'Remote Connectors', icons: ['openai', 'claude'], transport: 'Streamable HTTP' },
     ];
-    const renderMcpBlock = (title, fileLabel, icons, codeText, lang = 'json') => {
+    function renderMcpBlock(title, fileLabel, icons, codeText, lang = 'json') {
       const iconList = Array.isArray(icons) ? icons : [icons];
       return `
       <div class="api-console" style="margin-bottom:1.25rem;">
@@ -2112,6 +2114,8 @@ export function buildStaticSite(options = {}) {
                 copyErr: 'کپی کد انجام نشد.',
                 examples: docExamples,
               })}
+
+              ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
 
               <div class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>

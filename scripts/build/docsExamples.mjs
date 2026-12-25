@@ -11,7 +11,8 @@ export function buildMultiLangExamples(siteUrl) {
       label: 'cURL',
       lang: 'bash',
       target: 'Terminal / Shell',
-      code: `# Fetch Verse of the Day & Daily Inspiration\ncurl -s "${dailyUrl}" | jq '{today: .today, ref: .dailyBibleVerses[0].displayFa}'`,
+      code: `# Fetch today's Verse of the Day\ncurl -s "${dailyUrl}" | jq '.today as $t | .dailyBibleVerses[] | select(.date == $t) | {date, refKey, ref: .displayFa}'`,
+      copyCode: `curl -s "${dailyUrl}" | jq '.today as $t | .dailyBibleVerses[] | select(.date == $t) | {date, refKey, ref: .displayFa}'`,
     },
     {
       id: 'js',
@@ -107,8 +108,23 @@ export function buildMultiLangExamples(siteUrl) {
   ];
 }
 
+export function buildMultiEndpointCurlExamples(siteUrl) {
+  return [
+    `curl -s "${siteUrl}/api/v1/meta.json" | jq '{version, counts}'`,
+    `curl -s "${siteUrl}/api/v1/daily.json" | jq '.today as $t | .dailyBibleVerses[] | select(.date == $t) | {date, refKey, ref: .displayFa}'`,
+    `curl -s "${siteUrl}/api/v1/devotionals.json" | jq '.items[:3] | map({title, publishedAt, url})'`,
+    `curl -s "${siteUrl}/api/v1/posts.json" | jq '.items[:3] | map({title, publishedAt, url})'`,
+    `curl -s "${siteUrl}/api/v1/videos.json" | jq '.items[:3] | map({title, publishedAt, url})'`,
+    `curl -s "${siteUrl}/api/v1/search-index.json" | jq '.items | length'`,
+    `curl -s "${siteUrl}/api/v1/resources.json" | jq 'keys'`,
+    `curl -s "${siteUrl}/api/v1/shortlinks.json" | jq '.items[:3]'`,
+    `curl -s "${siteUrl}/api/v1/bible/books.json" | jq '.books[:5] | map({bookCode, nameFa})'`,
+  ].join('\n');
+}
+
 export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, copyErr, examples }) {
   const first = examples[0];
+  const firstCopy = first.copyCode || first.code;
   return `
     <div class="api-console" data-code-tabs style="margin-bottom:1.5rem;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
@@ -116,7 +132,7 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
           <strong style="display:block;font-size:1rem;">${title}</strong>
           <span style="font-size:0.82rem;color:var(--text-muted);">${subtitle}</span>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" data-code-copy-target data-copy-shortlink="${escapeHtml(first.code)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}">${renderIcon('copy', 14)} ${escapeHtml(copyLabel)}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-code-copy-target data-copy-shortlink="${escapeHtml(firstCopy)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}">${renderIcon('copy', 14)} ${escapeHtml(copyLabel)}</button>
       </div>
       <div class="code-tabs" dir="ltr" role="tablist" aria-label="Programming languages">
         ${examples
@@ -129,7 +145,7 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
       ${examples
         .map(
           (ex, idx) => `
-          <div data-code-panel="${escapeHtml(ex.id)}" data-raw-code="${escapeHtml(ex.code)}"${idx === 0 ? '' : ' hidden'}>
+          <div data-code-panel="${escapeHtml(ex.id)}" data-raw-code="${escapeHtml(ex.copyCode || ex.code)}"${idx === 0 ? '' : ' hidden'}>
             <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:0.35rem;" dir="ltr">${escapeHtml(ex.target)}</div>
             <pre class="api-output-pre" dir="ltr"><code>${highlightCode(ex.code, ex.lang)}</code></pre>
           </div>`
