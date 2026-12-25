@@ -97,7 +97,7 @@
         outputEl.scrollTop = 0;
       } catch (err) {
         if (statusBadge) {
-          statusBadge.textContent = 'خطا در اتصال';
+          statusBadge.textContent = 'Connection error';
           statusBadge.className = 'badge badge-accent';
         }
         outputEl.textContent = `Error: ${err?.message || err}`;
