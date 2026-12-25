@@ -232,7 +232,7 @@ export function registerJoyceMeyerTools(server) {
             x: `https://twitter.com/intent/tweet?url=${enc}`,
             email: `mailto:?body=${enc}`,
           },
-          qrPngUrl: `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${enc}`,
+          qrPngUrl: `https://api.qrserver.com/v1/create-qr-code/?size=512x512&qzone=2&color=0b1324&bgcolor=ffffff&data=${enc}`,
         });
       } catch (err) {
         return errText(`get_share_and_qr_links failed: ${err.message}`);
