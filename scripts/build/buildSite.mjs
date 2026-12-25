@@ -1848,7 +1848,7 @@ export function buildStaticSite(options = {}) {
 
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
-                <span id="api-status-badge" class="badge badge-neutral">آماده تست</span>
+                <span id="api-status-badge" class="badge badge-neutral">Ready</span>
                 <span id="api-response-meta" style="font-size:0.82rem;color:var(--text-muted);"></span>
               </div>
 
