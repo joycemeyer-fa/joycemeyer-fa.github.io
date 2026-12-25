@@ -2218,7 +2218,9 @@ export function buildStaticSite(options = {}) {
                 <p style="margin:0;color:var(--text-secondary);"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</p>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], 'cd mcp\nnpm install\nnpm test\nnpm start', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], 'git clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">Client Setup · Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', ['antigravity', 'claude', 'cursor', 'gemini'], mcpStdioConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">Client Setup · VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
               ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
 
