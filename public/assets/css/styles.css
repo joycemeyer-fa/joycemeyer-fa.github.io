@@ -1563,7 +1563,6 @@ main {
   padding: 1rem;
   overflow: hidden;
   overscroll-behavior: contain;
-  touch-action: none;
 }
 
 .modal-backdrop[hidden] {
@@ -1596,6 +1595,7 @@ main {
   margin: 0;
   font-size: 1.12rem;
   font-weight: 800;
+  line-height: 1.4;
 }
 
 .modal-body {
@@ -1627,6 +1627,10 @@ main {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
+}
+
+.modal-footer > div .btn {
+  min-width: 140px;
 }
 
 /* ==========================================================================
@@ -2012,12 +2016,43 @@ main {
 
   .modal-header,
   .modal-body,
-  .modal-body > * {
-  flex-shrink: 0;
-}
-
-.modal-footer {
+  .modal-footer {
     padding: 0.95rem;
+  }
+
+  .modal-title {
+    font-size: 1.04rem;
+    line-height: 1.42;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  .modal-footer > div {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .modal-footer > div .btn,
+  .modal-footer > .btn {
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .modal-footer > div .btn:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .modal-footer > span {
+    width: 100%;
+    text-align: center;
+    font-size: 0.78rem;
   }
 
   .back-to-top {
