@@ -92,7 +92,7 @@ export function renderLayout({
     : '';
 
   const scriptsHtml = [
-    `<script src="${withBase(basePath, '/assets/js/app.js?v=20261225-docs2')}" defer></script>`,
+    `<script src="${withBase(basePath, '/assets/js/app.js?v=20261225-docs3')}" defer></script>`,
     ...extraScripts.map((src) => `<script src="${withBase(basePath, src.includes('?') ? src : `${src}?v=20261225-api2`)}" defer></script>`),
   ].join('\n  ');
 
@@ -251,7 +251,7 @@ export function renderLayout({
       <div class="footer-bottom">
         <span>پروژه مستقل و خودکار — <bdi dir="ltr">joycemeyer-fa.github.io</bdi></span>
         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-          <button type="button" class="badge" data-open-dev-modal style="cursor:pointer;border:1px solid var(--border-subtle);">${renderIcon('code', 14)} <bdi dir="ltr">API &amp; MCP</bdi></button>
+          <button type="button" class="badge" data-open-dev-modal style="cursor:pointer;border:1px solid var(--border-subtle);">${renderIcon('code', 14)} <bdi dir="ltr">API &amp; MCP &amp; DOC</bdi></button>
           <button type="button" class="btn btn-ghost btn-sm" data-cookie-action="open-settings">${renderIcon('sliders', 15)} تنظیمات کوکی‌ها</button>
         </div>
       </div>

@@ -2083,7 +2083,7 @@ export function buildStaticSite(options = {}) {
                 <div>
                   <span class="badge"><bdi dir="ltr">Docs · API v1 &amp; MCP</bdi></span>
                   <h1 class="section-title" style="margin-top:0.5rem;">مستندات جامع <bdi dir="ltr">API</bdi> و <bdi dir="ltr">MCP</bdi></h1>
-                  <p class="section-subtitle">راهنمای گام‌به‌گام، مثال‌های <bdi dir="ltr">cURL / JavaScript / Python</bdi> و سناریوهای استفاده برای دستیارهای هوش مصنوعی</p>
+                  <p class="section-subtitle">راهنمای گام‌به‌گام، مثال‌های کدنویسی در ۱۴ زبان (وب، موبایل <bdi dir="ltr">iOS/Android</bdi> و دسکتاپ) و سناریوهای استفاده برای دستیارهای هوش مصنوعی</p>
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                   <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/')}">${renderIcon('code', 14)} <bdi dir="ltr">API v1</bdi></a>
