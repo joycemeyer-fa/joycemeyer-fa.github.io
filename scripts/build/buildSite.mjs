@@ -1901,13 +1901,19 @@ export function buildStaticSite(options = {}) {
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">در هر زبان به‌جای <bdi dir="ltr"><code>[0]</code></bdi> از <bdi dir="ltr"><code>[:5]</code></bdi> (<bdi dir="ltr">jq/Python</bdi>)، <bdi dir="ltr"><code>slice(0, 5)</code></bdi> (<bdi dir="ltr">JS/TS/PHP</bdi>)، <bdi dir="ltr"><code>take(5)</code></bdi> (<bdi dir="ltr">Kotlin/Dart/Rust/C#</bdi>) یا <bdi dir="ltr"><code>first(5)</code></bdi> (<bdi dir="ltr">Ruby</bdi>) استفاده کنید.</p>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong><bdi dir="ltr">jq / Python / Go</bdi>:</strong> به‌جای <bdi dir="ltr"><code>[0]</code></bdi> از <bdi dir="ltr"><code>[:5]</code></bdi> یا <bdi dir="ltr"><code>[]</code></bdi> استفاده کنید.</li>
+                      <li><strong><bdi dir="ltr">JS / Mobile / Rust / C#</bdi>:</strong> متدهای <bdi dir="ltr"><code>slice(0, 5)</code></bdi>، <bdi dir="ltr"><code>take(5)</code></bdi> یا <bdi dir="ltr"><code>first(5)</code></bdi>.</li>
+                    </ul>
                   </div>
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Parallel Requests</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> همزمان در ۱۴ زبان</h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">با <bdi dir="ltr"><code>jq -s</code></bdi>، <bdi dir="ltr"><code>Promise.all</code></bdi>، <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi>، <bdi dir="ltr"><code>async let</code></bdi>، <bdi dir="ltr"><code>Future.wait</code></bdi>، <bdi dir="ltr"><code>tokio::join!</code></bdi> یا <bdi dir="ltr"><code>Task.WhenAll</code></bdi> همزمان دریافت کنید (نمونه ۹ بالا).</p>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">چند <bdi dir="ltr">Endpoint</bdi> همزمان در ۱۴ زبان</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong>وب و اسکریپت:</strong> <bdi dir="ltr"><code>curl ... | jq -s</code></bdi>، <bdi dir="ltr"><code>Promise.all</code></bdi> یا <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi>.</li>
+                      <li><strong>موبایل و بک‌اند:</strong> <bdi dir="ltr"><code>async let</code></bdi>، <bdi dir="ltr"><code>Future.wait</code></bdi>، <bdi dir="ltr"><code>tokio::join!</code></bdi> یا <bdi dir="ltr"><code>Task.WhenAll</code></bdi>.</li>
+                    </ul>
                   </div>
                 </div>
                 <div style="overflow-x:auto;">
@@ -1942,13 +1948,19 @@ export function buildStaticSite(options = {}) {
             <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
-                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">جستجو و فیلتر در کلاینت</h3>
-                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را یک‌بار دریافت و با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi> فیلتر کنید.</p>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
+                <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                  <li><strong>دریافت یک‌باره:</strong> فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را در کلاینت بارگذاری کنید.</li>
+                  <li><strong>فیلتر سریع:</strong> با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi>.</li>
+                </ul>
               </div>
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json · ETag</bdi></span></div>
-                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
-                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید تا خروجی هرگز <bdi dir="ltr"><code>null</code></bdi> نشود و فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با <bdi dir="ltr"><code>ETag</code></bdi> کش کنید.</p>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
+                <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                  <li><strong>بدون خطای <bdi dir="ltr"><code>null</code></bdi>:</strong> همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید.</li>
+                  <li><strong>کش محلی:</strong> فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با هدر <bdi dir="ltr"><code>ETag</code></bdi> ذخیره کنید.</li>
+                </ul>
               </div>
             </div>
           </div>
@@ -2224,13 +2236,19 @@ export function buildStaticSite(options = {}) {
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">در هر زبان به‌جای <bdi dir="ltr"><code>[0]</code></bdi> از <bdi dir="ltr"><code>[:5]</code></bdi> (<bdi dir="ltr">jq/Python</bdi>)، <bdi dir="ltr"><code>slice(0, 5)</code></bdi> (<bdi dir="ltr">JS/TS/PHP</bdi>)، <bdi dir="ltr"><code>take(5)</code></bdi> (<bdi dir="ltr">Kotlin/Dart/Rust/C#</bdi>) یا <bdi dir="ltr"><code>first(5)</code></bdi> (<bdi dir="ltr">Ruby</bdi>) استفاده کنید.</p>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong><bdi dir="ltr">jq / Python / Go</bdi>:</strong> به‌جای <bdi dir="ltr"><code>[0]</code></bdi> از <bdi dir="ltr"><code>[:5]</code></bdi> یا <bdi dir="ltr"><code>[]</code></bdi> استفاده کنید.</li>
+                      <li><strong><bdi dir="ltr">JS / Mobile / Rust / C#</bdi>:</strong> متدهای <bdi dir="ltr"><code>slice(0, 5)</code></bdi>، <bdi dir="ltr"><code>take(5)</code></bdi> یا <bdi dir="ltr"><code>first(5)</code></bdi>.</li>
+                    </ul>
                   </div>
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Parallel Requests</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> همزمان در ۱۴ زبان</h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">با <bdi dir="ltr"><code>jq -s</code></bdi>، <bdi dir="ltr"><code>Promise.all</code></bdi>، <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi>، <bdi dir="ltr"><code>async let</code></bdi>، <bdi dir="ltr"><code>Future.wait</code></bdi>، <bdi dir="ltr"><code>tokio::join!</code></bdi> یا <bdi dir="ltr"><code>Task.WhenAll</code></bdi> همزمان دریافت کنید (نمونه ۹ بالا).</p>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">چند <bdi dir="ltr">Endpoint</bdi> همزمان در ۱۴ زبان</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong>وب و اسکریپت:</strong> <bdi dir="ltr"><code>curl ... | jq -s</code></bdi>، <bdi dir="ltr"><code>Promise.all</code></bdi> یا <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi>.</li>
+                      <li><strong>موبایل و بک‌اند:</strong> <bdi dir="ltr"><code>async let</code></bdi>، <bdi dir="ltr"><code>Future.wait</code></bdi>، <bdi dir="ltr"><code>tokio::join!</code></bdi> یا <bdi dir="ltr"><code>Task.WhenAll</code></bdi>.</li>
+                    </ul>
                   </div>
                 </div>
                 <div style="overflow-x:auto;">
@@ -2265,13 +2283,19 @@ export function buildStaticSite(options = {}) {
             <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
-                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">جستجو و فیلتر در کلاینت</h3>
-                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را یک‌بار دریافت و با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi> فیلتر کنید.</p>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
+                <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                  <li><strong>دریافت یک‌باره:</strong> فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را در کلاینت بارگذاری کنید.</li>
+                  <li><strong>فیلتر سریع:</strong> با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi>.</li>
+                </ul>
               </div>
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json · ETag</bdi></span></div>
-                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
-                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید تا خروجی هرگز <bdi dir="ltr"><code>null</code></bdi> نشود و فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با <bdi dir="ltr"><code>ETag</code></bdi> کش کنید.</p>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
+                <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                  <li><strong>بدون خطای <bdi dir="ltr"><code>null</code></bdi>:</strong> همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید.</li>
+                  <li><strong>کش محلی:</strong> فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با هدر <bdi dir="ltr"><code>ETag</code></bdi> ذخیره کنید.</li>
+                </ul>
               </div>
             </div>
           </div>
@@ -2281,13 +2305,19 @@ export function buildStaticSite(options = {}) {
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Local · stdio</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">اجرای محلی در IDE و CLI</h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">مناسب برای <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">Cursor</bdi> و <bdi dir="ltr">VS Code</bdi> از طریق <bdi dir="ltr"><code>node mcp/src/transports/stdio.mjs</code></bdi>.</p>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">اجرای محلی در IDE و CLI</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong>ابزارهای سازگار:</strong> <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">Cursor</bdi> و <bdi dir="ltr">VS Code</bdi>.</li>
+                      <li><strong>فایل اجرا:</strong> <bdi dir="ltr"><code>node mcp/src/transports/stdio.mjs</code></bdi></li>
+                    </ul>
                   </div>
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Remote · Streamable HTTP</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">اجرای ریموت با احراز هویت</h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">مناسب برای سرور یا کانتینر با <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> و آدرس <bdi dir="ltr"><code>/mcp</code></bdi> پشت HTTPS.</p>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">اجرای ریموت با احراز هویت</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong>امنیت:</strong> تنظیم <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> پشت HTTPS.</li>
+                      <li><strong>آدرس:</strong> مسیر <bdi dir="ltr"><code>/mcp</code></bdi> برای سرور یا کانتینر.</li>
+                    </ul>
                   </div>
                 </div>
                 <div class="notice-box" style="margin:0;"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</div>
