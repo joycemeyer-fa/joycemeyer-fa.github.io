@@ -2116,20 +2116,29 @@ export function buildStaticSite(options = {}) {
               </div>
 
               <div class="prose-card" style="margin-bottom:1.25rem;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">سازگاری سیستم‌عامل‌ها (<bdi dir="ltr">macOS · Linux · Windows</bdi>)</h2>
+                <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">راهنمای سیستم‌عامل‌ها (<bdi dir="ltr">macOS · Linux · Windows</bdi>)</h2>
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">macOS &amp; Linux</bdi></span></div>
-                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">مسیرهای <bdi dir="ltr">~/</bdi> و <bdi dir="ltr">bash/zsh</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">تمامی مسیرهای بالا مستقیماً با <bdi dir="ltr"><code>~/</code></bdi> و دستور <bdi dir="ltr"><code>PORT=8787 MCP_BEARER_TOKEN="..." npm --prefix mcp run start:http</code></bdi> کار می‌کنند.</p>
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.45rem;">ترمینال (<bdi dir="ltr">bash / zsh</bdi>)</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong>پوشه خانه:</strong> <bdi dir="ltr"><code>~/</code></bdi> معادل <bdi dir="ltr"><code>/Users/&lt;Name&gt;/</code></bdi> یا <bdi dir="ltr"><code>/home/&lt;Name&gt;/</code></bdi> است.</li>
+                      <li><strong>مسیر در <bdi dir="ltr"><code>args</code></bdi>:</strong> <bdi dir="ltr"><code>"/Users/&lt;Name&gt;/.../mcp/src/transports/stdio.mjs"</code></bdi></li>
+                      <li><strong>اجرای HTTP:</strong> مستقیماً با <bdi dir="ltr"><code>PORT=8787 MCP_BEARER_TOKEN="..."</code></bdi> اجرا می‌شود.</li>
+                    </ul>
                   </div>
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Windows · PowerShell</bdi></span></div>
-                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">مسیر ویندوز و متغیرهای <bdi dir="ltr">PowerShell</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">معادل <bdi dir="ltr"><code>~/</code></bdi> همان <bdi dir="ltr"><code>%USERPROFILE%\</code></bdi> است؛ در <bdi dir="ltr"><code>args</code></bdi> از <bdi dir="ltr"><code>C:/Users/.../stdio.mjs</code></bdi> (یا <bdi dir="ltr"><code>\\</code></bdi>) و در PowerShell از <bdi dir="ltr"><code>$env:PORT="8787"; $env:MCP_BEARER_TOKEN="..."; npm --prefix mcp run start:http</code></bdi> استفاده کنید.</p>
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.45rem;">ویندوز (<bdi dir="ltr">PowerShell</bdi>)</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong>پوشه خانه:</strong> <bdi dir="ltr"><code>~/</code></bdi> معادل <bdi dir="ltr"><code>C:\Users\&lt;Name&gt;\</code></bdi> (<bdi dir="ltr"><code>%USERPROFILE%\</code></bdi>) است.</li>
+                      <li><strong>مسیر در <bdi dir="ltr"><code>args</code></bdi>:</strong> از <bdi dir="ltr"><code>/</code></bdi> استفاده کنید: <bdi dir="ltr"><code>"C:/Users/&lt;Name&gt;/.../stdio.mjs"</code></bdi></li>
+                      <li><strong>اجرای HTTP:</strong> در PowerShell از <bdi dir="ltr"><code>$env:PORT</code></bdi> و <bdi dir="ltr"><code>$env:MCP_BEARER_TOKEN</code></bdi> استفاده کنید (کادر زیر).</li>
+                    </ul>
                   </div>
                 </div>
               </div>
+              ${renderMcpBlock('<bdi dir="ltr">Windows PowerShell · Streamable HTTP</bdi>', 'mcp/src/transports/http.mjs', 'vscode', '# Start MCP Streamable HTTP server in Windows PowerShell\n$env:PORT="8787"; $env:MCP_BEARER_TOKEN="your-secret-token"; npm --prefix mcp run start:http', 'bash')}
 
               <div class="notice-box notice-box-warning">
                 <strong>نکته درباره GitHub Pages:</strong>
