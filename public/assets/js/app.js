@@ -741,7 +741,7 @@
                 <p class="card-excerpt" style="font-size:0.85rem;">تنظیمات آماده برای <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">VS Code</bdi>، <bdi dir="ltr">Cursor</bdi>، <bdi dir="ltr">Gemini CLI</bdi> و <bdi dir="ltr">Codex</bdi>.</p>
               </a>
               <a href="${escapeHtml(BASE_PATH)}/docs/" class="card" style="text-decoration:none;color:inherit;">
-                <div class="card-meta"><span class="badge"><bdi dir="ltr">14 Languages · Guide · SDKs</bdi></span></div>
+                <div class="card-meta"><span class="badge" style="white-space:nowrap;"><bdi dir="ltr">14 Languages · Guide</bdi></span></div>
                 <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;"><bdi dir="ltr">API &amp; MCP Docs</bdi></h3>
                 <p class="card-excerpt" style="font-size:0.85rem;">راهنمای گام‌به‌گام و مثال‌های کدنویسی در ۱۴ زبان برنامه‌نویسی (وب، موبایل و دسکتاپ) برای <bdi dir="ltr">API v1</bdi> و <bdi dir="ltr">MCP</bdi>.</p>
               </a>
