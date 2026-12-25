@@ -2093,7 +2093,17 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-              <div class="prose-card" style="margin-bottom:1.75rem;">
+              <div class="filter-bar" style="margin-bottom:1.5rem;padding:0.65rem 0.85rem;gap:0.45rem;flex-wrap:wrap;">
+                <a class="btn btn-secondary btn-sm" href="#api-quickstart">۱. شروع سریع API</a>
+                <a class="btn btn-secondary btn-sm" href="#code-examples">۲. ۱۴ زبان برنامه‌نویسی</a>
+                <a class="btn btn-secondary btn-sm" href="#batch-parallel">۳. دریافت موازی</a>
+                <a class="btn btn-secondary btn-sm" href="#mcp-usage">۴. سرور MCP</a>
+                <a class="btn btn-secondary btn-sm" href="#schemas-caching">۵. ساختار و کش</a>
+                <a class="btn btn-secondary btn-sm" href="#mcp-tools-tests">۶. ابزارها و تست‌ها</a>
+                <a class="btn btn-secondary btn-sm" href="#dev-notes">۷. نکات توسعه‌دهندگان</a>
+              </div>
+
+              <div id="api-quickstart" class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۱. شروع سریع با <bdi dir="ltr">REST JSON API v1</bdi></h2>
                 <p style="margin:0 0 0.75rem;color:var(--text-secondary);">تمامی Endpointها فقط-خواندنی (<bdi dir="ltr">Read-Only</bdi>)، رایگان، بدون نیاز به <bdi dir="ltr">API Key</bdi> و دارای <bdi dir="ltr">CORS: *</bdi> روی آدرس پایه <bdi dir="ltr"><code>https://joycemeyer-fa.github.io/api/v1/</code></bdi> هستند.</p>
                 <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.35rem;color:var(--text-secondary);">
@@ -2104,6 +2114,7 @@ export function buildStaticSite(options = {}) {
                 </ul>
               </div>
 
+              <div id="code-examples">
               ${renderMultiLangExplorer({
                 title: 'نمونه‌کدها به ۱۴ زبان برنامه‌نویسی (وب، موبایل iOS/Android و دسکتاپ)',
                 subtitle: 'زبان مورد نظر را انتخاب کنید و کد آماده را با یک کلیک کپی نمایید',
@@ -2112,54 +2123,118 @@ export function buildStaticSite(options = {}) {
                 copyErr: 'کپی کد انجام نشد.',
                 examples: docExamples,
               })}
+              </div>
 
               ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
 
-              <div class="prose-card" style="margin-bottom:1.5rem;">
-                <h2 style="margin:0 0 0.65rem;font-size:1.1rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
-                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
-                  <li><strong>چند آیتم از یک <bdi dir="ltr">Endpoint</bdi>:</strong> به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از برش‌هایی مثل <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.[:10]</code></bdi> (یا <bdi dir="ltr"><code>.items[]</code></bdi> برای همه) در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>slice(0, 5)</code></bdi> در جاوااسکریپت/پایتون استفاده کنید.</li>
-                  <li><strong>چند <bdi dir="ltr">Endpoint</bdi> همزمان:</strong> در <bdi dir="ltr"><code>cURL</code></bdi> چند آدرس را پشت‌سرهم به <bdi dir="ltr"><code>jq -s</code></bdi> بدهید و در جاوااسکریپت از <bdi dir="ltr"><code>Promise.all(...)</code></bdi> یا در پایتون از <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi> استفاده کنید (نمونه ۹ در انتخابگر بالا).</li>
-                </ul>
+              <div id="batch-parallel" class="prose-card" style="margin-bottom:1.5rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
+                <div class="cards-grid" style="margin-bottom:1rem;">
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.items[]</code></bdi> در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>items.slice(0, 5)</code></bdi> در JS/Python استفاده کنید.</p>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">jq -s · Promise.all</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> موازی</h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">چند آدرس را همزمان با <bdi dir="ltr"><code>curl ... | jq -s</code></bdi> یا <bdi dir="ltr"><code>Promise.all()</code></bdi> دریافت و ترکیب کنید (نمونه ۹ بالا).</p>
+                  </div>
+                </div>
               </div>
 
-              <div class="prose-card" style="margin-bottom:1.75rem;">
+              ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> — دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', 'curl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
+
+              <div id="mcp-usage" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
-                <p style="margin:0 0 0.75rem;color:var(--text-secondary);">پوشه <bdi dir="ltr"><code>mcp/</code></bdi> داخل مخزن قرار دارد. ابتدا <bdi dir="ltr"><code>cd mcp &amp;&amp; npm install &amp;&amp; npm test</code></bdi> را اجرا کنید؛ سپس از حالت محلی (<bdi dir="ltr">stdio</bdi>) برای IDE/CLI یا از حالت <bdi dir="ltr">Streamable HTTP</bdi> برای اتصال ریموت استفاده نمایید.</p>
+                <div class="cards-grid" style="margin-bottom:1rem;">
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Local · stdio</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">اجرای محلی در IDE و CLI</h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">مناسب برای <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">Cursor</bdi> و <bdi dir="ltr">VS Code</bdi> از طریق <bdi dir="ltr"><code>node mcp/src/transports/stdio.mjs</code></bdi>.</p>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Remote · Streamable HTTP</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">اجرای ریموت با احراز هویت</h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">مناسب برای سرور یا کانتینر با <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> و آدرس <bdi dir="ltr"><code>/mcp</code></bdi> پشت HTTPS.</p>
+                  </div>
+                </div>
                 <p style="margin:0;color:var(--text-secondary);"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</p>
               </div>
 
+              ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], 'cd mcp\nnpm install\nnpm test\nnpm start', 'bash')}
               ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
               ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
 
-              <div class="prose-card" style="margin-bottom:1.5rem;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۳. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش (<bdi dir="ltr">Caching</bdi>) و مدیریت خطا</h2>
-                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
-                  <li><strong><bdi dir="ltr"><code>daily.json</code></bdi>:</strong> کلید <bdi dir="ltr"><code>verses[YYYY-MM-DD]</code></bdi> (و <bdi dir="ltr"><code>verses._fallback</code></bdi>) شامل <bdi dir="ltr"><code>refKey</code></bdi>، <bdi dir="ltr"><code>displayLocal</code></bdi> و لینک رسمی <bdi dir="ltr"><code>bibleUrl</code></bdi> است.</li>
-                  <li><strong><bdi dir="ltr"><code>devotionals.json</code> / <code>posts.json</code> / <code>videos.json</code></bdi>:</strong> آرایه‌ای از آیتم‌ها با فیلدهای <bdi dir="ltr"><code>id</code></bdi>، <bdi dir="ltr"><code>title</code></bdi>، <bdi dir="ltr"><code>date</code></bdi>، <bdi dir="ltr"><code>category</code></bdi>، <bdi dir="ltr"><code>url</code></bdi> و <bdi dir="ltr"><code>shortUrl</code></bdi>.</li>
-                  <li><strong><bdi dir="ltr"><code>shortlinks.json</code></bdi>:</strong> دارای کلید <bdi dir="ltr"><code>items[]</code></bdi> شامل <bdi dir="ltr"><code>code</code></bdi>، <bdi dir="ltr"><code>shortUrl</code></bdi> و <bdi dir="ltr"><code>targetUrl</code></bdi>.</li>
-                  <li><strong>به‌روزرسانی و کش:</strong> فایل‌های JSON از طریق <bdi dir="ltr">GitHub Actions</bdi> به‌صورت خودکار روزانه بازسازی و روی <bdi dir="ltr">GitHub Pages CDN</bdi> منتشر می‌شوند (پیشنهاد کش کلاینت: ۵ تا ۱۵ دقیقه یا استفاده از <bdi dir="ltr"><code>ETag</code></bdi>).</li>
-                  <li><strong>کدهای وضعیت:</strong> <bdi dir="ltr"><code>200 OK</code></bdi> برای مسیرهای معتبر، <bdi dir="ltr"><code>404 Not Found</code></bdi> برای آدرس نامعتبر و <bdi dir="ltr"><code>401 Unauthorized</code></bdi> هنگام نبود یا نادرست بودن <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> در حالت ریموت.</li>
-                </ul>
+              <div id="schemas-caching" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۳. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش و کدهای وضعیت</h2>
+                <table class="api-endpoint-table" style="margin-bottom:1rem;">
+                  <thead>
+                    <tr>
+                      <th>Endpoint</th>
+                      <th>ساختار اصلی</th>
+                      <th>فیلدهای کلیدی</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/daily.json</code></bdi></td><td><bdi dir="ltr"><code>verses[YYYY-MM-DD]</code>, <code>_fallback</code></bdi></td><td><bdi dir="ltr"><code>refKey</code>, <code>displayLocal</code>, <code>bibleUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/devotionals.json</code></bdi></td><td>Array of items</td><td><bdi dir="ltr"><code>id</code>, <code>title</code>, <code>date</code>, <code>category</code>, <code>url</code>, <code>shortUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/shortlinks.json</code></bdi></td><td><bdi dir="ltr"><code>items[]</code></bdi></td><td><bdi dir="ltr"><code>code</code>, <code>shortUrl</code>, <code>targetUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/meta.json</code></bdi></td><td>Metadata Object</td><td><bdi dir="ltr"><code>version</code>, <code>generatedAt</code>, <code>counts</code></bdi></td></tr>
+                  </tbody>
+                </table>
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                  <span class="badge"><bdi dir="ltr">200 OK</bdi> · داده معتبر</span>
+                  <span class="badge badge-neutral"><bdi dir="ltr">304 / ETag</bdi> · کش ۵ تا ۱۵ دقیقه</span>
+                  <span class="badge badge-neutral"><bdi dir="ltr">404 Not Found</bdi> · مسیر نامعتبر</span>
+                  <span class="badge badge-accent"><bdi dir="ltr">401 Unauthorized</bdi> · توکن MCP نامعتبر</span>
+                </div>
               </div>
 
-              <div class="prose-card" style="margin-bottom:1.5rem;">
+              ${renderMcpBlock('<bdi dir="ltr">Response Schema</bdi> — نمونه ساختار <bdi dir="ltr">daily.json</bdi>', '/api/v1/daily.json', 'code', '{\n  "verses": {\n    "_fallback": {\n      "refKey": "JHN.3.16",\n      "displayLocal": "یوحنا ۳:۱۶",\n      "bibleUrl": "https://www.bible.com/fa/bible/..."\n    }\n  }\n}', 'json')}
+
+              <div id="mcp-tools-tests" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۴. ابزارهای <bdi dir="ltr">MCP</bdi> و اجرای تست‌ها</h2>
-                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
-                  <li><strong>ابزارهای اصلی <bdi dir="ltr">MCP</bdi>:</strong> <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi>، <bdi dir="ltr"><code>search_content</code></bdi>، <bdi dir="ltr"><code>get_item_details</code></bdi>، <bdi dir="ltr"><code>list_resources</code></bdi> و <bdi dir="ltr"><code>resolve_shortlink</code></bdi>.</li>
-                  <li><strong>تست خودکار سایت و مثال‌های ۱۴ زبان:</strong> در ریشه پروژه دستور <bdi dir="ltr"><code>npm test</code></bdi> (یا <bdi dir="ltr"><code>node --test tests/docsExamples.test.mjs</code></bdi>) هر ۱۲۶ مثال در ۱۴ زبان را بررسی می‌کند.</li>
-                  <li><strong>تست سرور <bdi dir="ltr">MCP</bdi>:</strong> در پوشه <bdi dir="ltr"><code>mcp/</code></bdi> با دستور <bdi dir="ltr"><code>npm test</code></bdi> اجرا می‌شود.</li>
-                </ul>
+                <table class="api-endpoint-table">
+                  <thead>
+                    <tr>
+                      <th>نام ابزار (<bdi dir="ltr">Tool</bdi>)</th>
+                      <th>کاربرد</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><bdi dir="ltr"><code>search_content</code></bdi></td><td>جستجو در تأملات، مطالب و ویدیوهای فارسی</td></tr>
+                    <tr><td><bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi></td><td>دریافت آیه روز (Bible.com) و پیام روز</td></tr>
+                    <tr><td><bdi dir="ltr"><code>get_latest_items</code></bdi></td><td>فهرست جدیدترین تأملات، مطالب یا ویدیوها</td></tr>
+                    <tr><td><bdi dir="ltr"><code>get_resources</code></bdi></td><td>فهرست کتاب‌ها، فایل‌های صوتی و برنامه پخش</td></tr>
+                    <tr><td><bdi dir="ltr"><code>lookup_shortlink</code></bdi></td><td>بازیابی لینک مقصد از کد <bdi dir="ltr"><code>/s/&lt;code&gt;/</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>list_bible_books</code></bdi></td><td>فهرست ۶۶ کتاب کتاب مقدس با لینک رسمی</td></tr>
+                  </tbody>
+                </table>
               </div>
 
-              <div class="prose-card" style="margin-bottom:1.25rem;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
-                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
-                  <li><strong>پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi>:</strong> پیش از اجرا وارد پوشه <bdi dir="ltr"><code>mcp/</code></bdi> شوید و <bdi dir="ltr"><code>npm install &amp;&amp; npm test</code></bdi> را اجرا کنید.</li>
-                  <li><strong>منبع داده محلی یا آنلاین:</strong> سرور <bdi dir="ltr"><code>mcp/</code></bdi> ابتدا فایل‌های <bdi dir="ltr"><code>dist/api/v1/*.json</code></bdi> را به‌صورت محلی می‌خواند و در صورت نبودن، به‌طور خودکار از <bdi dir="ltr"><code>joycemeyer-fa.github.io/api/v1/</code></bdi> با کش ۵ دقیقه‌ای دریافت می‌کند.</li>
-                  <li><strong>قوانین <bdi dir="ltr">stdio</bdi> و امنیت <bdi dir="ltr">HTTP</bdi>:</strong> در حالت <bdi dir="ltr"><code>stdio</code></bdi> هرگز لاگ روی <bdi dir="ltr"><code>stdout</code></bdi> چاپ نکنید (<bdi dir="ltr"><code>console.error</code></bdi>). برای اجرای ریموت (<bdi dir="ltr"><code>npm run start:http</code></bdi>) متغیر <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> را پشت HTTPS تنظیم کنید.</li>
-                  <li><strong>فقط-خواندنی و کپی‌رایت:</strong> متن کامل کتاب مقدس میزبانی نمی‌شود (لینک به <bdi dir="ltr">Bible.com</bdi>) و حقوق محتوا متعلق به Joyce Meyer Ministries است.</li>
-                </ul>
+              ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> — اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test', 'code', '# تست کامل سایت و همه ۱۲۶ مثال در ۱۴ زبان\nnpm test\n\n# فقط تست مثال‌های کدنویسی\nnode --test tests/docsExamples.test.mjs\n\n# تست سرور MCP و ساخت نهایی سایت\ncd mcp && npm test && cd .. && npm run build', 'bash')}
+
+              <div id="dev-notes" class="prose-card" style="margin-bottom:1.25rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
+                <div class="cards-grid">
+                  <div class="card" style="padding:1rem;">
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">پیش از اجرای سرور در پوشه <bdi dir="ltr"><code>mcp/</code></bdi> حتماً <bdi dir="ltr"><code>npm install &amp;&amp; npm test</code></bdi> را اجرا کنید.</p>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">منبع داده <bdi dir="ltr">Local-First</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">ابتدا فایل‌های <bdi dir="ltr"><code>dist/api/v1/*.json</code></bdi> خوانده می‌شوند و در صورت نبودن، از CDN با کش ۵ دقیقه‌ای دریافت می‌گردند.</p>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">قوانین <bdi dir="ltr">stdio</bdi> و امنیت <bdi dir="ltr">HTTP</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">در حالت <bdi dir="ltr"><code>stdio</code></bdi> روی <bdi dir="ltr"><code>stdout</code></bdi> لاگ ننویسید (<bdi dir="ltr"><code>console.error</code></bdi>). در حالت HTTP همیشه <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> تنظیم کنید.</p>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">فقط-خواندنی و کپی‌رایت</h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">متن کامل کتاب مقدس میزبانی نمی‌شود (لینک به <bdi dir="ltr">Bible.com</bdi>) و حقوق محتوا متعلق به Joyce Meyer Ministries است.</p>
+                  </div>
+                </div>
               </div>
 
               <div class="notice-box">
