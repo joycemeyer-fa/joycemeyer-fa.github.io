@@ -990,6 +990,14 @@ main {
   border-block-start: 1px solid var(--border-subtle);
 }
 
+.card-actions .btn,
+.verse-actions .btn,
+.share-shortlink-box .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
 /* Video Preview Placeholder (Zero YouTube/Google requests before consent) */
 .video-thumb-placeholder {
   position: relative;

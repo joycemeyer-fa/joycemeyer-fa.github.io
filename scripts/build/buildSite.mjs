@@ -414,7 +414,7 @@ export function buildStaticSite(options = {}) {
                 <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
                   به احترام حق نشر ترجمه‌های فارسی، متن کامل آیه از طریق لینک رسمی Bible.com قابل مطالعه است.
                 </p>
-                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:auto;">
+                <div class="verse-actions" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:auto;">
                   <button type="button" class="btn btn-primary btn-sm"
                     data-open-bible-modal
                     data-ref-display="${escapeHtml(todayVerse.displayFa)}"
