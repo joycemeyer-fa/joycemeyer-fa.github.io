@@ -1790,8 +1790,13 @@ main {
 }
 
 .card,
-.prose-card {
+.prose-card,
+.card ul,
+.card li,
+.prose-card ul,
+.prose-card li {
   min-width: 0;
+  max-width: 100%;
 }
 
 .card code,
@@ -1868,7 +1873,9 @@ main {
 
   .detail-meta .badge {
     font-size: 0.72rem;
-    padding: 0.2rem 0.55rem;
+    padding: 0.26rem 0.62rem;
+    border-radius: 12px;
+    text-align: start;
   }
 
   .detail-body {
