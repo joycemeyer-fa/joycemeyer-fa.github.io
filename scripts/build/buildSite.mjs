@@ -441,7 +441,7 @@ export function buildStaticSite(options = {}) {
             </div>
             <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/devotionals/')}">مشاهده همه (${toPersianDigits(devotionals.length)}) ${renderIcon('arrowLeft', 15)}</a>
           </div>
-          <div class="cards-grid">
+          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
             ${devotionals.slice(0, 6).map((item) => renderContentCard(basePath, item)).join('')}
           </div>
         </div>
@@ -456,7 +456,7 @@ export function buildStaticSite(options = {}) {
             </div>
             <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/videos/')}">مشاهده همه (${toPersianDigits(videos.length)}) ${renderIcon('arrowLeft', 15)}</a>
           </div>
-          <div class="cards-grid">
+          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
             ${videos.slice(0, 6).map((item) => renderContentCard(basePath, item)).join('')}
           </div>
         </div>
@@ -499,7 +499,7 @@ export function buildStaticSite(options = {}) {
             </div>
             <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/posts/')}">مشاهده همه (${toPersianDigits(posts.length)}) ${renderIcon('arrowLeft', 15)}</a>
           </div>
-          <div class="cards-grid">
+          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
             ${posts.slice(0, 3).map((item) => renderContentCard(basePath, item)).join('')}
           </div>
         </div>
@@ -548,7 +548,7 @@ export function buildStaticSite(options = {}) {
               </div>
               ${
                 slice.length > 0
-                  ? `<div class="cards-grid">${slice.map((item) => renderContentCard(basePath, item)).join('')}</div>`
+                  ? `<div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${slice.map((item) => renderContentCard(basePath, item)).join('')}</div>`
                   : `<div class="empty-state">هنوز محتوایی در این بخش ثبت نشده است.</div>`
               }
               ${renderPagination(basePath, routeRoot, page, totalPages)}
@@ -741,7 +741,7 @@ export function buildStaticSite(options = {}) {
               <div class="section-header">
                 <h2 class="section-title" style="font-size:1.22rem;">مطالب و ویدیوهای مرتبط</h2>
               </div>
-              <div class="cards-grid">
+              <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
                 ${relatedItems.map((rel) => renderContentCard(basePath, rel)).join('')}
               </div>
             </div>
@@ -833,7 +833,7 @@ export function buildStaticSite(options = {}) {
               <a class="btn btn-secondary btn-sm" href="${withBase(basePath, `/search/?category=${cat.slug}`)}">فیلتر پیشرفته در جستجو</a>
             </div>
             ${renderShareBar({ title: cat.name_fa, shortUrl: catShort.shortUrl })}
-            <div class="cards-grid">
+            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
               ${catItems.slice(0, 36).map((item) => renderContentCard(basePath, item)).join('')}
             </div>
           </div>
@@ -1003,7 +1003,7 @@ export function buildStaticSite(options = {}) {
               linkedContents.length > 0
                 ? `
               <h2 style="font-size:1.15rem;margin:0 0 1rem;">تأملات و ویدیوهای مرتبط با ${escapeHtml(book.nameFa)}</h2>
-              <div class="cards-grid">
+              <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
                 ${linkedContents.slice(0, 12).map((item) => renderContentCard(basePath, item)).join('')}
               </div>
             `
@@ -1186,7 +1186,7 @@ export function buildStaticSite(options = {}) {
 
             ${
               sec.items.length > 0
-                ? `<div class="cards-grid">${sec.items
+                ? `<div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${sec.items
                     .map(
                       (item) => `
                   <article class="card">
@@ -1898,7 +1898,7 @@ export function buildStaticSite(options = {}) {
 
               <div class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
-                <div class="cards-grid" style="margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
@@ -1939,7 +1939,7 @@ export function buildStaticSite(options = {}) {
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
-            <div class="cards-grid">
+            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">جستجو و فیلتر در کلاینت</h3>
@@ -2187,7 +2187,7 @@ export function buildStaticSite(options = {}) {
 
               <div id="batch-parallel" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
-                <div class="cards-grid" style="margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
@@ -2228,7 +2228,7 @@ export function buildStaticSite(options = {}) {
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
-            <div class="cards-grid">
+            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">جستجو و فیلتر در کلاینت</h3>
@@ -2244,7 +2244,7 @@ export function buildStaticSite(options = {}) {
 
               <div id="mcp-usage" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
-                <div class="cards-grid" style="margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Local · stdio</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">اجرای محلی در IDE و CLI</h3>
@@ -2256,7 +2256,7 @@ export function buildStaticSite(options = {}) {
                     <p class="card-excerpt" style="font-size:0.86rem;margin:0;">مناسب برای سرور یا کانتینر با <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> و آدرس <bdi dir="ltr"><code>/mcp</code></bdi> پشت HTTPS.</p>
                   </div>
                 </div>
-                <p style="margin:0;color:var(--text-secondary);"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</p>
+                <div class="notice-box" style="margin:0;"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</div>
               </div>
 
               ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], 'git clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
@@ -2316,7 +2316,7 @@ export function buildStaticSite(options = {}) {
 
               <div id="dev-notes" class="prose-card" style="margin-bottom:1.25rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
-                <div class="cards-grid">
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
                   <div class="card" style="padding:1rem;">
                     <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi></h3>
                     <p class="card-excerpt" style="font-size:0.85rem;margin:0;">پیش از اجرای سرور در پوشه <bdi dir="ltr"><code>mcp/</code></bdi> حتماً <bdi dir="ltr"><code>npm install &amp;&amp; npm test</code></bdi> را اجرا کنید.</p>
