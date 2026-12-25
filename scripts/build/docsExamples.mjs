@@ -266,6 +266,7 @@ export function buildMultiLangExamples(siteUrl) {
 
 export function buildMultiEndpointCurlExamples(siteUrl) {
   return [
+    `# Test all public v1 JSON endpoints with curl and jq`,
     `curl -s "${siteUrl}/api/v1/meta.json" | jq '{version, counts}'`,
     `curl -s "${siteUrl}/api/v1/daily.json" | jq '.today as $t | .dailyBibleVerses[] | select(.date == $t) | {date, refKey, ref: .displayFa}'`,
     `curl -s "${siteUrl}/api/v1/devotionals.json" | jq '.items[:3] | map({title, publishedAt, url})'`,

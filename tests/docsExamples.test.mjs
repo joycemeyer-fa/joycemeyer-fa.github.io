@@ -90,10 +90,11 @@ test('docsExamples provides all 9 scenarios across all 14 languages with valid c
   }
 });
 
-test('buildMultiEndpointCurlExamples has no comments and valid FA jq paths', () => {
+test('buildMultiEndpointCurlExamples has English comment header and valid FA jq paths', () => {
   const cmds = buildMultiEndpointCurlExamples(SITE_URL).split('\n');
-  assert.ok(cmds.length >= 9);
-  for (const line of cmds) {
+  assert.ok(cmds[0].startsWith('# '));
+  assert.ok(cmds.length >= 10);
+  for (const line of cmds.slice(1)) {
     assert.ok(line.startsWith(`curl -s "${SITE_URL}/api/v1/`));
     assert.ok(!line.startsWith('#'));
   }
