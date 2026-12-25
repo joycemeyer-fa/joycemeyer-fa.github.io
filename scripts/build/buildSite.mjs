@@ -441,7 +441,7 @@ export function buildStaticSite(options = {}) {
             </div>
             <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/devotionals/')}">مشاهده همه (${toPersianDigits(devotionals.length)}) ${renderIcon('arrowLeft', 15)}</a>
           </div>
-          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+          <div class="cards-grid">
             ${devotionals.slice(0, 6).map((item) => renderContentCard(basePath, item)).join('')}
           </div>
         </div>
@@ -456,7 +456,7 @@ export function buildStaticSite(options = {}) {
             </div>
             <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/videos/')}">مشاهده همه (${toPersianDigits(videos.length)}) ${renderIcon('arrowLeft', 15)}</a>
           </div>
-          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+          <div class="cards-grid">
             ${videos.slice(0, 6).map((item) => renderContentCard(basePath, item)).join('')}
           </div>
         </div>
@@ -499,7 +499,7 @@ export function buildStaticSite(options = {}) {
             </div>
             <a class="btn btn-ghost btn-sm" href="${withBase(basePath, '/posts/')}">مشاهده همه (${toPersianDigits(posts.length)}) ${renderIcon('arrowLeft', 15)}</a>
           </div>
-          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+          <div class="cards-grid">
             ${posts.slice(0, 3).map((item) => renderContentCard(basePath, item)).join('')}
           </div>
         </div>
@@ -548,7 +548,7 @@ export function buildStaticSite(options = {}) {
               </div>
               ${
                 slice.length > 0
-                  ? `<div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${slice.map((item) => renderContentCard(basePath, item)).join('')}</div>`
+                  ? `<div class="cards-grid">${slice.map((item) => renderContentCard(basePath, item)).join('')}</div>`
                   : `<div class="empty-state">هنوز محتوایی در این بخش ثبت نشده است.</div>`
               }
               ${renderPagination(basePath, routeRoot, page, totalPages)}
@@ -741,7 +741,7 @@ export function buildStaticSite(options = {}) {
               <div class="section-header">
                 <h2 class="section-title" style="font-size:1.22rem;">مطالب و ویدیوهای مرتبط</h2>
               </div>
-              <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+              <div class="cards-grid">
                 ${relatedItems.map((rel) => renderContentCard(basePath, rel)).join('')}
               </div>
             </div>
@@ -833,7 +833,7 @@ export function buildStaticSite(options = {}) {
               <a class="btn btn-secondary btn-sm" href="${withBase(basePath, `/search/?category=${cat.slug}`)}">فیلتر پیشرفته در جستجو</a>
             </div>
             ${renderShareBar({ title: cat.name_fa, shortUrl: catShort.shortUrl })}
-            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+            <div class="cards-grid">
               ${catItems.slice(0, 36).map((item) => renderContentCard(basePath, item)).join('')}
             </div>
           </div>
@@ -1003,7 +1003,7 @@ export function buildStaticSite(options = {}) {
               linkedContents.length > 0
                 ? `
               <h2 style="font-size:1.15rem;margin:0 0 1rem;">تأملات و ویدیوهای مرتبط با ${escapeHtml(book.nameFa)}</h2>
-              <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+              <div class="cards-grid">
                 ${linkedContents.slice(0, 12).map((item) => renderContentCard(basePath, item)).join('')}
               </div>
             `
@@ -1186,7 +1186,7 @@ export function buildStaticSite(options = {}) {
 
             ${
               sec.items.length > 0
-                ? `<div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${sec.items
+                ? `<div class="cards-grid">${sec.items
                     .map(
                       (item) => `
                   <article class="card">
