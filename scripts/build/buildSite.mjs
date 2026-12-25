@@ -1985,7 +1985,7 @@ export function buildStaticSite(options = {}) {
                   <p class="section-subtitle">تنظیمات استاندارد برای اتصال <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">VS Code / Copilot</bdi>، <bdi dir="ltr">Cursor</bdi>، <bdi dir="ltr">Gemini CLI</bdi> و <bdi dir="ltr">Codex CLI</bdi></p>
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">manifest.json</bdi></a>
+                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">MCP Manifest JSON</bdi></a>
                   <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/')}">${renderIcon('code', 14)} <bdi dir="ltr">API v1</bdi></a>
                 </div>
               </div>
