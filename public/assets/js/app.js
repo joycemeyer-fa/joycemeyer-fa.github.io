@@ -95,6 +95,7 @@
     window.requestAnimationFrame(() => toast.classList.add('show'));
     window.setTimeout(dismiss, 4200);
   }
+  window.showSiteToast = showToast;
 
   /* --------------------------------------------------------------------------
      Cookie Consent Manager

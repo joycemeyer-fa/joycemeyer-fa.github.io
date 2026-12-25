@@ -14,6 +14,7 @@
     const copyUrlBtn = document.getElementById('api-copy-url-btn');
     const copyCurlBtn = document.getElementById('api-copy-curl-btn');
     const copyJsonBtn = document.getElementById('api-copy-json-btn');
+    const copyJsonInlineBtn = document.getElementById('api-copy-json-inline-btn');
     const urlPreview = document.getElementById('api-url-preview');
     const statusBadge = document.getElementById('api-status-badge');
     const metaEl = document.getElementById('api-response-meta');
@@ -87,18 +88,17 @@
       }
     }
 
-    /** Copies text to the clipboard and temporarily displays a confirmation label on the button. */
-    async function copyText(text, btn, doneLabel) {
+    async function copyText(text, toastMsg, errMsg) {
       if (!text) return;
-      const prev = btn.textContent;
       try {
         await navigator.clipboard.writeText(text);
-        btn.textContent = doneLabel;
-        window.setTimeout(() => {
-          btn.textContent = prev;
-        }, 1800);
+        if (typeof window.showSiteToast === 'function') {
+          window.showSiteToast(toastMsg, 'success', 'copy');
+        }
       } catch {
-        // Fallback silently
+        if (typeof window.showSiteToast === 'function') {
+          window.showSiteToast(errMsg, 'reject', 'error');
+        }
       }
     }
 
@@ -119,13 +119,16 @@
     });
 
     copyUrlBtn?.addEventListener('click', () =>
-      copyText(buildFullUrl(endpointSelect.value), copyUrlBtn, 'کپی شد ✓')
+      copyText(buildFullUrl(endpointSelect.value), 'آدرس Endpoint در حافظه کپی شد.', 'کپی آدرس انجام نشد.')
     );
     copyCurlBtn?.addEventListener('click', () =>
-      copyText(`curl -s "${buildFullUrl(endpointSelect.value)}"`, copyCurlBtn, 'کپی شد ✓')
+      copyText(`curl -s "${buildFullUrl(endpointSelect.value)}"`, 'دستور cURL در حافظه کپی شد.', 'کپی دستور انجام نشد.')
     );
     copyJsonBtn?.addEventListener('click', () =>
-      copyText(lastRawJson, copyJsonBtn, 'کپی شد ✓')
+      copyText(lastRawJson, 'خروجی JSON در حافظه کپی شد.', 'کپی JSON انجام نشد.')
+    );
+    copyJsonInlineBtn?.addEventListener('click', () =>
+      copyText(lastRawJson, 'خروجی JSON در حافظه کپی شد.', 'کپی JSON انجام نشد.')
     );
 
     updatePreview();
