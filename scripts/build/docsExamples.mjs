@@ -61,6 +61,10 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
     { id: 'cpp', label: 'C++', lang: 'cpp', target: 'Desktop / Qt / Native', code: `#include <cpr/cpr.h>\n#include <nlohmann/json.hpp>\n#include <iostream>\n\nint main() {\n    auto data = nlohmann::json::parse(cpr::Get(cpr::Url{"${epUrl}"}).text);\n    ${cppBody}\n}` },
   ];
 
+  const shortUrl = `${siteUrl}/api/v1/shortlinks.json`;
+  const resUrl = `${siteUrl}/api/v1/resources.json`;
+  const qrLibUrl = `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(siteUrl + '/s/LVbVm/')}`;
+
   return [
     {
       caseId: 'daily',
@@ -119,6 +123,60 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
         `echo count($data['items'] ?? $data) . PHP_EOL;`,
         `puts (data.is_a?(Array) ? data : data['items']).size`,
         `std::cout << data.dump(2).substr(0, 200) << std::endl;`
+      ),
+    },
+    {
+      caseId: 'shortlinks',
+      caseLabel: isFa ? '۵. لینک‌های کوتاه (shortlinks.json)' : '5. ShortLinks (shortlinks.json)',
+      examples: buildSet(
+        shortUrl,
+        `.items[:3] | map({code, shortUrl, targetUrl})`,
+        `const { items } = await res.json();\nconsole.log(items.slice(0, 3));`,
+        `print(data["items"][0]["shortUrl"], "->", data["items"][0]["targetUrl"])`,
+        `print(String(data: data, encoding: .utf8)?.prefix(200) ?? "")`,
+        `println(raw.take(200))`,
+        `print(data['items'][0]['shortUrl']);`,
+        `println!("{}", data["items"][0]["shortUrl"]);`,
+        `Console.WriteLine(doc.RootElement.GetProperty("items")[0].GetProperty("shortUrl"));`,
+        `echo $data['items'][0]['shortUrl'] . PHP_EOL;`,
+        `puts data['items'][0]['shortUrl']`,
+        `std::cout << data["items"][0]["shortUrl"] << std::endl;`
+      ),
+    },
+    {
+      caseId: 'resources',
+      caseLabel: isFa ? '۶. منابع و کتاب‌ها (resources.json)' : '6. Resources (resources.json)',
+      examples: buildSet(
+        resUrl,
+        `keys`,
+        `const data = await res.json();\nconsole.log(Object.keys(data));`,
+        `print(list(data.keys()))`,
+        `print(String(data: data, encoding: .utf8)?.prefix(200) ?? "")`,
+        `println(raw.take(200))`,
+        `print((data as Map).keys.toList());`,
+        `println!("{}", data);`,
+        `Console.WriteLine(doc.RootElement);`,
+        `print_r(array_keys($data));`,
+        `puts data.keys.inspect`,
+        `std::cout << data.dump(2).substr(0, 200) << std::endl;`
+      ),
+    },
+    {
+      caseId: 'qr',
+      caseLabel: isFa ? '۷. کد QR برای لینک کوتاه (QR PNG)' : '7. QR Code for ShortLink',
+      examples: buildSet(
+        qrLibUrl,
+        `empty # saves PNG via: curl -s "${qrLibUrl}" -o qr.png`,
+        `const blob = await res.blob();\nconsole.log('QR PNG bytes:', blob.size);`,
+        `# Fetch ShortLink QR PNG\nimport urllib.request\nurllib.request.urlretrieve("${qrLibUrl}", "qr.png")`,
+        `// Download QR PNG Data\nprint("QR bytes:", data.count)`,
+        `// Save QR PNG bytes\nprintln("QR URL: ${qrLibUrl}")`,
+        `// QR PNG size\nprint('QR ready: ${qrLibUrl}');`,
+        `// QR PNG response\nprintln!("QR URL: ${qrLibUrl}");`,
+        `Console.WriteLine("QR URL: ${qrLibUrl}");`,
+        `file_put_contents('qr.png', file_get_contents("${qrLibUrl}"));`,
+        `puts "QR URL: ${qrLibUrl}"`,
+        `std::cout << "QR URL: ${qrLibUrl}" << std::endl;`
       ),
     },
   ];
