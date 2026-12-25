@@ -56,17 +56,17 @@ export function highlightCode(code, lang = 'js') {
   }
 
   const tokenRe =
-    /(\/\/[^\n]*|#[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][A-Za-z0-9_]*)\b(?=\s*\()|\b([A-Za-z_][A-Za-z0-9_]*)\b/g;
+    /(https?:\/\/[^\s"'`<>]+)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\/\/[^\n]*|(?!#(?:include|define|ifdef|ifndef|endif|pragma)\b)#[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][A-Za-z0-9_]*)\b(?=\s*\()|\b([A-Za-z_][A-Za-z0-9_]*)\b/g;
 
   let out = '';
   let last = 0;
   for (const m of src.matchAll(tokenRe)) {
     out += escapeHtml(src.slice(last, m.index));
-    const [full, comment, str, num, fnName, ident] = m;
-    if (comment) {
+    const [full, urlTok, str, comment, num, fnName, ident] = m;
+    if (urlTok || str) {
+      out += `<span class="tok-str">${escapeHtml(urlTok || str)}</span>`;
+    } else if (comment) {
       out += `<span class="tok-com">${escapeHtml(comment)}</span>`;
-    } else if (str) {
-      out += `<span class="tok-str">${escapeHtml(str)}</span>`;
     } else if (num) {
       out += `<span class="tok-num">${escapeHtml(num)}</span>`;
     } else if (fnName) {

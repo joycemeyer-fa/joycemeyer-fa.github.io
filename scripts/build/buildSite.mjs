@@ -1937,6 +1937,22 @@ export function buildStaticSite(options = {}) {
 
           ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> — دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', 'curl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
 
+          <div class="prose-card" style="margin-bottom:1.5rem;">
+            <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
+            <div class="cards-grid">
+              <div class="card" style="padding:1rem;">
+                <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">جستجو و فیلتر در کلاینت</h3>
+                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را یک‌بار دریافت و با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi> فیلتر کنید.</p>
+              </div>
+              <div class="card" style="padding:1rem;">
+                <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json · ETag</bdi></span></div>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
+                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید تا خروجی هرگز <bdi dir="ltr"><code>null</code></bdi> نشود و فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با <bdi dir="ltr"><code>ETag</code></bdi> کش کنید.</p>
+              </div>
+            </div>
+          </div>
+
           <div class="notice-box notice-box-warning">
             <strong>شرایط استفاده و حق نشر API:</strong>
             استفاده از این API برای پروژه‌های غیرتجاری با ذکر منبع اصلی (<bdi dir="ltr">Joyce Meyer Ministries Farsi</bdi> و ناشران کتاب مقدس) آزاد است. هیچ متن کامل بدون مجوز کتاب مقدس در خروجی API قرار نمی‌گیرد و ویدیوها تنها با شناسه رسمی یوتیوب ارائه می‌شوند.
@@ -2200,6 +2216,22 @@ export function buildStaticSite(options = {}) {
               </div>
 
               ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> — دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', 'curl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
+
+          <div class="prose-card" style="margin-bottom:1.5rem;">
+            <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
+            <div class="cards-grid">
+              <div class="card" style="padding:1rem;">
+                <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">جستجو و فیلتر در کلاینت</h3>
+                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را یک‌بار دریافت و با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi> فیلتر کنید.</p>
+              </div>
+              <div class="card" style="padding:1rem;">
+                <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json · ETag</bdi></span></div>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
+                <p class="card-excerpt" style="font-size:0.86rem;margin:0;">همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید تا خروجی هرگز <bdi dir="ltr"><code>null</code></bdi> نشود و فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با <bdi dir="ltr"><code>ETag</code></bdi> کش کنید.</p>
+              </div>
+            </div>
+          </div>
 
               <div id="mcp-usage" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
