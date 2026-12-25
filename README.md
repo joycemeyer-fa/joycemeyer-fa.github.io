@@ -73,7 +73,7 @@ This repository is deployed automatically to **`https://joycemeyer-fa.github.io/
    - Created the free GitHub Organization [`joycemeyer-fa`](https://github.com/joycemeyer-fa) and transferred `joycemeyer-fa.github.io` into it so GitHub Pages serves the site directly at the root URL `https://joycemeyer-fa.github.io/` (`BASE_PATH=""`).
 3. **Pages Build and Deployment (`Source: GitHub Actions`):**
    - Configured **Settings → Pages → Build and deployment → Source** to **GitHub Actions** with **Enforce HTTPS** enabled.
-   - `.github/workflows/sync-and-deploy.yml` runs automatically every 6 hours (`15 0,6,12,18 * * *` — `00:15`, `06:15`, `12:15`, `18:15 UTC`), on `repository_dispatch` (`content-updated`), `workflow_dispatch`, and every `push` to `main` — running SQLite migrations, content & `tv.joycemeyer.org/farsi/` resource sync, static generation, `npm test`, and automatic `README.md` snapshot updates (`npm run readme`) before deploying the `dist/` artifact.
+   - `.github/workflows/sync-and-deploy.yml` runs automatically every 6 hours (`12 0,6,12,18 * * *` — `00:12`, `06:12`, `12:12`, `18:12 UTC`), on `repository_dispatch` (`content-updated`), `workflow_dispatch`, and every `push` to `main` — running SQLite migrations, content & `tv.joycemeyer.org/farsi/` resource sync, static generation, `npm test`, and automatic `README.md` snapshot updates (`npm run readme`) before deploying the `dist/` artifact.
 
 ---
 

@@ -21,6 +21,6 @@ npm run preview
    - `BASE_PATH`: `""` for root organization site (default).
 
 ## 3. Automated Workflow & Rollback Safety
-- `.github/workflows/sync-and-deploy.yml` runs on schedule every 6 hours (`15 0,6,12,18 * * *`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
+- `.github/workflows/sync-and-deploy.yml` runs on schedule every 6 hours (`12 0,6,12,18 * * *`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
 - If upstream checkout, sync, build, or `npm test` fails, the `deploy` job is skipped automatically so the live GitHub Pages site remains untouched.
 - Every successful build archives `data/joycemeyer.sqlite` as a 30-day GitHub Actions artifact.
