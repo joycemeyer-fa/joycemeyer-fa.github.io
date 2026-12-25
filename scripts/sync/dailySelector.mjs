@@ -182,7 +182,6 @@ async function fetchBibleComUsfm() {
       const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day`, {
         signal: AbortSignal.timeout(15000),
         cache: 'no-store',
-        headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/plain' },
       });
       if (!res.ok) {
         if (attempt === 0) await new Promise((r) => setTimeout(r, 2000));
