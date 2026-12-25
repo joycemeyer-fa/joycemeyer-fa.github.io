@@ -19,5 +19,8 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Run test suite
-        run: npm test
+      - name: Run site test suite and build
+        run: npm test && npm run build
+
+      - name: Install and test MCP server
+        run: npm --prefix mcp ci && npm --prefix mcp test
