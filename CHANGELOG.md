@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `0f25cb2` – ci/mcp: add mcp/CHANGELOG.md auto-update workflow and MCP CI tests
 - `1bfc105` – mcp: add standalone per-project mcp/ server, developer notes, and README
 - `3a8a59c` – docs: update TASKS.md Phase 14 UI details
 - `dc8e3a6` – ui: remove redundant footer buttons from API & MCP modal
