@@ -1962,7 +1962,7 @@ export function buildStaticSite(options = {}) {
               <code dir="ltr" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(fileLabel)}</code>
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(codeText)}">${renderIcon('copy', 14)} کپی تنظیمات</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(codeText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد.">${renderIcon('copy', 14)} کپی تنظیمات</button>
         </div>
         <pre class="api-output-pre" dir="ltr"><code>${escapeHtml(codeText)}</code></pre>
       </div>

@@ -56,9 +56,15 @@
    * @param {string} message
    * @param {'success' | 'reject'} [type]
    */
-  function showToast(message, type = 'success') {
+  function showToast(message, type = 'success', icon = 'cookie') {
     const existing = document.getElementById('cookie-toast');
     if (existing) existing.remove();
+
+    const TOAST_ICONS = {
+      cookie: '<svg class="cookie-toast-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-7.07 17.07A10 10 0 0 0 19 19a10 10 0 0 0 3-7c0-2-1-3-2-4a3 3 0 0 1-3.5-3.5C16 3.5 15 2 12 2zm-4.5 11a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 7.5 13zm2-5a1.2 1.2 0 1 1 1.2-1.2A1.2 1.2 0 0 1 9.5 8zm3.5 8.5a1.8 1.8 0 1 1 1.8-1.8 1.8 1.8 0 0 1-1.8 1.8zm0-5.5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm3.5 3a1.2 1.2 0 1 1 1.2-1.2 1.2 1.2 0 0 1-1.2 1.2z"/></svg>',
+      copy: '<svg class="cookie-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+      error: '<svg class="cookie-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    };
 
     const toast = document.createElement('div');
     toast.id = 'cookie-toast';
@@ -67,9 +73,7 @@
     toast.setAttribute('aria-live', 'polite');
     toast.innerHTML = `
       <div class="cookie-toast-content">
-        <svg class="cookie-toast-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2a10 10 0 0 0-7.07 17.07A10 10 0 0 0 19 19a10 10 0 0 0 3-7c0-2-1-3-2-4a3 3 0 0 1-3.5-3.5C16 3.5 15 2 12 2zm-4.5 11a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 7.5 13zm2-5a1.2 1.2 0 1 1 1.2-1.2A1.2 1.2 0 0 1 9.5 8zm3.5 8.5a1.8 1.8 0 1 1 1.8-1.8 1.8 1.8 0 0 1-1.8 1.8zm0-5.5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm3.5 3a1.2 1.2 0 1 1 1.2-1.2 1.2 1.2 0 0 1-1.2 1.2z"/>
-        </svg>
+        ${TOAST_ICONS[icon] || TOAST_ICONS.cookie}
         <span class="cookie-toast-text">${escapeHtml(message)}</span>
       </div>
       <button type="button" class="cookie-toast-close" aria-label="بستن اعلان">
@@ -1156,9 +1160,9 @@
             document.execCommand('copy');
             ta.remove();
           }
-          showToast('لینک کوتاه در حافظه کپی شد.');
+          showToast(copyBtn.getAttribute('data-copy-message') || 'لینک کوتاه در حافظه کپی شد.', 'success', 'copy');
         } catch {
-          showToast('کپی لینک انجام نشد.', 'error');
+          showToast(copyBtn.getAttribute('data-copy-error') || 'کپی لینک انجام نشد.', 'reject', 'error');
         }
         return;
       }
