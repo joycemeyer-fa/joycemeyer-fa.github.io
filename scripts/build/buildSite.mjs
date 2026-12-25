@@ -1897,12 +1897,22 @@ export function buildStaticSite(options = {}) {
           ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
 
               <div class="prose-card" style="margin-bottom:1.5rem;">
-                <h2 style="margin:0 0 0.65rem;font-size:1.1rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
-                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
-                  <li><strong>چند آیتم از یک <bdi dir="ltr">Endpoint</bdi>:</strong> به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از برش‌هایی مثل <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.[:10]</code></bdi> (یا <bdi dir="ltr"><code>.items[]</code></bdi> برای همه) در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>slice(0, 5)</code></bdi> در جاوااسکریپت/پایتون استفاده کنید.</li>
-                  <li><strong>چند <bdi dir="ltr">Endpoint</bdi> همزمان:</strong> در <bdi dir="ltr"><code>cURL</code></bdi> چند آدرس را پشت‌سرهم به <bdi dir="ltr"><code>jq -s</code></bdi> بدهید و در جاوااسکریپت از <bdi dir="ltr"><code>Promise.all(...)</code></bdi> یا در پایتون از <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi> استفاده کنید (نمونه ۹ در انتخابگر بالا).</li>
-                </ul>
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
+                <div class="cards-grid">
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.items[]</code></bdi> در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>items.slice(0, 5)</code></bdi> در JS/Python استفاده کنید.</p>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">jq -s · Promise.all</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> موازی</h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">چند آدرس را همزمان با <bdi dir="ltr"><code>curl ... | jq -s</code></bdi> یا <bdi dir="ltr"><code>Promise.all()</code></bdi> دریافت و ترکیب کنید (نمونه ۹ بالا).</p>
+                  </div>
+                </div>
               </div>
+
+          ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> — دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', 'curl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
 
           <div class="notice-box notice-box-warning">
             <strong>شرایط استفاده و حق نشر API:</strong>
