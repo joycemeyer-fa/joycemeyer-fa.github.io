@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `051ba40` – docs/api: add ShortLinks, Resources, and QR scenarios across all 14 languages
 - `cca9995` – docs/api: add 4 selectable API scenarios across all 14 languages
 - `962e745` – docs: fix FA bible/books.json jq example
 - `6ec4c11` – api/docs: add multi-endpoint cURL examples and copy cURL without comments
