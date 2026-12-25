@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `32314af` – fix(ui): enforce 2-col grid and equal button widths across cards, verse, and share bar
 - `811c6bb` – fix(ui,mobile): polish .badge-accent and .card-meta .badge wrapping
 - `2f99b3a` – fix(ui): equalize paired button widths in cards, verse box, and share bar
 - `1f19d3c` – ui(docs): simplify Swift, Kotlin, Dart, and C# language labels
