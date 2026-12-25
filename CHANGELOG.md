@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `ad6ee75` – feat(ui): use Windows icon for Windows PowerShell block on /mcp/
 - `89d1460` – feat(mcp,docs): add OpenCode and T3 Code icons and MCP configurations
 - `42a283c` – fix(ui): unify .btn/.btn-sm heights and keep hero buttons aligned
 - `6d4f839` – fix(ui): restore original .cards-grid sizing on content/home/listing pages
