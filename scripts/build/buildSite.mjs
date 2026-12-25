@@ -2112,6 +2112,22 @@ export function buildStaticSite(options = {}) {
                 <strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»
               </div>
 
+              <div class="prose-card" style="margin-bottom:1.25rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">سازگاری سیستم‌عامل‌ها (<bdi dir="ltr">macOS · Linux · Windows</bdi>)</h2>
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">macOS &amp; Linux</bdi></span></div>
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">مسیرهای <bdi dir="ltr">~/</bdi> و <bdi dir="ltr">bash/zsh</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">تمامی مسیرهای بالا مستقیماً با <bdi dir="ltr"><code>~/</code></bdi> و دستور <bdi dir="ltr"><code>PORT=8787 MCP_BEARER_TOKEN="..." npm --prefix mcp run start:http</code></bdi> کار می‌کنند.</p>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Windows · PowerShell</bdi></span></div>
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">مسیر ویندوز و متغیرهای <bdi dir="ltr">PowerShell</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">معادل <bdi dir="ltr"><code>~/</code></bdi> همان <bdi dir="ltr"><code>%USERPROFILE%\</code></bdi> است؛ در <bdi dir="ltr"><code>args</code></bdi> از <bdi dir="ltr"><code>C:/Users/.../stdio.mjs</code></bdi> (یا <bdi dir="ltr"><code>\\</code></bdi>) و در PowerShell از <bdi dir="ltr"><code>$env:PORT="8787"; $env:MCP_BEARER_TOKEN="..."; npm --prefix mcp run start:http</code></bdi> استفاده کنید.</p>
+                  </div>
+                </div>
+              </div>
+
               <div class="notice-box notice-box-warning">
                 <strong>نکته درباره GitHub Pages:</strong>
                 صفحات <bdi dir="ltr">*.github.io</bdi> استاتیک هستند و فایل‌های <bdi dir="ltr">/api/v1/*.json</bdi> و <bdi dir="ltr">/mcp/manifest.json</bdi> را ارائه می‌دهند؛ سرور اجرایی <bdi dir="ltr">joycemeyer-mcp</bdi> به صورت محلی (<bdi dir="ltr">stdio</bdi>) یا روی یک میزبان ابری (<bdi dir="ltr">Streamable HTTP</bdi> برای ChatGPT/Claude Web) اجرا می‌شود.
