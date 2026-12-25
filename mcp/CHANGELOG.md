@@ -4,6 +4,7 @@
 
 ## 2026-12-25
 
+- feat(mcp,docs): add get_archive_stats, list_categories_and_filter, and get_share_and_qr_links tools (`63da0e1`)
 - docs: expand tech/language badges and remove status badge (`832099e`)
 - docs: add for-the-badge Shields.io badges to README and mcp/README (`b7fc086`)
 - ci/mcp: add mcp/CHANGELOG.md auto-update workflow and MCP CI tests (`0f25cb2`)

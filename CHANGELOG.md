@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `63da0e1` – feat(mcp,docs): add get_archive_stats, list_categories_and_filter, and get_share_and_qr_links tools
 - `d42d7c3` – docs(mcp): add macOS, Linux, and Windows setup notes on /mcp/
 - `594ef56` – feat(docs,api,mcp): add English comment headers to Batch and Quickstart bash blocks
 - `268c5a2` – feat(docs): add English comment header to multi-endpoint cURL examples
