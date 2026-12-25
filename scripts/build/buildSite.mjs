@@ -1896,6 +1896,98 @@ export function buildStaticSite(options = {}) {
       })
     );
 
+    const mcpManifest = {
+      name: 'joycemeyer-mcp',
+      version: '1.0.0',
+      language: 'fa',
+      siteUrl: siteConfig.siteUrl.replace(/\/+$/, ''),
+      apiBaseUrl: `${siteConfig.siteUrl.replace(/\/+$/, '')}/api/v1`,
+      transports: ['stdio', 'streamable-http'],
+      tools: [
+        { name: 'search_content', description: 'Search devotionals, posts, and videos across FA/DE/EN' },
+        { name: 'get_daily_verse_and_inspiration', description: 'Get Verse of the Day & Daily Inspiration' },
+        { name: 'get_latest_items', description: 'List latest devotionals, posts, or videos' },
+        { name: 'get_resources', description: 'List official books, audiobooks, audio, and TV schedules' },
+        { name: 'lookup_shortlink', description: 'Resolve /s/<code>/ ShortLink metadata' },
+        { name: 'list_bible_books', description: 'List all 66 Bible books with Bible.com links' },
+      ],
+    };
+    writeFileEnsuringDir(path.join(outDir, 'mcp/manifest.json'), JSON.stringify(mcpManifest, null, 2));
+
+    const mcpStdioConfig = JSON.stringify(
+      {
+        mcpServers: {
+          joycemeyer: {
+            command: 'node',
+            args: ['/path/to/joycemeyer-mcp/src/transports/stdio.mjs'],
+          },
+        },
+      },
+      null,
+      2
+    );
+    const mcpVsCodeConfig = JSON.stringify(
+      {
+        servers: {
+          joycemeyer: {
+            command: 'node',
+            args: ['/path/to/joycemeyer-mcp/src/transports/stdio.mjs'],
+          },
+        },
+      },
+      null,
+      2
+    );
+    const mcpCodexConfig = `[mcp_servers.joycemeyer]\ncommand = "node"\nargs = ["/path/to/joycemeyer-mcp/src/transports/stdio.mjs"]`;
+
+    writePage(
+      '/mcp/',
+      renderLayout({
+        siteConfig,
+        title: 'راهنمای اتصال MCP (Model Context Protocol)',
+        description: 'مستندات و تنظیمات آماده اتصال دستیارهای هوش مصنوعی به داده‌های جویس مایر فارسی از طریق MCP.',
+        canonicalPath: '/mcp/',
+        bodyHtml: `
+          <section class="section">
+            <div class="container">
+              <div class="section-header">
+                <div>
+                  <span class="badge"><bdi dir="ltr">MCP · Model Context Protocol</bdi></span>
+                  <h1 class="section-title" style="margin-top:0.5rem;">اتصال هوش مصنوعی از طریق <bdi dir="ltr">MCP</bdi></h1>
+                  <p class="section-subtitle">تنظیمات استاندارد برای اتصال <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">VS Code / Copilot</bdi>، <bdi dir="ltr">Cursor</bdi>، <bdi dir="ltr">Gemini CLI</bdi> و <bdi dir="ltr">Codex CLI</bdi></p>
+                </div>
+                <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">manifest.json</bdi></a>
+              </div>
+
+              <div class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
+                <h2 style="margin:0 0 1rem;font-size:1.15rem;">ابزارهای آماده (<bdi dir="ltr">MCP Tools</bdi>)</h2>
+                <table class="api-endpoint-table">
+                  <thead><tr><th>نام ابزار</th><th>کاربرد</th></tr></thead>
+                  <tbody>
+                    ${mcpManifest.tools.map((t) => `<tr><td><bdi dir="ltr"><code>${escapeHtml(t.name)}</code></bdi></td><td>${escapeHtml(t.description)}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="prose-card" style="margin-bottom:1.5rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">تنظیمات <bdi dir="ltr">Antigravity / Claude Code / Cursor / Gemini CLI</bdi></h2>
+                <pre dir="ltr" style="overflow-x:auto;"><code>${escapeHtml(mcpStdioConfig)}</code></pre>
+                <h2 style="margin:1.25rem 0 0.75rem;font-size:1.15rem;">تنظیمات <bdi dir="ltr">VS Code &amp; GitHub Copilot (.vscode/mcp.json)</bdi></h2>
+                <pre dir="ltr" style="overflow-x:auto;"><code>${escapeHtml(mcpVsCodeConfig)}</code></pre>
+                <h2 style="margin:1.25rem 0 0.75rem;font-size:1.15rem;">تنظیمات <bdi dir="ltr">OpenAI Codex CLI (.codex/config.toml)</bdi></h2>
+                <pre dir="ltr" style="overflow-x:auto;"><code>${escapeHtml(mcpCodexConfig)}</code></pre>
+              </div>
+
+              <div class="notice-box notice-box-warning">
+                <strong>نکته درباره GitHub Pages:</strong>
+                صفحات <bdi dir="ltr">*.github.io</bdi> استاتیک هستند و فایل‌های <bdi dir="ltr">/api/v1/*.json</bdi> و <bdi dir="ltr">/mcp/manifest.json</bdi> را ارائه می‌دهند؛ سرور اجرایی <bdi dir="ltr">joycemeyer-mcp</bdi> به صورت محلی (<bdi dir="ltr">stdio</bdi>) یا روی یک میزبان ابری (<bdi dir="ltr">Streamable HTTP</bdi> برای ChatGPT/Claude Web) اجرا می‌شود.
+              </div>
+            </div>
+          </section>
+        `,
+      })
+    );
+
     // ------------------------------------------------------------------------
     // 9. Sitemap & Robots.txt
     // ------------------------------------------------------------------------

@@ -64,6 +64,6 @@
 - [x] **T13.6 – Fix Farsi `/ebooks/` PDF links (`farsiResourcesSync.mjs`) and give `/audio/` a distinct `mic` icon separate from `/audiobooks/`** — `P1` | **Status:** Done
 - [x] **T13.7 – Add offline QR Code button/modal/PNG export (`app.js`), contextual video descriptions (`sourceAdapter.mjs`), persistent `votd_history.json` (`dailySelector.mjs`), RTL `<bdi dir="ltr">` URLs, live EN book count on `/about-joyce-meyer/`, and RTL parenthesis/punctuation auto-correction (`persianNormalizer.mjs`)** — `P1` | **Status:** Done
 
-## Phase 14: MCP Integration (Planned)
-- [ ] **T14.1 – Build static `/mcp/` setup hub & `/mcp/manifest.json` on `joycemeyer-fa.github.io`** — `P1` | **Status:** Planned (see `.agent/specs/MCP_INTEGRATION.md`)
-- [ ] **T14.2 – Build shared `joycemeyer-mcp` server (`stdio` + `Streamable HTTP`) consuming FA/DE/EN `/api/v1/*.json` & SQLite** — `P1` | **Status:** Planned
+## Phase 14: MCP Integration (Done)
+- [x] **T14.1 – Build static `/mcp/` setup hub & `/mcp/manifest.json` on `joycemeyer-fa.github.io`** — `P1` | **Status:** Done
+- [x] **T14.2 – Build shared `joycemeyer-mcp` server (`stdio` + `Streamable HTTP`) consuming FA/DE/EN `/api/v1/*.json` & SQLite** — `P1` | **Status:** Done
