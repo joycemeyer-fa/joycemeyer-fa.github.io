@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `6399253` – fix(docs): strip bash comments on copy and use English comments in code blocks
 - `3b88edf` – fix(syntax): highlight unquoted URLs cleanly and add client Best Practices cards
 - `c36bbeb` – docs: add ready-to-copy MCP client setup configs on /docs/
 - `322c320` – feat(docs,api): add 14-language Batch & Parallel reference table to /api/ and /docs/
