@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `594ef56` – feat(docs,api,mcp): add English comment headers to Batch and Quickstart bash blocks
 - `268c5a2` – feat(docs): add English comment header to multi-endpoint cURL examples
 - `debe007` – fix(docs): actually return mapped cases with English comment headers
 - `fd36a80` – feat(docs,mcp): add English comments to 14-language examples and upgrade /mcp/ page
