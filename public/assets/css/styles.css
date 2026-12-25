@@ -2050,9 +2050,7 @@ main {
   }
 
   .modal-footer > span {
-    width: 100%;
-    text-align: center;
-    font-size: 0.78rem;
+    display: none;
   }
 
   .back-to-top {
