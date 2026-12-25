@@ -1818,6 +1818,7 @@ export function buildStaticSite(options = {}) {
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
               <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} OpenAPI 3.1 JSON</a>
               <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/')}">${renderIcon('code', 14)} <bdi dir="ltr">MCP</bdi></a>
+              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/docs/')}">${renderIcon('book-open', 14)} <bdi dir="ltr">Docs</bdi></a>
             </div>
           </div>
 
@@ -1995,6 +1996,7 @@ export function buildStaticSite(options = {}) {
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                   <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">MCP Manifest JSON</bdi></a>
                   <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/')}">${renderIcon('code', 14)} <bdi dir="ltr">API v1</bdi></a>
+                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/docs/')}">${renderIcon('book-open', 14)} <bdi dir="ltr">Docs</bdi></a>
                 </div>
               </div>
 
@@ -2038,6 +2040,77 @@ export function buildStaticSite(options = {}) {
               <div class="notice-box notice-box-warning">
                 <strong>نکته درباره GitHub Pages:</strong>
                 صفحات <bdi dir="ltr">*.github.io</bdi> استاتیک هستند و فایل‌های <bdi dir="ltr">/api/v1/*.json</bdi> و <bdi dir="ltr">/mcp/manifest.json</bdi> را ارائه می‌دهند؛ سرور اجرایی <bdi dir="ltr">joycemeyer-mcp</bdi> به صورت محلی (<bdi dir="ltr">stdio</bdi>) یا روی یک میزبان ابری (<bdi dir="ltr">Streamable HTTP</bdi> برای ChatGPT/Claude Web) اجرا می‌شود.
+              </div>
+            </div>
+          </section>
+        `,
+      })
+    );
+
+    const docCurlExample = `curl -s "https://joycemeyer-fa.github.io/api/v1/daily.json" | jq '{date: .dailyBibleVerses[0].date, ref: .dailyBibleVerses[0].reference}'`;
+    const docJsExample = `const res = await fetch('https://joycemeyer-fa.github.io/api/v1/search-index.json');\nconst { items } = await res.json();\nconst matches = items.filter((item) =>\n  [item.title, item.description].filter(Boolean).join(' ').includes('آرامش')\n);\nconsole.log(matches.slice(0, 5));`;
+    const docPyExample = `import urllib.request, json\n\nwith urllib.request.urlopen('https://joycemeyer-fa.github.io/api/v1/bible/books.json') as r:\n    data = json.loads(r.read().decode('utf-8'))\nprint(f"Books: {len(data['books'])}")`;
+    const docMcpHttpExample = `PORT=8787 MCP_BEARER_TOKEN="your-secret-token" npm --prefix mcp run start:http\n\n# Endpoint: http://127.0.0.1:8787/mcp\n# Header:   Authorization: Bearer your-secret-token`;
+    const docMcpToolExample = JSON.stringify(
+      {
+        tool: 'search_content',
+        arguments: { query: 'امید', type: 'all', limit: 5 },
+      },
+      null,
+      2
+    );
+
+    writePage(
+      '/docs/',
+      renderLayout({
+        siteConfig,
+        title: 'مستندات و راهنمای استفاده API و MCP',
+        description: 'مستندات کامل و مثال‌های عملی استفاده از REST JSON API v1 و سرور MCP برای جویس مایر فارسی.',
+        canonicalPath: '/docs/',
+        bodyHtml: `
+          <section class="section">
+            <div class="container">
+              <div class="section-header">
+                <div>
+                  <span class="badge"><bdi dir="ltr">Docs · API v1 &amp; MCP</bdi></span>
+                  <h1 class="section-title" style="margin-top:0.5rem;">مستندات جامع <bdi dir="ltr">API</bdi> و <bdi dir="ltr">MCP</bdi></h1>
+                  <p class="section-subtitle">راهنمای گام‌به‌گام، مثال‌های <bdi dir="ltr">cURL / JavaScript / Python</bdi> و سناریوهای استفاده برای دستیارهای هوش مصنوعی</p>
+                </div>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/')}">${renderIcon('code', 14)} <bdi dir="ltr">API v1</bdi></a>
+                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/')}">${renderIcon('sliders', 14)} <bdi dir="ltr">MCP</bdi></a>
+                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">OpenAPI 3.1 JSON</bdi></a>
+                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">MCP Manifest JSON</bdi></a>
+                </div>
+              </div>
+
+              <div class="prose-card" style="margin-bottom:1.75rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۱. شروع سریع با <bdi dir="ltr">REST JSON API v1</bdi></h2>
+                <p style="margin:0 0 0.75rem;color:var(--text-secondary);">تمامی Endpointها فقط-خواندنی (<bdi dir="ltr">Read-Only</bdi>)، رایگان، بدون نیاز به <bdi dir="ltr">API Key</bdi> و دارای <bdi dir="ltr">CORS: *</bdi> روی آدرس پایه <bdi dir="ltr"><code>https://joycemeyer-fa.github.io/api/v1/</code></bdi> هستند.</p>
+                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.35rem;color:var(--text-secondary);">
+                  <li><bdi dir="ltr"><code>daily.json</code></bdi>: آیه روز و پیام برگزیده روز</li>
+                  <li><bdi dir="ltr"><code>devotionals.json</code></bdi>, <bdi dir="ltr"><code>posts.json</code></bdi>, <bdi dir="ltr"><code>videos.json</code></bdi>: فهرست کامل تعلیم‌ها، مطالب و ویدیوها</li>
+                  <li><bdi dir="ltr"><code>search-index.json</code></bdi>: ایندکس یکپارچه برای جستجوی سریع در کلاینت</li>
+                  <li><bdi dir="ltr"><code>resources.json</code></bdi>, <bdi dir="ltr"><code>shortlinks.json</code></bdi>, <bdi dir="ltr"><code>bible/books.json</code></bdi>: منابع رسمی، لینک‌های کوتاه و ۶۶ کتاب مقدس</li>
+                </ul>
+              </div>
+
+              ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — دریافت آیه روز', 'Terminal / Shell', 'code', docCurlExample)}
+              ${renderMcpBlock('<bdi dir="ltr">JavaScript / Node.js (fetch)</bdi> — جستجو در ایندکس', 'ESM / Browser', 'code', docJsExample)}
+              ${renderMcpBlock('<bdi dir="ltr">Python 3 (urllib)</bdi> — دریافت فهرست کتاب‌های مقدس', 'python3 example.py', 'code', docPyExample)}
+
+              <div class="prose-card" style="margin-bottom:1.75rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
+                <p style="margin:0 0 0.75rem;color:var(--text-secondary);">پوشه <bdi dir="ltr"><code>mcp/</code></bdi> داخل مخزن قرار دارد. ابتدا <bdi dir="ltr"><code>cd mcp &amp;&amp; npm install &amp;&amp; npm test</code></bdi> را اجرا کنید؛ سپس از حالت محلی (<bdi dir="ltr">stdio</bdi>) برای IDE/CLI یا از حالت <bdi dir="ltr">Streamable HTTP</bdi> برای اتصال ریموت استفاده نمایید.</p>
+                <p style="margin:0;color:var(--text-secondary);"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</p>
+              </div>
+
+              ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample)}
+              ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample)}
+
+              <div class="notice-box">
+                <strong>حقوق نشر و نکات فنی:</strong>
+                این پروژه مستقل است و متن کامل کتاب مقدس را میزبانی نمی‌کند (ارجاعات به <bdi dir="ltr">Bible.com</bdi> متصل می‌شوند). حقوق محتوای اصلی متعلق به Joyce Meyer Ministries است.
               </div>
             </div>
           </section>
