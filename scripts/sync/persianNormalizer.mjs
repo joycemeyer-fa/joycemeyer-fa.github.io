@@ -118,16 +118,39 @@ export function buildSearchablePersian(input) {
  * @param {string} input
  * @returns {string}
  */
+function fixReversedParentheses(text) {
+  return String(text)
+    .split('\n')
+    .map((line) => {
+      let out = line;
+      while (/(^|[\s.،؛:!؟?\u00A0])\)([^()\n]+)\(/.test(out)) {
+        out = out.replace(/(^|[\s.،؛:!؟?\u00A0])\)([^()\n]+)\(/g, '$1($2)');
+      }
+      return out;
+    })
+    .join('\n');
+}
+
 export function autoCorrectPersianText(input) {
   if (!input) return '';
-  return String(input)
+  const normalized = String(input)
     .normalize('NFC')
+    .replace(/\u00A0/g, ' ')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
     .replace(
       /(?<![\p{L}\p{N}\u200C])به‌روز(?=$|[\s\u00A0)»"'،؛:.!?-]|رسانی|شده|سازی|ترین|ی|ها)/gu,
       'بروز'
-    )
+    );
+  return fixReversedParentheses(normalized)
+    .replace(/«[ \t]+/g, '«')
+    .replace(/[ \t]+»/g, '»')
+    .replace(/\([ \t]+/g, '(')
+    .replace(/[ \t]+\)/g, ')')
+    .replace(/[ \t]+([.,،؛:!؟?])/g, '$1')
+    .replace(/([،؛؟!])([^\s\d\n"»\).،؛:!؟?])/g, '$1 $2')
+    .replace(/(\p{L})\.(\p{L})/gu, '$1. $2')
+    .replace(/([^\s(«])\(/g, '$1 (')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
 }
