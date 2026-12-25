@@ -1929,12 +1929,12 @@ export function buildStaticSite(options = {}) {
                       <tr><td><bdi dir="ltr">cURL + jq</bdi></td><td><bdi dir="ltr"><code>.items[:5]</code> / <code>.items[]</code></bdi></td><td><bdi dir="ltr"><code>curl url1 url2 | jq -s '.'</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">JavaScript / TS</bdi></td><td><bdi dir="ltr"><code>items.slice(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>await Promise.all([fetch(u1), fetch(u2)])</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Python 3</bdi></td><td><bdi dir="ltr"><code>data['items'][:5]</code></bdi></td><td><bdi dir="ltr"><code>ThreadPoolExecutor().map(load, urls)</code></bdi></td></tr>
-                      <tr><td><bdi dir="ltr">Swift (iOS)</bdi></td><td><bdi dir="ltr"><code>items.prefix(5)</code></bdi></td><td><bdi dir="ltr"><code>async let a = ...; async let b = ...</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Swift</bdi></td><td><bdi dir="ltr"><code>items.prefix(5)</code></bdi></td><td><bdi dir="ltr"><code>async let a = ...; async let b = ...</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Kotlin / Java</bdi></td><td><bdi dir="ltr"><code>items.take(5)</code> / <code>subList(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>async { ... }.await()</code> / <code>CompletableFuture.allOf(...)</code></bdi></td></tr>
-                      <tr><td><bdi dir="ltr">Dart (Flutter)</bdi></td><td><bdi dir="ltr"><code>items.take(5).toList()</code></bdi></td><td><bdi dir="ltr"><code>await Future.wait([get(u1), get(u2)])</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Dart</bdi></td><td><bdi dir="ltr"><code>items.take(5).toList()</code></bdi></td><td><bdi dir="ltr"><code>await Future.wait([get(u1), get(u2)])</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Rust</bdi></td><td><bdi dir="ltr"><code>items.iter().take(5)</code></bdi></td><td><bdi dir="ltr"><code>tokio::join!(get(u1), get(u2))</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Go</bdi></td><td><bdi dir="ltr"><code>items[:5]</code></bdi></td><td><bdi dir="ltr"><code>sync.WaitGroup</code> + goroutines</bdi></td></tr>
-                      <tr><td><bdi dir="ltr">C# (.NET)</bdi></td><td><bdi dir="ltr"><code>items.EnumerateArray().Take(5)</code></bdi></td><td><bdi dir="ltr"><code>await Task.WhenAll(t1, t2)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">C#</bdi></td><td><bdi dir="ltr"><code>items.EnumerateArray().Take(5)</code></bdi></td><td><bdi dir="ltr"><code>await Task.WhenAll(t1, t2)</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">PHP / Ruby / C++</bdi></td><td><bdi dir="ltr"><code>array_slice($a,0,5)</code> / <code>first(5)</code> / <code>std::min</code></bdi></td><td><bdi dir="ltr"><code>curl_multi_exec</code> / <code>Threads</code> / <code>std::async</code></bdi></td></tr>
                     </tbody>
                   </table>
@@ -2303,12 +2303,12 @@ export function buildStaticSite(options = {}) {
                       <tr><td><bdi dir="ltr">cURL + jq</bdi></td><td><bdi dir="ltr"><code>.items[:5]</code> / <code>.items[]</code></bdi></td><td><bdi dir="ltr"><code>curl url1 url2 | jq -s '.'</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">JavaScript / TS</bdi></td><td><bdi dir="ltr"><code>items.slice(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>await Promise.all([fetch(u1), fetch(u2)])</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Python 3</bdi></td><td><bdi dir="ltr"><code>data['items'][:5]</code></bdi></td><td><bdi dir="ltr"><code>ThreadPoolExecutor().map(load, urls)</code></bdi></td></tr>
-                      <tr><td><bdi dir="ltr">Swift (iOS)</bdi></td><td><bdi dir="ltr"><code>items.prefix(5)</code></bdi></td><td><bdi dir="ltr"><code>async let a = ...; async let b = ...</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Swift</bdi></td><td><bdi dir="ltr"><code>items.prefix(5)</code></bdi></td><td><bdi dir="ltr"><code>async let a = ...; async let b = ...</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Kotlin / Java</bdi></td><td><bdi dir="ltr"><code>items.take(5)</code> / <code>subList(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>async { ... }.await()</code> / <code>CompletableFuture.allOf(...)</code></bdi></td></tr>
-                      <tr><td><bdi dir="ltr">Dart (Flutter)</bdi></td><td><bdi dir="ltr"><code>items.take(5).toList()</code></bdi></td><td><bdi dir="ltr"><code>await Future.wait([get(u1), get(u2)])</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Dart</bdi></td><td><bdi dir="ltr"><code>items.take(5).toList()</code></bdi></td><td><bdi dir="ltr"><code>await Future.wait([get(u1), get(u2)])</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Rust</bdi></td><td><bdi dir="ltr"><code>items.iter().take(5)</code></bdi></td><td><bdi dir="ltr"><code>tokio::join!(get(u1), get(u2))</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">Go</bdi></td><td><bdi dir="ltr"><code>items[:5]</code></bdi></td><td><bdi dir="ltr"><code>sync.WaitGroup</code> + goroutines</bdi></td></tr>
-                      <tr><td><bdi dir="ltr">C# (.NET)</bdi></td><td><bdi dir="ltr"><code>items.EnumerateArray().Take(5)</code></bdi></td><td><bdi dir="ltr"><code>await Task.WhenAll(t1, t2)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">C#</bdi></td><td><bdi dir="ltr"><code>items.EnumerateArray().Take(5)</code></bdi></td><td><bdi dir="ltr"><code>await Task.WhenAll(t1, t2)</code></bdi></td></tr>
                       <tr><td><bdi dir="ltr">PHP / Ruby / C++</bdi></td><td><bdi dir="ltr"><code>array_slice($a,0,5)</code> / <code>first(5)</code> / <code>std::min</code></bdi></td><td><bdi dir="ltr"><code>curl_multi_exec</code> / <code>Threads</code> / <code>std::async</code></bdi></td></tr>
                     </tbody>
                   </table>
