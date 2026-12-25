@@ -177,24 +177,31 @@ async function fetchBibleComUsfm() {
     // Fall back to Jina reader proxy when Bible.com blocks direct bot requests (403/HTTP2)
   }
 
-  try {
-    const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day`, {
-      signal: AbortSignal.timeout(15000),
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const text = await res.text();
-    const direct = text.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-    if (direct) return direct[1];
-    const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)/);
-    if (!chapMatch) return null;
-    const [, bookCode, chapter] = chapMatch;
-    const verseMatch = text.match(new RegExp(`#\\s*Bible Verse of the Day[\\s\\S]{0,200}?\\b${chapter}:(\\d+)(?:-(\\d+))?`, 'i'));
-    if (!verseMatch) return null;
-    return `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`;
-  } catch {
-    return null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day`, {
+        signal: AbortSignal.timeout(15000),
+        cache: 'no-store',
+        headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/plain' },
+      });
+      if (!res.ok) {
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 2000));
+        continue;
+      }
+      const text = await res.text();
+      const direct = text.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
+      if (direct) return direct[1];
+      const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)/);
+      if (!chapMatch) return null;
+      const [, bookCode, chapter] = chapMatch;
+      const verseMatch = text.match(new RegExp(`#\\s*Bible Verse of the Day[\\s\\S]{0,200}?\\b${chapter}:(\\d+)(?:-(\\d+))?`, 'i'));
+      if (!verseMatch) return null;
+      return `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`;
+    } catch {
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 2000));
+    }
   }
+  return null;
 }
 
 /**

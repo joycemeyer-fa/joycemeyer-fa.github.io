@@ -1128,7 +1128,7 @@ export function buildStaticSite(options = {}) {
                   <span class="badge">${toPersianDigits(sec.items.length)} مورد</span>
                 </div>
                 <h2 class="card-title">${escapeHtml(sec.title)}</h2>
-                <p class="card-excerpt" style="font-size:0.86rem;">${escapeHtml(sec.subtitle)}</p>
+                <p class="card-excerpt" style="font-size:0.86rem;">${escapeHtml(sec.subtitle).replace(/(tv\.joycemeyer\.org\/[^\s<]+)/g, '<bdi dir="ltr">$1</bdi>')}</p>
               </a>
             `
               )
@@ -1177,7 +1177,7 @@ export function buildStaticSite(options = {}) {
             <div class="section-header">
               <div>
                 <h1 class="section-title">${escapeHtml(sec.title)}</h1>
-                <p class="section-subtitle">${escapeHtml(sec.subtitle)} (${toPersianDigits(sec.items.length)} مورد)</p>
+                <p class="section-subtitle">${escapeHtml(sec.subtitle).replace(/(tv\.joycemeyer\.org\/[^\s<]+)/g, '<bdi dir="ltr">$1</bdi>')} (${toPersianDigits(sec.items.length)} مورد)</p>
               </div>
               <a class="btn btn-secondary btn-sm" href="${escapeHtml(sec.sourceUrl)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} صفحه رسمی در tv.joycemeyer.org</a>
             </div>
@@ -1322,7 +1322,7 @@ export function buildStaticSite(options = {}) {
             <div class="pillar-card">
               <h3>${renderIcon('devotional', 18)} کتاب‌ها و تأملات روزانه</h3>
               <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
-                بیش از ۱۳۰ عنوان کتاب از جمله «میدان نبرد ذهن» (<bdi dir="ltr">Battlefield of the Mind</bdi>) که به ده‌ها زبان ترجمه شده و میلیون‌ها نسخه از آن منتشر شده است.
+                <span data-live-stat="en-books">${toPersianDigits(farsiResources.englishBooksCount || 184)}</span> عنوان کتاب (در فهرست رسمی انگلیسی <bdi dir="ltr">joycemeyer.org/Shop</bdi>) از جمله «میدان نبرد ذهن» (<bdi dir="ltr">Battlefield of the Mind</bdi>) که به ده‌ها زبان ترجمه شده و میلیون‌ها نسخه از آن منتشر شده است.
               </p>
             </div>
           </div>

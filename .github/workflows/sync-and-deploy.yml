@@ -4,8 +4,8 @@ on:
   push:
     branches: ['main']
   schedule:
-    # Runs every 6 hours at :15 UTC (00:15, 06:15, 12:15, 18:15 UTC) so FA/DE/EN all sync after midnight
-    - cron: '15 0,6,12,18 * * *'
+    # Runs every 6 hours at :12 UTC (00:12, 06:12, 12:12, 18:12 UTC) staggered from DE/EN
+    - cron: '12 0,6,12,18 * * *'
   repository_dispatch:
     types: ['content-updated']
   workflow_dispatch:
