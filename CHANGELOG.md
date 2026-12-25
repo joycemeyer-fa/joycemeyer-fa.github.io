@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `c36bbeb` – docs: add ready-to-copy MCP client setup configs on /docs/
 - `322c320` – feat(docs,api): add 14-language Batch & Parallel reference table to /api/ and /docs/
 - `371d7d0` – feat(api): upgrade Batch & Parallel section on /api/ to match /docs/ cards and code block
 - `ea2daf6` – feat(docs): redesign /docs/ with quick-nav, cards, schema tables, and code blocks
