@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `dc8e3a6` – ui: remove redundant footer buttons from API & MCP modal
 - `aefe91c` – icons: render Antigravity SVG in currentColor to match other icons
 - `d701e3b` – ui: add API & MCP selector modal in footer and multi-icon MCP config header
 - `fa3c318` – api/mcp: use official Antigravity SVG and add inline JSON copy button with toast
