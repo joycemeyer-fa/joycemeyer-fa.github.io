@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `137a742` – fix(css): scope fixed 460px height to #api-response-output only
 - `f094d78` – test(docs): validate all 14 languages across all 8 API scenarios
 - `e9da731` – fix(api): prevent layout shift and scroll jump in API live tester
 - `f6e83d3` – docs: keep Developer Notes exclusively on /docs/
