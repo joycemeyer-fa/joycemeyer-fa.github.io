@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `fd36a80` – feat(docs,mcp): add English comments to 14-language examples and upgrade /mcp/ page
 - `69683be` – style(docs,api): make card grids full-width and wrap AI sample prompt in notice-box
 - `6399253` – fix(docs): strip bash comments on copy and use English comments in code blocks
 - `3b88edf` – fix(syntax): highlight unquoted URLs cleanly and add client Best Practices cards
