@@ -1815,7 +1815,10 @@ export function buildStaticSite(options = {}) {
               <h1 class="section-title" style="margin-top:0.5rem;">رابط برنامه‌نویسی عمومی (Public API) و تست زنده</h1>
               <p class="section-subtitle">دسترسی رایگان، فقط-خواندنی (Read-Only) و بدون نیاز به API Key برای توسعه‌دهندگان روی GitHub Pages CDN</p>
             </div>
-            <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} OpenAPI 3.1 JSON</a>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} OpenAPI 3.1 JSON</a>
+              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/')}">${renderIcon('code', 14)} <bdi dir="ltr">MCP</bdi></a>
+            </div>
           </div>
 
           <div class="api-console" style="margin-bottom:2rem;">
@@ -1904,7 +1907,7 @@ export function buildStaticSite(options = {}) {
       apiBaseUrl: `${siteConfig.siteUrl.replace(/\/+$/, '')}/api/v1`,
       transports: ['stdio', 'streamable-http'],
       tools: [
-        { name: 'search_content', description: 'Search devotionals, posts, and videos across FA/DE/EN' },
+        { name: 'search_content', description: 'Search devotionals, posts, and videos across FA' },
         { name: 'get_daily_verse_and_inspiration', description: 'Get Verse of the Day & Daily Inspiration' },
         { name: 'get_latest_items', description: 'List latest devotionals, posts, or videos' },
         { name: 'get_resources', description: 'List official books, audiobooks, audio, and TV schedules' },
