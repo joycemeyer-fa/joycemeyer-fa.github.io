@@ -3,6 +3,7 @@
 > **API Version:** `v1` (`1.0.0`)  
 > **Hosting:** GitHub Pages CDN (static JSON files, zero runtime server, automatic CORS `*`)  
 > **Interactive Live Tester:** `/api/`  
+> **Developer Docs (14 Languages):** `/docs/`  
 > **OpenAPI Specification:** `/api/v1/openapi.json`
 
 ## 1. Overview
@@ -29,4 +30,4 @@ Every automated sync and build generates versioned, read-only JSON endpoints und
 ## 3. Licensing & Governance
 - **No Unlicensed Bible Text:** Bible endpoints only expose metadata, USFM references, and official `Bible.com` paths unless a translation's `bible_permissions.status === 'approved'`.
 - **Attribution Required:** Consumers must attribute original teachings to Joyce Meyer Ministries Farsi, official YouTube videos to the official channel, and Bible translations to their respective publishers.
-- **Versioning Policy:** Breaking schema changes increment the URL prefix (`/api/v2/`), keeping `/api/v1/` backwards-compatible.
+- **Standardized Live Tester & QR Exports:** `/api/` uses uniform English HTTP status badges (`Ready`, `Loading...`, `HTTP 200 OK` / `ERROR`, `Connection error`) and `/docs/` + MCP share tools generate `512×512` QR PNG URLs (`qzone=2`, `color=0b1324`, `bgcolor=ffffff`).

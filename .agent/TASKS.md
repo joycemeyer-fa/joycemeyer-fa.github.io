@@ -52,7 +52,7 @@
 - [x] **T11.1 – Implement Persian Cookie Banner & Two-Click YouTube wall** — `P0` | **Status:** Done
 
 ## Phase 12: Testing
-- [x] **T12.1 – Write & run unit, integration, security, and static-build verification tests (`tests/pipeline.test.mjs`)** — `P0` | **Status:** Done (7/7 passing)
+- [x] **T12.1 – Write & run unit, integration, security, and static-build verification tests (`tests/pipeline.test.mjs`, `tests/docsExamples.test.mjs`)** — `P0` | **Status:** Done (10/10 site tests + 2/2 MCP tests passing)
 - [x] **T12.2 – Add local preview server (`scripts/dev/previewServer.mjs`) for full local browser testing** — `P0` | **Status:** Done
 
 ## Phase 13: Deployment
@@ -67,3 +67,8 @@
 ## Phase 14: MCP Integration (Done)
 - [x] **T14.1 – Build static `/mcp/` setup hub & `/mcp/manifest.json` on `joycemeyer-fa.github.io` (with brand SVG icons, `API & MCP` footer modal, and inline JSON copy + contextual toast icons)** — `P1` | **Status:** Done
 - [x] **T14.2 – Build standalone `mcp/` server (`joycemeyer-fa-mcp`, `stdio` + `Streamable HTTP`) with `mcp/CHANGELOG.md` auto-workflow & CI tests** — `P1` | **Status:** Done
+
+## Phase 15: Developer Docs (`/docs/`), 9 MCP Tools & Mobile/UI Polish (Done)
+- [x] **T15.1 – Build `/docs/` Developer Docs & 14-Language Code Explorer (`scripts/build/docsExamples.mjs`, 9 scenarios × 14 languages, Batch & Parallel reference, Data Schemas, Caching & Error Handling)** — `P1` | **Status:** Done
+- [x] **T15.2 – Expand MCP to 9 tools (`get_archive_stats`, `list_categories_and_filter`, `get_share_and_qr_links`), add OpenCode & T3 Code configs + official SVG icons (`layers`, `windows`, `opencode`, `t3code`), and update `API & MCP & DOC` modal** — `P1` | **Status:** Done
+- [x] **T15.3 – Standardize `/api/` status badges (`Ready`, `Loading...`, `HTTP ... OK`/`ERROR`, `Connection error`), `512×512` QR PNG URLs (`qzone=2`, `#0b1324`), mobile icon-only quick-test button, `.yt-embed-box` 16:9 fix, modal/cookie-banner scroll containment, and equal-width 2-col button grids** — `P1` | **Status:** Done
