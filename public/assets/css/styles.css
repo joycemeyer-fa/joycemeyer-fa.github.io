@@ -2140,3 +2140,42 @@ main {
   background: var(--bg-elevated);
   transform: translateY(-1px);
 }
+
+/* VS Code-inspired syntax highlighting & multi-language code tabs */
+.tok-kw { color: #c586c0; }
+.tok-type { color: #4ec9b0; }
+.tok-fn { color: #dcdcaa; }
+.tok-str { color: #ce9178; }
+.tok-num { color: #b5cea8; }
+.tok-com { color: #6a9955; font-style: italic; }
+.tok-key { color: #9cdcfe; }
+
+.code-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.code-tab {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.code-tab:hover {
+  border-color: var(--brand-primary);
+  color: var(--text-primary);
+}
+
+.code-tab.is-active {
+  border-color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 16%, var(--bg-surface));
+  color: var(--brand-primary);
+}

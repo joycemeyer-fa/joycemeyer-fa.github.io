@@ -1212,6 +1212,29 @@
     });
   }
 
+  function initCodeTabs() {
+    document.addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-code-tab]');
+      if (!tab) return;
+      const box = tab.closest('[data-code-tabs]');
+      if (!box) return;
+      const targetId = tab.getAttribute('data-code-tab');
+      box.querySelectorAll('[data-code-tab]').forEach((btn) => {
+        const active = btn === tab;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      box.querySelectorAll('[data-code-panel]').forEach((panel) => {
+        const show = panel.getAttribute('data-code-panel') === targetId;
+        panel.hidden = !show;
+        if (show) {
+          const copyBtn = box.querySelector('[data-code-copy-target]');
+          if (copyBtn) copyBtn.setAttribute('data-copy-shortlink', panel.getAttribute('data-raw-code') || '');
+        }
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initCookieConsent();
     initThemeToggle();
@@ -1225,5 +1248,6 @@
     initShortLinkSharing();
     syncDailyCardsForTimezone();
     syncLiveStats();
+    initCodeTabs();
   });
 })();

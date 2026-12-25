@@ -7,6 +7,8 @@ import { normalizePersian, toPersianDigits, formatDualDate } from '../sync/persi
 import { formatDateInTimezone } from '../sync/dailySelector.mjs';
 import { loadCachedFarsiResources, RESOURCE_SOURCES } from '../sync/farsiResourcesSync.mjs';
 import { renderIcon } from './icons.mjs';
+import { highlightCode } from './syntaxHighlight.mjs';
+import { buildMultiLangExamples, renderMultiLangExplorer } from './docsExamples.mjs';
 import {
   renderLayout,
   renderContentCard,
@@ -1956,7 +1958,7 @@ export function buildStaticSite(options = {}) {
       { name: 'OpenAI Codex CLI', file: '.codex/config.toml', icon: 'openai', transport: 'stdio / HTTP' },
       { name: 'ChatGPT & Claude Web', file: 'Remote Connectors', icons: ['openai', 'claude'], transport: 'Streamable HTTP' },
     ];
-    const renderMcpBlock = (title, fileLabel, icons, codeText) => {
+    const renderMcpBlock = (title, fileLabel, icons, codeText, lang = 'json') => {
       const iconList = Array.isArray(icons) ? icons : [icons];
       return `
       <div class="api-console" style="margin-bottom:1.25rem;">
@@ -1970,9 +1972,9 @@ export function buildStaticSite(options = {}) {
               <code dir="ltr" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(fileLabel)}</code>
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(codeText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد.">${renderIcon('copy', 14)} کپی تنظیمات</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(codeText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد.">${renderIcon('copy', 14)} کپی کد</button>
         </div>
-        <pre class="api-output-pre" dir="ltr"><code>${escapeHtml(codeText)}</code></pre>
+        <pre class="api-output-pre" dir="ltr"><code>${highlightCode(codeText, lang)}</code></pre>
       </div>
     `;
     };
@@ -2025,7 +2027,7 @@ export function buildStaticSite(options = {}) {
 
               ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', ['antigravity', 'claude', 'cursor', 'gemini'], mcpStdioConfig)}
               ${renderMcpBlock('<bdi dir="ltr">VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
-              ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'openai', mcpCodexConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'openai', mcpCodexConfig, 'toml')}
 
               <div class="prose-card" style="margin-bottom:1.25rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
@@ -2047,9 +2049,7 @@ export function buildStaticSite(options = {}) {
       })
     );
 
-    const docCurlExample = `curl -s "https://joycemeyer-fa.github.io/api/v1/daily.json" | jq '{date: .dailyBibleVerses[0].date, ref: .dailyBibleVerses[0].reference}'`;
-    const docJsExample = `const res = await fetch('https://joycemeyer-fa.github.io/api/v1/search-index.json');\nconst { items } = await res.json();\nconst matches = items.filter((item) =>\n  [item.title, item.description].filter(Boolean).join(' ').includes('آرامش')\n);\nconsole.log(matches.slice(0, 5));`;
-    const docPyExample = `import urllib.request, json\n\nwith urllib.request.urlopen('https://joycemeyer-fa.github.io/api/v1/bible/books.json') as r:\n    data = json.loads(r.read().decode('utf-8'))\nprint(f"Books: {len(data['books'])}")`;
+    const docExamples = buildMultiLangExamples('https://joycemeyer-fa.github.io');
     const docMcpHttpExample = `PORT=8787 MCP_BEARER_TOKEN="your-secret-token" npm --prefix mcp run start:http\n\n# Endpoint: http://127.0.0.1:8787/mcp\n# Header:   Authorization: Bearer your-secret-token`;
     const docMcpToolExample = JSON.stringify(
       {
@@ -2095,9 +2095,14 @@ export function buildStaticSite(options = {}) {
                 </ul>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — دریافت آیه روز', 'Terminal / Shell', 'code', docCurlExample)}
-              ${renderMcpBlock('<bdi dir="ltr">JavaScript / Node.js (fetch)</bdi> — جستجو در ایندکس', 'ESM / Browser', 'code', docJsExample)}
-              ${renderMcpBlock('<bdi dir="ltr">Python 3 (urllib)</bdi> — دریافت فهرست کتاب‌های مقدس', 'python3 example.py', 'code', docPyExample)}
+              ${renderMultiLangExplorer({
+                title: 'نمونه‌کدها به ۱۴ زبان برنامه‌نویسی (وب، موبایل iOS/Android و دسکتاپ)',
+                subtitle: 'زبان مورد نظر را انتخاب کنید و کد آماده را با یک کلیک کپی نمایید',
+                copyLabel: 'کپی کد',
+                copyMsg: 'کد نمونه در حافظه کپی شد.',
+                copyErr: 'کپی کد انجام نشد.',
+                examples: docExamples,
+              })}
 
               <div class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
@@ -2105,8 +2110,8 @@ export function buildStaticSite(options = {}) {
                 <p style="margin:0;color:var(--text-secondary);"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</p>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample)}
-              ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample)}
+              ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
+              ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
 
               <div class="notice-box">
                 <strong>حقوق نشر و نکات فنی:</strong>
