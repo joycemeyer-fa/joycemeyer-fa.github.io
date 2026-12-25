@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `958dd36` – fix(mobile): bust CSS/JS cache, prevent li/code overflow, isolate modal title bdi
 - `533ec2c` – fix(ui,mobile): remove duplicate JSON copy btn, move code copy btn, fix mobile/RTL polish
 - `99dfc44` – feat(docs,mcp): match QR PNG parameters to site style (512x512, qzone=2, #0b1324)
 - `6473472` – feat(ui,docs): use layers icon for API & MCP & DOC pill and sync *.md docs
