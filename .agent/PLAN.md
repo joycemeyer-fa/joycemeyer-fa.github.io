@@ -50,7 +50,7 @@
 | `.agent/specs/` | [SECURITY_AND_PRIVACY.md](./specs/SECURITY_AND_PRIVACY.md) | CSP, XSS/SQLi defense, Cookie Banner, Two-Click YouTube |
 | `.agent/specs/` | [SEO_AND_PERFORMANCE.md](./specs/SEO_AND_PERFORMANCE.md) | Persian SEO, JSON-LD, sitemap, Core Web Vitals |
 | `.agent/specs/` | [PUBLIC_API.md](./specs/PUBLIC_API.md) | Read-only static JSON API `v1`, OpenAPI 3.1, and Live Tester (`/api/`) |
-| `.agent/specs/` | [MCP_INTEGRATION.md](./specs/MCP_INTEGRATION.md) | Planned `/mcp/` static setup hub & cross-platform `joycemeyer-mcp` architecture |
+| `.agent/specs/` | [MCP_INTEGRATION.md](./specs/MCP_INTEGRATION.md) | Static `/mcp/` setup hub, `/mcp/manifest.json` & cross-platform `joycemeyer-mcp` architecture |
 | `.agent/ops/` | [AUTOMATION.md](./ops/AUTOMATION.md) | `amirargani/JoyceMeyer` sync, auto-categorizer, daily engine, CI/CD |
 | `.agent/ops/` | [TESTING.md](./ops/TESTING.md) | Automated `node:test` suite & local browser verification checklist |
 | `.agent/ops/` | [DEPLOYMENT.md](./ops/DEPLOYMENT.md) | Local preview server, GitHub Pages config, Secrets, rollback |

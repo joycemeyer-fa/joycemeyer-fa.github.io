@@ -1,6 +1,6 @@
 # Model Context Protocol (MCP) Architecture & Integration Plan
 
-> **Status:** Planned (Analysis & Architecture complete; implementation pending)  
+> **Status:** Implemented (`/mcp/` & `/mcp/manifest.json` live on GitHub Pages; shared `joycemeyer-mcp` server in `../joycemeyer-mcp/`)  
 > **Applies to:** `joycemeyer-fa.github.io`, `joycemeyer-de.github.io`, `joycemeyer-en.github.io`
 
 ---

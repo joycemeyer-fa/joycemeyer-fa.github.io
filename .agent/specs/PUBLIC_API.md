@@ -24,6 +24,7 @@ Every automated sync and build generates versioned, read-only JSON endpoints und
 | `/api/v1/shortlinks.json` | Deterministic Base62 short links (`/s/<code>/`) mapping to content, category, resource, and static routes |
 | `/api/v1/search-index.json` | Pre-normalized Persian search index for client-side search implementations |
 | `/api/v1/openapi.json` | Standard OpenAPI 3.1 schema |
+| `/mcp/manifest.json` | Static MCP discovery manifest (paired with `/mcp/` setup hub) |
 
 ## 3. Licensing & Governance
 - **No Unlicensed Bible Text:** Bible endpoints only expose metadata, USFM references, and official `Bible.com` paths unless a translation's `bible_permissions.status === 'approved'`.
