@@ -44,8 +44,8 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
   const devJq = isFa ? `.items[:3] | map({title, publishedAt, url})` : `.[:3] | map({title, date, url})`;
   const booksJq = isFa ? `.items[:5] | map({usfm, nameFa})` : `.[:5] | map({usfm, nameLocal})`;
 
-  const buildSet = (epUrl, jqFilter, jsBody, pyBody, swiftBody, ktBody, dartBody, rustBody, csBody, phpBody, rubyBody, cppBody) => [
-    { id: 'curl', label: 'cURL', lang: 'bash', target: 'Terminal / Shell', code: `curl -s "${epUrl}" | jq '${jqFilter}'`, copyCode: `curl -s "${epUrl}" | jq '${jqFilter}'` },
+  const buildSet = (epUrl, jqFilter, jsBody, pyBody, swiftBody, ktBody, dartBody, rustBody, csBody, phpBody, rubyBody, cppBody, customCurl) => [
+    { id: 'curl', label: 'cURL', lang: 'bash', target: 'Terminal / Shell', code: customCurl || `curl -s "${epUrl}" | jq '${jqFilter}'`, copyCode: customCurl || `curl -s "${epUrl}" | jq '${jqFilter}'` },
     { id: 'js', label: 'JavaScript', lang: 'js', target: 'Web / Node.js (ESM)', code: `const res = await fetch('${epUrl}');\n${jsBody}` },
     { id: 'ts', label: 'TypeScript', lang: 'ts', target: 'Web / Deno / Bun', code: `const res: Response = await fetch('${epUrl}');\n${jsBody}` },
     { id: 'py', label: 'Python 3', lang: 'py', target: 'Backend / AI / Scripts', code: `import urllib.request, json\n\nwith urllib.request.urlopen('${epUrl}') as r:\n    data = json.loads(r.read().decode('utf-8'))\n${pyBody}` },
@@ -166,17 +166,36 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
       caseLabel: isFa ? '۷. کد QR برای لینک کوتاه (QR PNG)' : '7. QR Code for ShortLink',
       examples: buildSet(
         qrLibUrl,
-        `empty # saves PNG via: curl -s "${qrLibUrl}" -o qr.png`,
+        ``,
         `const blob = await res.blob();\nconsole.log('QR PNG bytes:', blob.size);`,
-        `# Fetch ShortLink QR PNG\nimport urllib.request\nurllib.request.urlretrieve("${qrLibUrl}", "qr.png")`,
-        `// Download QR PNG Data\nprint("QR bytes:", data.count)`,
-        `// Save QR PNG bytes\nprintln("QR URL: ${qrLibUrl}")`,
-        `// QR PNG size\nprint('QR ready: ${qrLibUrl}');`,
-        `// QR PNG response\nprintln!("QR URL: ${qrLibUrl}");`,
+        `import urllib.request\nurllib.request.urlretrieve("${qrLibUrl}", "qr.png")`,
+        `print("QR bytes:", data.count)`,
+        `println("QR URL: ${qrLibUrl}")`,
+        `print('QR ready: ${qrLibUrl}');`,
+        `println!("QR URL: ${qrLibUrl}");`,
         `Console.WriteLine("QR URL: ${qrLibUrl}");`,
         `file_put_contents('qr.png', file_get_contents("${qrLibUrl}"));`,
         `puts "QR URL: ${qrLibUrl}"`,
-        `std::cout << "QR URL: ${qrLibUrl}" << std::endl;`
+        `std::cout << "QR URL: ${qrLibUrl}" << std::endl;`,
+        `curl -s "${qrLibUrl}" -o qr.png`
+      ),
+    },
+    {
+      caseId: 'share',
+      caseLabel: isFa ? '۸. اشتراک‌گذاری (Share & Social)' : '8. Share & Social Links',
+      examples: buildSet(
+        shortUrl,
+        `.items[0] | {shortUrl, telegram: ("https://t.me/share/url?url=" + (.shortUrl | @uri)), whatsapp: ("https://wa.me/?text=" + (.shortUrl | @uri))}`,
+        `const { items } = await res.json();\nconst shareUrl = items[0].shortUrl;\nconsole.log('Telegram:', 'https://t.me/share/url?url=' + encodeURIComponent(shareUrl));`,
+        `import urllib.parse\nu = urllib.parse.quote(data["items"][0]["shortUrl"], safe="")\nprint("https://t.me/share/url?url=" + u)`,
+        `let shareUrl = "${siteUrl}/s/LVbVm/"\nprint("https://t.me/share/url?url=\\(shareUrl)")`,
+        `val shareUrl = "${siteUrl}/s/LVbVm/"\n    println("https://wa.me/?text=$shareUrl")`,
+        `final u = Uri.encodeComponent('${siteUrl}/s/LVbVm/');\n  print('https://t.me/share/url?url=$u');`,
+        `println!("https://t.me/share/url?url={}", "${siteUrl}/s/LVbVm/");`,
+        `Console.WriteLine("https://t.me/share/url?url=" + Uri.EscapeDataString("${siteUrl}/s/LVbVm/"));`,
+        `$u = urlencode($data['items'][0]['shortUrl']);\necho "https://t.me/share/url?url=$u" . PHP_EOL;`,
+        `require 'erb'\nputs "https://t.me/share/url?url=#{ERB::Util.url_encode(data['items'][0]['shortUrl'])}"`,
+        `std::cout << "https://t.me/share/url?url=${siteUrl}/s/LVbVm/" << std::endl;`
       ),
     },
   ];
