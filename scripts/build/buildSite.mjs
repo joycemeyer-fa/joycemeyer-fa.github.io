@@ -2132,6 +2132,26 @@ export function buildStaticSite(options = {}) {
               ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
               ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
 
+              <div class="prose-card" style="margin-bottom:1.5rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۳. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش (<bdi dir="ltr">Caching</bdi>) و مدیریت خطا</h2>
+                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
+                  <li><strong><bdi dir="ltr"><code>daily.json</code></bdi>:</strong> کلید <bdi dir="ltr"><code>verses[YYYY-MM-DD]</code></bdi> (و <bdi dir="ltr"><code>verses._fallback</code></bdi>) شامل <bdi dir="ltr"><code>refKey</code></bdi>، <bdi dir="ltr"><code>displayLocal</code></bdi> و لینک رسمی <bdi dir="ltr"><code>bibleUrl</code></bdi> است.</li>
+                  <li><strong><bdi dir="ltr"><code>devotionals.json</code> / <code>posts.json</code> / <code>videos.json</code></bdi>:</strong> آرایه‌ای از آیتم‌ها با فیلدهای <bdi dir="ltr"><code>id</code></bdi>، <bdi dir="ltr"><code>title</code></bdi>، <bdi dir="ltr"><code>date</code></bdi>، <bdi dir="ltr"><code>category</code></bdi>، <bdi dir="ltr"><code>url</code></bdi> و <bdi dir="ltr"><code>shortUrl</code></bdi>.</li>
+                  <li><strong><bdi dir="ltr"><code>shortlinks.json</code></bdi>:</strong> دارای کلید <bdi dir="ltr"><code>items[]</code></bdi> شامل <bdi dir="ltr"><code>code</code></bdi>، <bdi dir="ltr"><code>shortUrl</code></bdi> و <bdi dir="ltr"><code>targetUrl</code></bdi>.</li>
+                  <li><strong>به‌روزرسانی و کش:</strong> فایل‌های JSON از طریق <bdi dir="ltr">GitHub Actions</bdi> به‌صورت خودکار روزانه بازسازی و روی <bdi dir="ltr">GitHub Pages CDN</bdi> منتشر می‌شوند (پیشنهاد کش کلاینت: ۵ تا ۱۵ دقیقه یا استفاده از <bdi dir="ltr"><code>ETag</code></bdi>).</li>
+                  <li><strong>کدهای وضعیت:</strong> <bdi dir="ltr"><code>200 OK</code></bdi> برای مسیرهای معتبر، <bdi dir="ltr"><code>404 Not Found</code></bdi> برای آدرس نامعتبر و <bdi dir="ltr"><code>401 Unauthorized</code></bdi> هنگام نبود یا نادرست بودن <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> در حالت ریموت.</li>
+                </ul>
+              </div>
+
+              <div class="prose-card" style="margin-bottom:1.5rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۴. ابزارهای <bdi dir="ltr">MCP</bdi> و اجرای تست‌ها</h2>
+                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
+                  <li><strong>ابزارهای اصلی <bdi dir="ltr">MCP</bdi>:</strong> <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi>، <bdi dir="ltr"><code>search_content</code></bdi>، <bdi dir="ltr"><code>get_item_details</code></bdi>، <bdi dir="ltr"><code>list_resources</code></bdi> و <bdi dir="ltr"><code>resolve_shortlink</code></bdi>.</li>
+                  <li><strong>تست خودکار سایت و مثال‌های ۱۴ زبان:</strong> در ریشه پروژه دستور <bdi dir="ltr"><code>npm test</code></bdi> (یا <bdi dir="ltr"><code>node --test tests/docsExamples.test.mjs</code></bdi>) هر ۱۲۶ مثال در ۱۴ زبان را بررسی می‌کند.</li>
+                  <li><strong>تست سرور <bdi dir="ltr">MCP</bdi>:</strong> در پوشه <bdi dir="ltr"><code>mcp/</code></bdi> با دستور <bdi dir="ltr"><code>npm test</code></bdi> اجرا می‌شود.</li>
+                </ul>
+              </div>
+
               <div class="prose-card" style="margin-bottom:1.25rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
                 <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
