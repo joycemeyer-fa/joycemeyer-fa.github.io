@@ -1,0 +1,21 @@
+{
+  "name": "joycemeyer-fa-mcp",
+  "version": "1.0.0",
+  "description": "Standalone Model Context Protocol (MCP) server for Joyce Meyer Farsi (joycemeyer-fa.github.io)",
+  "type": "module",
+  "bin": {
+    "joycemeyer-fa-mcp": "./src/transports/stdio.mjs"
+  },
+  "scripts": {
+    "start": "node src/transports/stdio.mjs",
+    "start:http": "node src/transports/http.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

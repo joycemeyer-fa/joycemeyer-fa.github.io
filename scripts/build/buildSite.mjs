@@ -1923,9 +1923,9 @@ export function buildStaticSite(options = {}) {
     const mcpStdioConfig = JSON.stringify(
       {
         mcpServers: {
-          joycemeyer: {
+          'joycemeyer-fa': {
             command: 'node',
-            args: ['/path/to/joycemeyer-mcp/src/transports/stdio.mjs'],
+            args: ['/path/to/joycemeyer-fa.github.io/mcp/src/transports/stdio.mjs'],
           },
         },
       },
@@ -1935,16 +1935,16 @@ export function buildStaticSite(options = {}) {
     const mcpVsCodeConfig = JSON.stringify(
       {
         servers: {
-          joycemeyer: {
+          'joycemeyer-fa': {
             command: 'node',
-            args: ['/path/to/joycemeyer-mcp/src/transports/stdio.mjs'],
+            args: ['/path/to/joycemeyer-fa.github.io/mcp/src/transports/stdio.mjs'],
           },
         },
       },
       null,
       2
     );
-    const mcpCodexConfig = `[mcp_servers.joycemeyer]\ncommand = "node"\nargs = ["/path/to/joycemeyer-mcp/src/transports/stdio.mjs"]`;
+    const mcpCodexConfig = `[mcp_servers.joycemeyer-fa]\ncommand = "node"\nargs = ["/path/to/joycemeyer-fa.github.io/mcp/src/transports/stdio.mjs"]`;
 
     const mcpClients = [
       { name: 'Google Antigravity', file: '~/.gemini/config/mcp_config.json', icon: 'antigravity', transport: 'stdio / HTTP' },
@@ -2024,6 +2024,16 @@ export function buildStaticSite(options = {}) {
               ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', ['antigravity', 'claude', 'cursor', 'gemini'], mcpStdioConfig)}
               ${renderMcpBlock('<bdi dir="ltr">VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'openai', mcpCodexConfig)}
+
+              <div class="prose-card" style="margin-bottom:1.25rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
+                <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:0.45rem;color:var(--text-secondary);">
+                  <li><strong>پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi>:</strong> پیش از اجرا وارد پوشه <bdi dir="ltr"><code>mcp/</code></bdi> شوید و <bdi dir="ltr"><code>npm install &amp;&amp; npm test</code></bdi> را اجرا کنید.</li>
+                  <li><strong>منبع داده محلی یا آنلاین:</strong> سرور <bdi dir="ltr"><code>mcp/</code></bdi> ابتدا فایل‌های <bdi dir="ltr"><code>dist/api/v1/*.json</code></bdi> را به‌صورت محلی می‌خواند و در صورت نبودن، به‌طور خودکار از <bdi dir="ltr"><code>joycemeyer-fa.github.io/api/v1/</code></bdi> با کش ۵ دقیقه‌ای دریافت می‌کند.</li>
+                  <li><strong>قوانین <bdi dir="ltr">stdio</bdi> و امنیت <bdi dir="ltr">HTTP</bdi>:</strong> در حالت <bdi dir="ltr"><code>stdio</code></bdi> هرگز لاگ روی <bdi dir="ltr"><code>stdout</code></bdi> چاپ نکنید (<bdi dir="ltr"><code>console.error</code></bdi>). برای اجرای ریموت (<bdi dir="ltr"><code>npm run start:http</code></bdi>) متغیر <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> را پشت HTTPS تنظیم کنید.</li>
+                  <li><strong>فقط-خواندنی و کپی‌رایت:</strong> متن کامل کتاب مقدس میزبانی نمی‌شود (لینک به <bdi dir="ltr">Bible.com</bdi>) و حقوق محتوا متعلق به Joyce Meyer Ministries است.</li>
+                </ul>
+              </div>
 
               <div class="notice-box notice-box-warning">
                 <strong>نکته درباره GitHub Pages:</strong>
