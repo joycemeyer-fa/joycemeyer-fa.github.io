@@ -75,6 +75,11 @@ test('docsExamples provides all 8 scenarios across all 14 languages with valid c
         if (c.caseId === 'qr') {
           assert.ok(!copy.includes('| jq'), 'Binary PNG QR endpoint must not pipe into jq');
         }
+        if (c.caseId === 'share') {
+          for (const ch of ['telegram', 'whatsapp', 'facebook', 'linkedin', 'x', 'email', 'qr']) {
+            assert.ok(copy.includes(`${ch}:`), `Missing share channel ${ch} in curl`);
+          }
+        }
       }
     }
   }
