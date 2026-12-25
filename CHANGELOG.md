@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `62316a6` – fix(api): standardize statusBadge Connection error to English
 - `7ca46c8` – fix(api,mobile): icon-only quick-test button on mobile and Loading... status
 - `aa73dc9` – fix(ui,mobile): hide modal-footer caption text on mobile
 - `db1d05d` – fix(ui,modal): restore mobile modal-body touch scrolling and polish modal-footer layout
