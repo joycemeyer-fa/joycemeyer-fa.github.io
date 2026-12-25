@@ -1,6 +1,6 @@
 # Model Context Protocol (MCP) Architecture & Integration Plan
 
-> **Status:** Implemented (`/mcp/` & `/mcp/manifest.json` live on GitHub Pages; shared `joycemeyer-mcp` server in `../joycemeyer-mcp/`)  
+> **Status:** Implemented (`/mcp/` & `/mcp/manifest.json` live on GitHub Pages; standalone `joycemeyer-fa-mcp` server in `mcp/`)  
 > **Applies to:** `joycemeyer-fa.github.io`, `joycemeyer-de.github.io`, `joycemeyer-en.github.io`
 
 ---
@@ -12,7 +12,7 @@ GitHub Pages (`*.github.io`) serves **purely static files** and cannot execute s
 1. **Static Discovery & Setup Hub on `*.github.io/mcp/` (Static):**
    - Interactive `/mcp/` documentation & configuration generator page (copyable snippets for Antigravity, Claude Code, VS Code/Copilot, Cursor, Gemini CLI, Codex CLI).
    - Static `/mcp/manifest.json` describing available tools, language (`fa` / `de` / `en`), and `/api/v1/*.json` data endpoints.
-2. **Executable MCP Server (`joycemeyer-mcp`, Local `stdio` + Optional Remote `Streamable HTTP`):**
+2. **Executable MCP Server (`mcp/` — `joycemeyer-fa-mcp`, Local `stdio` + Optional Remote `Streamable HTTP`):**
    - Reads either local SQLite/repos (`stdio`) or public `https://joycemeyer-{fa,de,en}.github.io/api/v1/*.json` endpoints.
    - Local `stdio` works across **Google Antigravity, Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, and VS Code (GitHub Copilot)**.
    - Remote `Streamable HTTP` (`/mcp`, e.g., on Cloudflare Workers / Node host with HTTPS + OAuth 2.1) enables **ChatGPT Connectors** and **Claude Web Connectors** as well as shared multi-agent access.
