@@ -1643,8 +1643,24 @@ main {
   inset-inline: 1rem;
   z-index: 1100;
   max-width: 680px;
-  max-height: calc(100vh - 2rem);
-  max-height: calc(100svh - 2rem);
+  max-height: calc(100vh - 2.5rem);
+  max-height: calc(100svh - 2.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-inline: auto;
+  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  box-shadow: var(--shadow-lg);
+}
+
+.cookie-banner-inner {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -1652,14 +1668,7 @@ main {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
   scrollbar-gutter: stable;
-  margin-inline: auto;
-  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
   padding: 1.25rem;
-  box-shadow: var(--shadow-lg);
 }
 
 .cookie-banner[hidden] {
@@ -1986,7 +1995,11 @@ main {
   .cookie-banner {
     inset-inline: 0.65rem;
     inset-block-end: 0.65rem;
-    max-height: calc(100svh - 1.3rem);
+    max-height: calc(100svh - 1.5rem);
+    padding: 0;
+  }
+
+  .cookie-banner-inner {
     padding: 1rem;
   }
 

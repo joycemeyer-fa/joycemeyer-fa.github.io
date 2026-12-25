@@ -131,7 +131,7 @@ export function renderLayout({
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261225-api1')}">
+  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261225-cookie1')}">
   ${jsonLdScript}
 </head>
 <body>
@@ -275,6 +275,7 @@ export function renderLayout({
 
   <!-- Persian Cookie Consent Banner (Adapted from amirargani.github.io) -->
   <section id="cookie-banner" class="cookie-banner" role="region" aria-label="تنظیمات کوکی و حریم خصوصی" hidden>
+    <div class="cookie-banner-inner">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.4rem;">
       <h2 style="margin:0;font-size:1.05rem;display:flex;align-items:center;gap:0.45rem;">${renderIcon('cookie', 19)} <span>حریم خصوصی و مدیریت کوکی‌ها</span></h2>
     </div>
@@ -303,6 +304,7 @@ export function renderLayout({
       <button type="button" class="btn btn-primary btn-sm" data-cookie-action="accept-all">${renderIcon('check', 15)} پذیرش همه</button>
       <button type="button" class="btn btn-secondary btn-sm" data-cookie-action="save-custom">${renderIcon('save', 15)} ذخیره تنظیمات انتخابی</button>
       <button type="button" class="btn btn-secondary btn-sm" data-cookie-action="reject-optional">${renderIcon('close', 15)} رد غیرضروری‌ها</button>
+    </div>
     </div>
   </section>
 
