@@ -36,6 +36,7 @@ const ICONS = {
   mcp: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
   opencode: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m8 10 3 2.5L8 15"/><line x1="13" y1="15" x2="16.5" y2="15"/>',
   t3code: '<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M7 9h5m-2.5 0v6.5"/><path d="M14 9h3.2l-1.8 2.6a2 2 0 1 1-1.4 3.4"/>',
+  windows: '<path d="M3 5.5 10.5 4.3v7H3z" fill="currentColor" stroke="none"/><path d="M12 4.1 21 2.8v8.5h-9z" fill="currentColor" stroke="none"/><path d="M3 12.7h7.5v7L3 18.5z" fill="currentColor" stroke="none"/><path d="M12 12.7h9v8.5l-9-1.3z" fill="currentColor" stroke="none"/>',
   fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>',
   eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/>',
