@@ -118,7 +118,7 @@ export function buildMultiEndpointCurlExamples(siteUrl) {
     `curl -s "${siteUrl}/api/v1/search-index.json" | jq '.items | length'`,
     `curl -s "${siteUrl}/api/v1/resources.json" | jq 'keys'`,
     `curl -s "${siteUrl}/api/v1/shortlinks.json" | jq '.items[:3]'`,
-    `curl -s "${siteUrl}/api/v1/bible/books.json" | jq '.books[:5] | map({bookCode, nameFa})'`,
+    `curl -s "${siteUrl}/api/v1/bible/books.json" | jq '.items[:5] | map({usfm, nameFa})'`,
   ].join('\n');
 }
 
