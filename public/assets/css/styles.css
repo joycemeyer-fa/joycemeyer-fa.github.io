@@ -988,20 +988,30 @@ main {
 }
 
 .card-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
   padding-block-start: 0.65rem;
   border-block-start: 1px solid var(--border-subtle);
 }
 
+.verse-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
 .card-actions .btn,
-.verse-actions .btn,
-.share-shortlink-box .btn {
-  flex: 1 1 0;
+.verse-actions .btn {
+  width: 100%;
   min-width: 0;
+  white-space: nowrap;
+}
+
+.share-shortlink-box .btn {
+  flex: 1 1 136px;
+  min-width: 136px;
   white-space: nowrap;
 }
 
