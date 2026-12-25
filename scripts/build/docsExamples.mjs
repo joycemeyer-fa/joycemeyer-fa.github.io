@@ -218,6 +218,38 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
       ),
     },
   ];
+
+  const CASE_COMMENTS = {
+    daily: "Fetch today's Verse of the Day",
+    search: 'Fetch the unified search index',
+    devotionals: 'Fetch latest devotionals',
+    books: 'List all 66 Bible books',
+    shortlinks: 'Fetch ShortLinks and target URLs',
+    resources: 'List official resources',
+    qr: 'Download QR code PNG for a ShortLink',
+    share: 'Build share links for all social channels',
+    batch: 'Fetch multiple endpoints and slices in parallel',
+  };
+
+  return cases.map((c) => {
+    const note = CASE_COMMENTS[c.caseId];
+    if (!note) return c;
+    return {
+      ...c,
+      examples: c.examples.map((ex) => {
+        if (ex.id === 'curl') {
+          return { ...ex, copyCode: ex.copyCode || ex.code, code: `# ${note}\n${ex.code}` };
+        }
+        if (ex.id === 'py' || ex.id === 'ruby') {
+          return { ...ex, code: `# ${note}\n${ex.code}` };
+        }
+        if (ex.id === 'php') {
+          return { ...ex, code: ex.code.replace(/^<\?php\n/, `<?php\n// ${note}\n`) };
+        }
+        return { ...ex, code: `// ${note}\n${ex.code}` };
+      }),
+    };
+  });
 }
 
 export function buildMultiLangExamples(siteUrl) {
