@@ -2053,6 +2053,15 @@ main {
     display: none;
   }
 
+  [data-api-quick-endpoint] {
+    padding: 0.4rem 0.55rem;
+    min-width: 36px;
+  }
+
+  [data-api-quick-endpoint] .api-quick-label {
+    display: none;
+  }
+
   .back-to-top {
     inset-block-end: 1rem;
     inset-inline-end: 0.9rem;

@@ -43,7 +43,7 @@
 
       runBtn.disabled = true;
       if (statusBadge) {
-        statusBadge.textContent = 'در حال بارگذاری...';
+        statusBadge.textContent = 'Loading...';
         statusBadge.className = 'badge badge-neutral';
       }
 

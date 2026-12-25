@@ -1876,7 +1876,7 @@ export function buildStaticSite(options = {}) {
                     <td><span class="api-method-pill">GET</span></td>
                     <td><bdi dir="ltr"><code>${escapeHtml(e.path)}</code></bdi></td>
                     <td>${escapeHtml(e.label)}</td>
-                    <td><button type="button" class="btn btn-secondary btn-sm" data-api-quick-endpoint="${escapeHtml(e.path)}">${renderIcon('play', 13)} تست زنده</button></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" data-api-quick-endpoint="${escapeHtml(e.path)}" aria-label="تست زنده">${renderIcon('play', 13)} <span class="api-quick-label">تست زنده</span></button></td>
                   </tr>
                 `
                   )
@@ -1980,7 +1980,7 @@ export function buildStaticSite(options = {}) {
         title: 'رابط برنامه‌نویسی عمومی (API v1)',
         description: 'مستندات و تست زنده API استاتیک JSON برای توسعه‌دهندگان.',
         canonicalPath: '/api/',
-        extraScripts: ['/assets/js/apiExplorer.js'],
+        extraScripts: ['/assets/js/apiExplorer.js?v=20261225-api1'],
         bodyHtml: apiPageBody,
       })
     );
