@@ -33,6 +33,7 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.8" fill="currentColor"/>',
   copyright: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.3a4 4 0 1 0 0 5.4"/>',
   code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
   mcp: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
   opencode: '<path d="M16 18H8V10H16V18Z" fill="currentColor" fill-opacity="0.25" stroke="none"/><path d="M16 6H8V18H16V6ZM20 22H4V2H20V22Z" fill="currentColor" stroke="none"/>',
   t3code: '<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M7 9h5m-2.5 0v6.5"/><path d="M14 9h3.2l-1.8 2.6a2 2 0 1 1-1.4 3.4"/>',

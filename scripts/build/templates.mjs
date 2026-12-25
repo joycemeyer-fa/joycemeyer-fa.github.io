@@ -252,7 +252,7 @@ export function renderLayout({
       <div class="footer-bottom">
         <span>پروژه مستقل و خودکار — <bdi dir="ltr">joycemeyer-fa.github.io</bdi></span>
         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-          <button type="button" class="badge" data-open-dev-modal style="cursor:pointer;border:1px solid var(--border-subtle);">${renderIcon('code', 14)} <bdi dir="ltr">API &amp; MCP &amp; DOC</bdi></button>
+          <button type="button" class="badge" data-open-dev-modal style="cursor:pointer;border:1px solid var(--border-subtle);">${renderIcon('layers', 14)} <bdi dir="ltr">API &amp; MCP &amp; DOC</bdi></button>
           <button type="button" class="btn btn-ghost btn-sm" data-cookie-action="open-settings">${renderIcon('sliders', 15)} تنظیمات کوکی‌ها</button>
         </div>
       </div>

@@ -31,17 +31,22 @@ GitHub Pages (`*.github.io`) serves **purely static files** and cannot execute s
 | **Gemini CLI (Google)** | `~/.gemini/settings.json` / `.gemini/settings.json` | `mcpServers` | `stdio`, `Streamable HTTP` |
 | **Cursor** | `~/.cursor/mcp.json` / `.cursor/mcp.json` | `mcpServers` | `stdio`, `Streamable HTTP` |
 | **VS Code / GitHub Copilot** | `.vscode/mcp.json` / User `mcp.json` | `servers` | `stdio`, `Streamable HTTP` |
+| **OpenCode** | `opencode.json` / `~/.config/opencode/opencode.json` | `mcp` | `stdio` (`local`), `Streamable HTTP` (`remote`) |
+| **T3 Code** | Settings → MCP (`pingdotgg/t3code`) | UI / JSON | `stdio`, `Streamable HTTP` |
 
 ---
 
-## 3. Planned Shared MCP Tools (Cross-Platform)
+## 3. Shared MCP Tools (9)
 
-1. `search_content(lang, query, category?, type?)` — searches normalized `/api/v1/search-index.json` (or local FTS5 SQLite).
-2. `get_daily_verse_and_inspiration(lang, date?)` — returns Verse of the Day & Daily Inspiration from `/api/v1/daily.json`.
-3. `get_latest_items(lang, type, limit)` — returns devotionals, posts, or videos (`/api/v1/*.json`).
-4. `get_resources(lang, category)` — returns books, audiobooks, podcasts, study guides, or schedules (`/api/v1/resources.json`).
-5. `lookup_shortlink(lang, code)` — resolves `/s/<code>/` via `/api/v1/shortlinks.json`.
-6. `list_bible_books(lang)` — returns 66 Bible books & Bible.com links (`/api/v1/bible/books.json`).
+1. `search_content(query, category?, type?, limit?)` — searches normalized `/api/v1/search-index.json`.
+2. `get_daily_verse_and_inspiration(date?)` — returns Verse of the Day & Daily Inspiration from `/api/v1/daily.json`.
+3. `get_latest_items(type, limit)` — returns devotionals, posts, or videos (`/api/v1/*.json`).
+4. `get_resources(category)` — returns books, audiobooks, podcasts, study guides, or schedules (`/api/v1/resources.json`).
+5. `lookup_shortlink(code)` — resolves `/s/<code>/` via `/api/v1/shortlinks.json`.
+6. `list_bible_books()` — returns 66 Bible books & Bible.com links (`/api/v1/bible/books.json`).
+7. `get_archive_stats()` — returns archive counts, API version, and last sync timestamp (`/api/v1/meta.json`).
+8. `list_categories_and_filter(category?, limit?)` — lists categories or filters content by category slug (`/api/v1/categories.json`).
+9. `get_share_and_qr_links(idOrCode)` — generates canonical/short URLs, Telegram/WhatsApp/X share links, and QR PNG URL.
 
 ---
 
