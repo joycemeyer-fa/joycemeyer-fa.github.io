@@ -66,7 +66,7 @@ jobs:
           npm run readme
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/farsi_resources.json data/farsi_devotionals_cache.json README.md
+          git add data/farsi_resources.json data/farsi_devotionals_cache.json data/archive/votd_history.json README.md
           if ! git diff --cached --quiet; then
             node scripts/ops/updateChangelog.mjs --auto-sync
             git add CHANGELOG.md

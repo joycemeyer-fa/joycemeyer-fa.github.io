@@ -9,6 +9,62 @@ const BIBLE_BOOKS = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../../config/bible-books.json'), 'utf8')
 );
 const BOOK_BY_USFM = new Map(BIBLE_BOOKS.map((b) => [b.usfm.toUpperCase(), b]));
+const VOTD_HISTORY_PATH = path.resolve(__dirname, '../../data/archive/votd_history.json');
+
+function upsertVotdEntry(db, dateIso, usfmPath, timezone) {
+  const parts = String(usfmPath || '').match(/^([A-Z0-9]{3})\.(\d+)\.(\d+)(?:-(\d+))?$/);
+  if (!parts) return null;
+  const [, bookCode, chStr, vStartStr, vEndStr] = parts;
+  const book = BOOK_BY_USFM.get(bookCode.toUpperCase());
+  if (!book) return null;
+  const chapter = Number(chStr);
+  const verseStart = Number(vStartStr);
+  const verseEnd = vEndStr ? Number(vEndStr) : null;
+  const versePart = verseEnd
+    ? `${toPersianDigits(verseStart)}-${toPersianDigits(verseEnd)}`
+    : toPersianDigits(verseStart);
+  const displayFa = `${book.nameFa} ${toPersianDigits(chapter)}:${versePart}`;
+
+  db.prepare(`
+    INSERT INTO bible_references (
+      ref_key, book_code, book_name_fa, chapter, verse_start, verse_end, display_fa, bible_com_path
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(ref_key) DO UPDATE SET
+      display_fa = excluded.display_fa,
+      bible_com_path = excluded.bible_com_path
+  `).run(usfmPath, book.usfm, book.nameFa, chapter, verseStart, verseEnd, displayFa, usfmPath);
+
+  const row = db.prepare('SELECT id FROM bible_references WHERE ref_key = ?').get(usfmPath);
+  if (row) {
+    db.prepare(`
+      INSERT OR REPLACE INTO daily_bible_verses (verse_date, bible_reference_id, timezone, selected_at)
+      VALUES (?, ?, ?, ?)
+    `).run(dateIso, row.id, timezone, new Date().toISOString());
+  }
+  return { date: dateIso, usfmPath, displayFa };
+}
+
+function readVotdHistory() {
+  try {
+    if (!fs.existsSync(VOTD_HISTORY_PATH)) return {};
+    return JSON.parse(fs.readFileSync(VOTD_HISTORY_PATH, 'utf8')) || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeVotdHistoryEntry(dateIso, usfmPath) {
+  try {
+    const history = readVotdHistory();
+    if (history[dateIso] === usfmPath) return;
+    history[dateIso] = usfmPath;
+    const sorted = Object.fromEntries(Object.entries(history).sort(([a], [b]) => a.localeCompare(b)));
+    fs.mkdirSync(path.dirname(VOTD_HISTORY_PATH), { recursive: true });
+    fs.writeFileSync(VOTD_HISTORY_PATH, `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
+  } catch {
+    // Non-fatal if read-only
+  }
+}
 
 /**
  * Formats a Date object as YYYY-MM-DD in the specified IANA timezone.
@@ -107,6 +163,10 @@ export function updateDailyHighlights(db, timezone = 'Asia/Tehran', referenceDat
  * @param {Date} [referenceDate]
  */
 export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', referenceDate = new Date()) {
+  for (const [histDate, histUsfm] of Object.entries(readVotdHistory())) {
+    upsertVotdEntry(db, histDate, histUsfm, timezone);
+  }
+
   const eligible = db
     .prepare(`
       SELECT br.id
@@ -216,38 +276,9 @@ export async function syncBibleComVerseOfTheDay(
   try {
     const usfmPath = await fetchBibleComUsfm();
     if (!usfmPath) return null;
-    const parts = usfmPath.match(/^([A-Z0-9]{3})\.(\d+)\.(\d+)(?:-(\d+))?$/);
-    if (!parts) return null;
-
-    const [, bookCode, chStr, vStartStr, vEndStr] = parts;
-    const book = BOOK_BY_USFM.get(bookCode.toUpperCase());
-    if (!book) return null;
-
-    const chapter = Number(chStr);
-    const verseStart = Number(vStartStr);
-    const verseEnd = vEndStr ? Number(vEndStr) : null;
-    const versePart = verseEnd
-      ? `${toPersianDigits(verseStart)}-${toPersianDigits(verseEnd)}`
-      : toPersianDigits(verseStart);
-    const displayFa = `${book.nameFa} ${toPersianDigits(chapter)}:${versePart}`;
-
-    db.prepare(`
-      INSERT INTO bible_references (
-        ref_key, book_code, book_name_fa, chapter, verse_start, verse_end, display_fa, bible_com_path
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(ref_key) DO UPDATE SET
-        display_fa = excluded.display_fa,
-        bible_com_path = excluded.bible_com_path
-    `).run(usfmPath, book.usfm, book.nameFa, chapter, verseStart, verseEnd, displayFa, usfmPath);
-
-    const row = db.prepare('SELECT id FROM bible_references WHERE ref_key = ?').get(usfmPath);
-    if (row) {
-      db.prepare(`
-        INSERT OR REPLACE INTO daily_bible_verses (verse_date, bible_reference_id, timezone, selected_at)
-        VALUES (?, ?, ?, ?)
-      `).run(todayIso, row.id, timezone, new Date().toISOString());
-    }
-    return { date: todayIso, usfmPath, displayFa };
+    const saved = upsertVotdEntry(db, todayIso, usfmPath, timezone);
+    if (saved) writeVotdHistoryEntry(todayIso, usfmPath);
+    return saved;
   } catch {
     return null;
   }
