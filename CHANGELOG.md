@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `03c0f2f` – feat(footer): add /docs/ link under Legal & Info
 - `ba5b82e` – docs: add data schemas, caching, status codes, MCP tools, and test commands to /docs/
 - `d0a7191` – feat(ui,docs): update footer pill to API & MCP & DOC and improve Docs tags for 14 languages
 - `656d68d` – feat(docs,api): add multi-item and batch request examples across 14 languages
