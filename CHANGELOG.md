@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `6d4f839` – fix(ui): restore original .cards-grid sizing on content/home/listing pages
 - `67cb8c9` – docs: format REST JSON API quickstart with URL bar and endpoint cards
 - `d353a98` – feat(ui): add dedicated MCP plug icon across footer, /api/, and /docs/
 - `8c1d206` – docs(api,docs,mcp): use clean bullet lists in all feature cards
