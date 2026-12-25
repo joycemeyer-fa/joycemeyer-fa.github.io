@@ -1,10 +1,16 @@
 # Joyce Meyer Farsi (`joycemeyer-fa.github.io`)
 
-[![Platform](https://img.shields.io/badge/PLATFORM-GITHUB%20PAGES-0078D4?style=for-the-badge&logo=githubpages&logoColor=white)](https://joycemeyer-fa.github.io/)
+[![Platform](https://img.shields.io/badge/PLATFORM-GITHUB%20PAGES-222222?style=for-the-badge&logo=githubpages&logoColor=white)](https://joycemeyer-fa.github.io/)
 [![Language](https://img.shields.io/badge/LANGUAGE-PERSIAN%20(FA%20·%20RTL)-0078D4?style=for-the-badge)](#)
-[![Runtime](https://img.shields.io/badge/RUNTIME-NODE.JS%2022%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](#)
-[![API & MCP](https://img.shields.io/badge/API%20%26%20MCP-OPENAPI%203.1%20%7C%20MCP-6E40C9?style=for-the-badge)](https://joycemeyer-fa.github.io/mcp/)
-[![Status](https://img.shields.io/badge/STATUS-ACTIVE-2EA043?style=for-the-badge)](#)
+[![Node.js](https://img.shields.io/badge/NODE.JS-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](#)
+[![JavaScript](https://img.shields.io/badge/JAVASCRIPT-ESM-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
+[![HTML5](https://img.shields.io/badge/HTML5-STATIC-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
+[![CSS3](https://img.shields.io/badge/CSS3-RTL%20%26%20DARK-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#)
+[![SQLite](https://img.shields.io/badge/SQLITE-FTS5-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](#)
+[![OpenAPI](https://img.shields.io/badge/OPENAPI-3.1-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)](https://joycemeyer-fa.github.io/api/)
+[![MCP](https://img.shields.io/badge/MCP-STDIO%20%2F%20HTTP-6E40C9?style=for-the-badge)](https://joycemeyer-fa.github.io/mcp/)
+[![DE](https://img.shields.io/badge/DE-JOYCEMEYER--DE-1F6FEB?style=for-the-badge)](https://joycemeyer-de.github.io/)
+[![EN](https://img.shields.io/badge/EN-JOYCEMEYER--EN-1F6FEB?style=for-the-badge)](https://joycemeyer-en.github.io/)
 
 Automated, zero-dependency, Persian-language (`fa`, RTL) static web platform for GitHub Pages (`*.github.io`).  
 All content is synchronized automatically from [`amirargani/JoyceMeyer`](https://github.com/amirargani/JoyceMeyer) into a build-time SQLite database (`node:sqlite` + FTS5) and compiled into fast static HTML pages — **with no admin dashboard and no always-on backend server**.
