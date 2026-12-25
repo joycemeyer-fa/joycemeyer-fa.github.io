@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `cec68e3` – docs/test: add Share scenario, fix QR cURL, and add docsExamples unit tests
 - `ee3d1ad` – docs/api: match case dropdown to .filter-bar select and bust app.js cache
 - `051ba40` – docs/api: add ShortLinks, Resources, and QR scenarios across all 14 languages
 - `cca9995` – docs/api: add 4 selectable API scenarios across all 14 languages
