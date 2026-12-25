@@ -1898,17 +1898,40 @@ export function buildStaticSite(options = {}) {
 
               <div class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
-                <div class="cards-grid">
+                <div class="cards-grid" style="margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.items[]</code></bdi> در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>items.slice(0, 5)</code></bdi> در JS/Python استفاده کنید.</p>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">در هر زبان به‌جای <bdi dir="ltr"><code>[0]</code></bdi> از <bdi dir="ltr"><code>[:5]</code></bdi> (<bdi dir="ltr">jq/Python</bdi>)، <bdi dir="ltr"><code>slice(0, 5)</code></bdi> (<bdi dir="ltr">JS/TS/PHP</bdi>)، <bdi dir="ltr"><code>take(5)</code></bdi> (<bdi dir="ltr">Kotlin/Dart/Rust/C#</bdi>) یا <bdi dir="ltr"><code>first(5)</code></bdi> (<bdi dir="ltr">Ruby</bdi>) استفاده کنید.</p>
                   </div>
                   <div class="card" style="padding:1rem;">
-                    <div class="card-meta"><span class="badge"><bdi dir="ltr">jq -s · Promise.all</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> موازی</h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">چند آدرس را همزمان با <bdi dir="ltr"><code>curl ... | jq -s</code></bdi> یا <bdi dir="ltr"><code>Promise.all()</code></bdi> دریافت و ترکیب کنید (نمونه ۹ بالا).</p>
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Parallel Requests</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> همزمان در ۱۴ زبان</h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">با <bdi dir="ltr"><code>jq -s</code></bdi>، <bdi dir="ltr"><code>Promise.all</code></bdi>، <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi>، <bdi dir="ltr"><code>async let</code></bdi>، <bdi dir="ltr"><code>Future.wait</code></bdi>، <bdi dir="ltr"><code>tokio::join!</code></bdi> یا <bdi dir="ltr"><code>Task.WhenAll</code></bdi> همزمان دریافت کنید (نمونه ۹ بالا).</p>
                   </div>
+                </div>
+                <div style="overflow-x:auto;">
+                  <table class="api-endpoint-table">
+                    <thead>
+                      <tr>
+                        <th>زبان</th>
+                        <th>چند آیتم (<bdi dir="ltr">Slice</bdi>)</th>
+                        <th>چند <bdi dir="ltr">Endpoint</bdi> همزمان</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><bdi dir="ltr">cURL + jq</bdi></td><td><bdi dir="ltr"><code>.items[:5]</code> / <code>.items[]</code></bdi></td><td><bdi dir="ltr"><code>curl url1 url2 | jq -s '.'</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">JavaScript / TS</bdi></td><td><bdi dir="ltr"><code>items.slice(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>await Promise.all([fetch(u1), fetch(u2)])</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Python 3</bdi></td><td><bdi dir="ltr"><code>data['items'][:5]</code></bdi></td><td><bdi dir="ltr"><code>ThreadPoolExecutor().map(load, urls)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Swift (iOS)</bdi></td><td><bdi dir="ltr"><code>items.prefix(5)</code></bdi></td><td><bdi dir="ltr"><code>async let a = ...; async let b = ...</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Kotlin / Java</bdi></td><td><bdi dir="ltr"><code>items.take(5)</code> / <code>subList(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>async { ... }.await()</code> / <code>CompletableFuture.allOf(...)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Dart (Flutter)</bdi></td><td><bdi dir="ltr"><code>items.take(5).toList()</code></bdi></td><td><bdi dir="ltr"><code>await Future.wait([get(u1), get(u2)])</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Rust</bdi></td><td><bdi dir="ltr"><code>items.iter().take(5)</code></bdi></td><td><bdi dir="ltr"><code>tokio::join!(get(u1), get(u2))</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Go</bdi></td><td><bdi dir="ltr"><code>items[:5]</code></bdi></td><td><bdi dir="ltr"><code>sync.WaitGroup</code> + goroutines</bdi></td></tr>
+                      <tr><td><bdi dir="ltr">C# (.NET)</bdi></td><td><bdi dir="ltr"><code>items.EnumerateArray().Take(5)</code></bdi></td><td><bdi dir="ltr"><code>await Task.WhenAll(t1, t2)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">PHP / Ruby / C++</bdi></td><td><bdi dir="ltr"><code>array_slice($a,0,5)</code> / <code>first(5)</code> / <code>std::min</code></bdi></td><td><bdi dir="ltr"><code>curl_multi_exec</code> / <code>Threads</code> / <code>std::async</code></bdi></td></tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
@@ -2143,13 +2166,36 @@ export function buildStaticSite(options = {}) {
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">به‌جای <bdi dir="ltr"><code>.items[0]</code></bdi> از <bdi dir="ltr"><code>.items[:5]</code></bdi> یا <bdi dir="ltr"><code>.items[]</code></bdi> در <bdi dir="ltr"><code>jq</code></bdi> و <bdi dir="ltr"><code>items.slice(0, 5)</code></bdi> در JS/Python استفاده کنید.</p>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">در هر زبان به‌جای <bdi dir="ltr"><code>[0]</code></bdi> از <bdi dir="ltr"><code>[:5]</code></bdi> (<bdi dir="ltr">jq/Python</bdi>)، <bdi dir="ltr"><code>slice(0, 5)</code></bdi> (<bdi dir="ltr">JS/TS/PHP</bdi>)، <bdi dir="ltr"><code>take(5)</code></bdi> (<bdi dir="ltr">Kotlin/Dart/Rust/C#</bdi>) یا <bdi dir="ltr"><code>first(5)</code></bdi> (<bdi dir="ltr">Ruby</bdi>) استفاده کنید.</p>
                   </div>
                   <div class="card" style="padding:1rem;">
-                    <div class="card-meta"><span class="badge"><bdi dir="ltr">jq -s · Promise.all</bdi></span></div>
-                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> موازی</h3>
-                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">چند آدرس را همزمان با <bdi dir="ltr"><code>curl ... | jq -s</code></bdi> یا <bdi dir="ltr"><code>Promise.all()</code></bdi> دریافت و ترکیب کنید (نمونه ۹ بالا).</p>
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Parallel Requests</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.35rem;">چند <bdi dir="ltr">Endpoint</bdi> همزمان در ۱۴ زبان</h3>
+                    <p class="card-excerpt" style="font-size:0.86rem;margin:0;">با <bdi dir="ltr"><code>jq -s</code></bdi>، <bdi dir="ltr"><code>Promise.all</code></bdi>، <bdi dir="ltr"><code>ThreadPoolExecutor</code></bdi>، <bdi dir="ltr"><code>async let</code></bdi>، <bdi dir="ltr"><code>Future.wait</code></bdi>، <bdi dir="ltr"><code>tokio::join!</code></bdi> یا <bdi dir="ltr"><code>Task.WhenAll</code></bdi> همزمان دریافت کنید (نمونه ۹ بالا).</p>
                   </div>
+                </div>
+                <div style="overflow-x:auto;">
+                  <table class="api-endpoint-table">
+                    <thead>
+                      <tr>
+                        <th>زبان</th>
+                        <th>چند آیتم (<bdi dir="ltr">Slice</bdi>)</th>
+                        <th>چند <bdi dir="ltr">Endpoint</bdi> همزمان</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><bdi dir="ltr">cURL + jq</bdi></td><td><bdi dir="ltr"><code>.items[:5]</code> / <code>.items[]</code></bdi></td><td><bdi dir="ltr"><code>curl url1 url2 | jq -s '.'</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">JavaScript / TS</bdi></td><td><bdi dir="ltr"><code>items.slice(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>await Promise.all([fetch(u1), fetch(u2)])</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Python 3</bdi></td><td><bdi dir="ltr"><code>data['items'][:5]</code></bdi></td><td><bdi dir="ltr"><code>ThreadPoolExecutor().map(load, urls)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Swift (iOS)</bdi></td><td><bdi dir="ltr"><code>items.prefix(5)</code></bdi></td><td><bdi dir="ltr"><code>async let a = ...; async let b = ...</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Kotlin / Java</bdi></td><td><bdi dir="ltr"><code>items.take(5)</code> / <code>subList(0, 5)</code></bdi></td><td><bdi dir="ltr"><code>async { ... }.await()</code> / <code>CompletableFuture.allOf(...)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Dart (Flutter)</bdi></td><td><bdi dir="ltr"><code>items.take(5).toList()</code></bdi></td><td><bdi dir="ltr"><code>await Future.wait([get(u1), get(u2)])</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Rust</bdi></td><td><bdi dir="ltr"><code>items.iter().take(5)</code></bdi></td><td><bdi dir="ltr"><code>tokio::join!(get(u1), get(u2))</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">Go</bdi></td><td><bdi dir="ltr"><code>items[:5]</code></bdi></td><td><bdi dir="ltr"><code>sync.WaitGroup</code> + goroutines</bdi></td></tr>
+                      <tr><td><bdi dir="ltr">C# (.NET)</bdi></td><td><bdi dir="ltr"><code>items.EnumerateArray().Take(5)</code></bdi></td><td><bdi dir="ltr"><code>await Task.WhenAll(t1, t2)</code></bdi></td></tr>
+                      <tr><td><bdi dir="ltr">PHP / Ruby / C++</bdi></td><td><bdi dir="ltr"><code>array_slice($a,0,5)</code> / <code>first(5)</code> / <code>std::min</code></bdi></td><td><bdi dir="ltr"><code>curl_multi_exec</code> / <code>Threads</code> / <code>std::async</code></bdi></td></tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
