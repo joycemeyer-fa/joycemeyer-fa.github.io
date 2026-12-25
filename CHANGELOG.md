@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `99dfc44` – feat(docs,mcp): match QR PNG parameters to site style (512x512, qzone=2, #0b1324)
 - `6473472` – feat(ui,docs): use layers icon for API & MCP & DOC pill and sync *.md docs
 - `7b5ad38` – feat(ui): use official T3 Code SVG icon from pingdotgg/t3code
 - `6f6d0ff` – feat(ui): use official OpenCode SVG icon
