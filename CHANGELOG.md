@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `aa73dc9` – fix(ui,mobile): hide modal-footer caption text on mobile
 - `db1d05d` – fix(ui,modal): restore mobile modal-body touch scrolling and polish modal-footer layout
 - `f7ed42b` – fix(ui): contain modal and cookie-banner scroll within viewport across desktop/tablet/mobile
 - `32314af` – fix(ui): enforce 2-col grid and equal button widths across cards, verse, and share bar
