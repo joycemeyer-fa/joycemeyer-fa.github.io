@@ -1885,6 +1885,15 @@ export function buildStaticSite(options = {}) {
             </table>
           </div>
 
+          ${renderMultiLangExplorer({
+            title: 'نمونه‌کدهای فراخوانی API به ۱۴ زبان برنامه‌نویسی',
+            subtitle: 'زبان مورد نظر را انتخاب کنید و کد آماده را کپی نمایید',
+            copyLabel: 'کپی کد',
+            copyMsg: 'کد نمونه در حافظه کپی شد.',
+            copyErr: 'کپی کد انجام نشد.',
+            examples: buildMultiLangExamples('https://joycemeyer-fa.github.io'),
+          })}
+
           <div class="notice-box notice-box-warning">
             <strong>شرایط استفاده و حق نشر API:</strong>
             استفاده از این API برای پروژه‌های غیرتجاری با ذکر منبع اصلی (<bdi dir="ltr">Joyce Meyer Ministries Farsi</bdi> و ناشران کتاب مقدس) آزاد است. هیچ متن کامل بدون مجوز کتاب مقدس در خروجی API قرار نمی‌گیرد و ویدیوها تنها با شناسه رسمی یوتیوب ارائه می‌شوند.

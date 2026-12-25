@@ -122,7 +122,7 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
         ${examples
           .map(
             (ex, idx) =>
-              `<button type="button" class="code-tab${idx === 0 ? ' is-active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-code-tab="${escapeHtml(ex.id)}">${escapeHtml(ex.label)}</button>`
+              `<button type="button" dir="ltr" class="code-tab${idx === 0 ? ' is-active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-code-tab="${escapeHtml(ex.id)}"><bdi dir="ltr">${escapeHtml(ex.label)}</bdi></button>`
           )
           .join('')}
       </div>
