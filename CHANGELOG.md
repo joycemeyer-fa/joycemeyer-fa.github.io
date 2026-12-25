@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `1f19d3c` – ui(docs): simplify Swift, Kotlin, Dart, and C# language labels
 - `3343862` – fix(ui,mobile): pin YouTube iframe to full 16:9 .yt-embed-box on mobile/tablet
 - `958dd36` – fix(mobile): bust CSS/JS cache, prevent li/code overflow, isolate modal title bdi
 - `533ec2c` – fix(ui,mobile): remove duplicate JSON copy btn, move code copy btn, fix mobile/RTL polish
