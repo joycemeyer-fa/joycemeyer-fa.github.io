@@ -2028,6 +2028,15 @@ export function buildStaticSite(options = {}) {
     ];
     function renderMcpBlock(title, fileLabel, icons, codeText, lang = 'json') {
       const iconList = Array.isArray(icons) ? icons : [icons];
+      const copyText =
+        lang === 'bash'
+          ? String(codeText)
+              .split('\n')
+              .filter((line) => !line.trimStart().startsWith('#'))
+              .join('\n')
+              .replace(/\n{3,}/g, '\n\n')
+              .trim()
+          : codeText;
       return `
       <div class="api-console" style="margin-bottom:1.25rem;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
@@ -2040,7 +2049,7 @@ export function buildStaticSite(options = {}) {
               <code dir="ltr" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(fileLabel)}</code>
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(codeText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد.">${renderIcon('copy', 14)} کپی کد</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(copyText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد.">${renderIcon('copy', 14)} کپی کد</button>
         </div>
         <pre class="api-output-pre" dir="ltr"><code>${highlightCode(codeText, lang)}</code></pre>
       </div>
@@ -2303,7 +2312,7 @@ export function buildStaticSite(options = {}) {
                 </table>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> — اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test', 'code', '# تست کامل سایت و همه ۱۲۶ مثال در ۱۴ زبان\nnpm test\n\n# فقط تست مثال‌های کدنویسی\nnode --test tests/docsExamples.test.mjs\n\n# تست سرور MCP و ساخت نهایی سایت\ncd mcp && npm test && cd .. && npm run build', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> — اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test', 'code', '# Run full test suite including 126 code examples (14 languages x 9 scenarios)\nnpm test\n\n# Run only the docs examples test\nnode --test tests/docsExamples.test.mjs\n\n# Test MCP server and rebuild static site\ncd mcp && npm test && cd .. && npm run build', 'bash')}
 
               <div id="dev-notes" class="prose-card" style="margin-bottom:1.25rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
