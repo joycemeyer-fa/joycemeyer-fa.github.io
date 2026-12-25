@@ -61,6 +61,10 @@ test('docsExamples provides all 9 scenarios across all 14 languages with valid c
       assert.ok(!ex.code.includes('joycemeyer-en.github.io'), `Wrong EN domain in ${c.caseId}:${ex.id}`);
       assert.ok(ex.code.includes(spec.marker), `Missing ${spec.marker} in ${c.caseId}:${ex.id}`);
       assert.ok(ex.code.includes(expectedPart), `Missing ${expectedPart} in ${c.caseId}:${ex.id}`);
+      assert.ok(
+        ex.code.startsWith('# ') || ex.code.startsWith('// ') || ex.code.startsWith('<?php\n// '),
+        `Missing English comment header in ${c.caseId}:${ex.id}`
+      );
 
       if (ex.id === 'js') {
         assert.doesNotThrow(

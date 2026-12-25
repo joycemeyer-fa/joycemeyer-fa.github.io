@@ -65,7 +65,7 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
   const resUrl = `${siteUrl}/api/v1/resources.json`;
   const qrLibUrl = `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(siteUrl + '/s/LVbVm/')}`;
 
-  return [
+  const cases = [
     {
       caseId: 'daily',
       caseLabel: isFa ? '۱. آیه روز (daily.json)' : '1. Daily Verse (daily.json)',
