@@ -92,7 +92,7 @@ export function renderLayout({
     : '';
 
   const scriptsHtml = [
-    `<script src="${withBase(basePath, '/assets/js/app.js?v=20261224-qr2')}" defer></script>`,
+    `<script src="${withBase(basePath, '/assets/js/app.js?v=20261225-docs')}" defer></script>`,
     ...extraScripts.map((src) => `<script src="${withBase(basePath, src)}" defer></script>`),
   ].join('\n  ');
 
@@ -131,7 +131,7 @@ export function renderLayout({
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css')}">
+  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261225-docs')}">
   ${jsonLdScript}
 </head>
 <body>
