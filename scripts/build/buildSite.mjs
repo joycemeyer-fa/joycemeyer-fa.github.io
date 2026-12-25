@@ -1955,11 +1955,15 @@ export function buildStaticSite(options = {}) {
       { name: 'OpenAI Codex CLI', file: '.codex/config.toml', icon: 'openai', transport: 'stdio / HTTP' },
       { name: 'ChatGPT & Claude Web', file: 'Remote Connectors', icons: ['openai', 'claude'], transport: 'Streamable HTTP' },
     ];
-    const renderMcpBlock = (title, fileLabel, icon, codeText) => `
+    const renderMcpBlock = (title, fileLabel, icons, codeText) => {
+      const iconList = Array.isArray(icons) ? icons : [icons];
+      return `
       <div class="api-console" style="margin-bottom:1.25rem;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
-          <div style="display:flex;align-items:center;gap:0.6rem;">
-            <span class="cat-icon-box">${renderIcon(icon, 18)}</span>
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+              ${iconList.map((ic) => `<span class="cat-icon-box">${renderIcon(ic, 18)}</span>`).join('')}
+            </div>
             <div>
               <strong style="display:block;font-size:0.98rem;">${title}</strong>
               <code dir="ltr" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(fileLabel)}</code>
@@ -1970,6 +1974,7 @@ export function buildStaticSite(options = {}) {
         <pre class="api-output-pre" dir="ltr"><code>${escapeHtml(codeText)}</code></pre>
       </div>
     `;
+    };
 
     writePage(
       '/mcp/',
@@ -2016,7 +2021,7 @@ export function buildStaticSite(options = {}) {
                 </table>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', 'antigravity', mcpStdioConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', ['antigravity', 'claude', 'cursor', 'gemini'], mcpStdioConfig)}
               ${renderMcpBlock('<bdi dir="ltr">VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'openai', mcpCodexConfig)}
 
