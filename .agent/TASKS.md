@@ -62,4 +62,4 @@
 - [x] **T13.4 – Auto-fetch & cache full Farsi devotional texts (`farsiDevotionalsSync.mjs`) and strip YouTube social boilerplate** — `P1` | **Status:** Done
 - [x] **T13.5 – Add Google Search Console verification + `48×48` `/favicon.ico`, chapter-only Bible parsing (`bibleParser.mjs`), and playlist-aware tagging (`categorizer.mjs`)** — `P1` | **Status:** Done
 - [x] **T13.6 – Fix Farsi `/ebooks/` PDF links (`farsiResourcesSync.mjs`) and give `/audio/` a distinct `mic` icon separate from `/audiobooks/`** — `P1` | **Status:** Done
-- [x] **T13.7 – Add offline QR Code button/modal/PNG export (`app.js`), contextual video descriptions (`sourceAdapter.mjs`), persistent `votd_history.json` (`dailySelector.mjs`), RTL `<bdi dir="ltr">` URLs, and live EN book count on `/about-joyce-meyer/`** — `P1` | **Status:** Done
+- [x] **T13.7 – Add offline QR Code button/modal/PNG export (`app.js`), contextual video descriptions (`sourceAdapter.mjs`), persistent `votd_history.json` (`dailySelector.mjs`), RTL `<bdi dir="ltr">` URLs, live EN book count on `/about-joyce-meyer/`, and RTL parenthesis/punctuation auto-correction (`persianNormalizer.mjs`)** — `P1` | **Status:** Done
