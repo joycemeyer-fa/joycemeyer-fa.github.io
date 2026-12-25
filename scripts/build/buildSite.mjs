@@ -1987,6 +1987,9 @@ export function buildStaticSite(options = {}) {
         { name: 'get_resources', description: 'List official books, audiobooks, audio, and TV schedules' },
         { name: 'lookup_shortlink', description: 'Resolve /s/<code>/ ShortLink metadata' },
         { name: 'list_bible_books', description: 'List all 66 Bible books with Bible.com links' },
+        { name: 'get_archive_stats', description: 'Get archive statistics (devotionals, posts, videos, categories)' },
+        { name: 'list_categories_and_filter', description: 'List all categories with counts and filter content by category' },
+        { name: 'get_share_and_qr_links', description: 'Generate social share links (Telegram/WhatsApp/X/...) and QR PNG URL' },
       ],
     };
     writeFileEnsuringDir(path.join(outDir, 'mcp/manifest.json'), JSON.stringify(mcpManifest, null, 2));
@@ -2330,6 +2333,9 @@ export function buildStaticSite(options = {}) {
                     <tr><td><bdi dir="ltr"><code>get_resources</code></bdi></td><td>فهرست کتاب‌ها، فایل‌های صوتی و برنامه پخش</td></tr>
                     <tr><td><bdi dir="ltr"><code>lookup_shortlink</code></bdi></td><td>بازیابی لینک مقصد از کد <bdi dir="ltr"><code>/s/&lt;code&gt;/</code></bdi></td></tr>
                     <tr><td><bdi dir="ltr"><code>list_bible_books</code></bdi></td><td>فهرست ۶۶ کتاب کتاب مقدس با لینک رسمی</td></tr>
+                    <tr><td><bdi dir="ltr"><code>get_archive_stats</code></bdi></td><td>آمار کل آرشیو (تعداد تأملات، مطالب، ویدیوها و دسته‌بندی‌ها)</td></tr>
+                    <tr><td><bdi dir="ltr"><code>list_categories_and_filter</code></bdi></td><td>فهرست موضوعات و فیلتر محتوا بر اساس دسته‌بندی</td></tr>
+                    <tr><td><bdi dir="ltr"><code>get_share_and_qr_links</code></bdi></td><td>تولید لینک‌های اشتراک‌گذاری شبکه‌های اجتماعی و کد QR</td></tr>
                   </tbody>
                 </table>
               </div>
