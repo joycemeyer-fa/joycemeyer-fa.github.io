@@ -1213,25 +1213,40 @@
   }
 
   function initCodeTabs() {
-    document.addEventListener('click', (event) => {
-      const tab = event.target.closest('[data-code-tab]');
-      if (!tab) return;
-      const box = tab.closest('[data-code-tabs]');
-      if (!box) return;
-      const targetId = tab.getAttribute('data-code-tab');
+    const syncExplorer = (box) => {
+      const activeCase = box.getAttribute('data-active-case') || 'default';
+      const activeLang = box.getAttribute('data-active-lang') || 'curl';
       box.querySelectorAll('[data-code-tab]').forEach((btn) => {
-        const active = btn === tab;
+        const active = btn.getAttribute('data-code-tab') === activeLang;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-selected', String(active));
       });
       box.querySelectorAll('[data-code-panel]').forEach((panel) => {
-        const show = panel.getAttribute('data-code-panel') === targetId;
+        const show = panel.getAttribute('data-code-panel') === `${activeCase}:${activeLang}`;
         panel.hidden = !show;
         if (show) {
           const copyBtn = box.querySelector('[data-code-copy-target]');
           if (copyBtn) copyBtn.setAttribute('data-copy-shortlink', panel.getAttribute('data-raw-code') || '');
         }
       });
+    };
+
+    document.addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-code-tab]');
+      if (!tab) return;
+      const box = tab.closest('[data-code-tabs]');
+      if (!box) return;
+      box.setAttribute('data-active-lang', tab.getAttribute('data-code-tab') || 'curl');
+      syncExplorer(box);
+    });
+
+    document.addEventListener('change', (event) => {
+      const sel = event.target.closest('[data-code-case]');
+      if (!sel) return;
+      const box = sel.closest('[data-code-tabs]');
+      if (!box) return;
+      box.setAttribute('data-active-case', sel.value || 'default');
+      syncExplorer(box);
     });
   }
 
