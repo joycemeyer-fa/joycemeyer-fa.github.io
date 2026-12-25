@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `72b9bd2` – docs(mcp): mark MCP integration implemented in PLAN, PUBLIC_API, and MCP_INTEGRATION
 - `f7a2f2c` – feat(mcp): add static /mcp/ setup hub and /mcp/manifest.json
 - `aeec183` – docs(mcp): add MCP_INTEGRATION.md plan and Phase 14 tasks
 - `3a0fdc8` – docs(tasks): document parenthesis and punctuation normalization
