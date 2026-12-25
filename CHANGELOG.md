@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `e9da731` – fix(api): prevent layout shift and scroll jump in API live tester
 - `f6e83d3` – docs: keep Developer Notes exclusively on /docs/
 - `cec68e3` – docs/test: add Share scenario, fix QR cURL, and add docsExamples unit tests
 - `ee3d1ad` – docs/api: match case dropdown to .filter-bar select and bust app.js cache
