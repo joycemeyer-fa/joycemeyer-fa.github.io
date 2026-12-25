@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `ea2daf6` – feat(docs): redesign /docs/ with quick-nav, cards, schema tables, and code blocks
 - `0cbfc46` – fix(ui): keep Docs modal badge on a single line
 - `03c0f2f` – feat(footer): add /docs/ link under Legal & Info
 - `ba5b82e` – docs: add data schemas, caching, status codes, MCP tools, and test commands to /docs/
