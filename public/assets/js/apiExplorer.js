@@ -42,7 +42,6 @@
       updatePreview();
 
       runBtn.disabled = true;
-      outputEl.textContent = 'در حال ارسال درخواست...';
       if (statusBadge) {
         statusBadge.textContent = 'در حال بارگذاری...';
         statusBadge.className = 'badge badge-neutral';
@@ -95,6 +94,7 @@
             ? `${formatted.slice(0, 28000)}\n\n... [نمایش خلاصه‌شده — برای دریافت کامل از دکمه «کپی JSON» یا URL مستقیم استفاده کنید]`
             : formatted;
         outputEl.innerHTML = highlightJson(preview);
+        outputEl.scrollTop = 0;
       } catch (err) {
         if (statusBadge) {
           statusBadge.textContent = 'خطا در اتصال';
@@ -132,7 +132,7 @@
         endpointSelect.value = btn.dataset.apiQuickEndpoint;
         updatePreview();
         executeRequest();
-        outputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        endpointSelect.closest('.api-console')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     });
 

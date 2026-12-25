@@ -93,7 +93,7 @@ export function renderLayout({
 
   const scriptsHtml = [
     `<script src="${withBase(basePath, '/assets/js/app.js?v=20261225-docs2')}" defer></script>`,
-    ...extraScripts.map((src) => `<script src="${withBase(basePath, src)}" defer></script>`),
+    ...extraScripts.map((src) => `<script src="${withBase(basePath, src.includes('?') ? src : `${src}?v=20261225-api2`)}" defer></script>`),
   ].join('\n  ');
 
   return `<!DOCTYPE html>
@@ -131,7 +131,7 @@ export function renderLayout({
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261225-docs')}">
+  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261225-api2')}">
   ${jsonLdScript}
 </head>
 <body>
