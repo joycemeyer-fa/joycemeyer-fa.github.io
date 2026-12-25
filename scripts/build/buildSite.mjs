@@ -2031,6 +2031,20 @@ export function buildStaticSite(options = {}) {
       2
     );
     const mcpCodexConfig = `[mcp_servers.joycemeyer-fa]\ncommand = "node"\nargs = ["/path/to/joycemeyer-fa.github.io/mcp/src/transports/stdio.mjs"]`;
+    const mcpOpenCodeConfig = JSON.stringify(
+      {
+        $schema: 'https://opencode.ai/config.json',
+        mcp: {
+          'joycemeyer-fa': {
+            type: 'local',
+            command: ['node', '/path/to/joycemeyer-fa.github.io/mcp/src/transports/stdio.mjs'],
+            enabled: true,
+          },
+        },
+      },
+      null,
+      2
+    );
 
     const mcpClients = [
       { name: 'Google Antigravity', file: '~/.gemini/config/mcp_config.json', icon: 'antigravity', transport: 'stdio / HTTP' },
@@ -2039,6 +2053,8 @@ export function buildStaticSite(options = {}) {
       { name: 'Cursor', file: '.cursor/mcp.json', icon: 'cursor', transport: 'stdio / HTTP' },
       { name: 'Gemini CLI', file: '.gemini/settings.json', icon: 'gemini', transport: 'stdio / HTTP' },
       { name: 'OpenAI Codex CLI', file: '.codex/config.toml', icon: 'openai', transport: 'stdio / HTTP' },
+      { name: 'OpenCode', file: 'opencode.json / ~/.config/opencode/opencode.json', icon: 'opencode', transport: 'stdio / HTTP' },
+      { name: 'T3 Code', file: '~/.t3/userdata/settings.json', icon: 't3code', transport: 'stdio / HTTP' },
       { name: 'ChatGPT & Claude Web', file: 'Remote Connectors', icons: ['openai', 'claude'], transport: 'Streamable HTTP' },
     ];
     function renderMcpBlock(title, fileLabel, icons, codeText, lang = 'json') {
@@ -2117,8 +2133,9 @@ export function buildStaticSite(options = {}) {
                 </table>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', ['antigravity', 'claude', 'cursor', 'gemini'], mcpStdioConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI · T3 Code</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json / settings.json', ['antigravity', 'claude', 'cursor', 'gemini', 't3code'], mcpStdioConfig)}
               ${renderMcpBlock('<bdi dir="ltr">VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">OpenCode (opencode.ai)</bdi>', 'opencode.json / ~/.config/opencode/opencode.json', 'opencode', mcpOpenCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'openai', mcpCodexConfig, 'toml')}
               ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], '# Clone repository, install MCP dependencies, run tests, and start server\ngit clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
               ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت برای <bdi dir="ltr">ChatGPT / Claude Web</bdi>', 'mcp/src/transports/http.mjs', 'openai', 'PORT=8787 MCP_BEARER_TOKEN="your-secret-token" npm --prefix mcp run start:http\n\n# Endpoint: http://127.0.0.1:8787/mcp\n# Header:   Authorization: Bearer your-secret-token', 'bash')}
@@ -2346,7 +2363,8 @@ export function buildStaticSite(options = {}) {
               </div>
 
               ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], '# Clone repository, install MCP dependencies, run tests, and start server\ngit clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
-              ${renderMcpBlock('<bdi dir="ltr">Client Setup · Antigravity · Claude Code · Cursor · Gemini CLI</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json', ['antigravity', 'claude', 'cursor', 'gemini'], mcpStdioConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">Client Setup · Antigravity · Claude Code · Cursor · Gemini CLI · T3 Code</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / settings.json', ['antigravity', 'claude', 'cursor', 'gemini', 't3code'], mcpStdioConfig)}
+              ${renderMcpBlock('<bdi dir="ltr">Client Setup · OpenCode (opencode.ai)</bdi>', 'opencode.json', 'opencode', mcpOpenCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
               ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
