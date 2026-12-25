@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-25
 
+- `0bc3ccb` – ui: use contextual toast icons and MCP config copy message
 - `2e14816` – mcp: label manifest button as MCP Manifest JSON
 - `54a2cff` – icons: sharpen Antigravity arch SVG path
 - `9a6d7d3` – api/mcp: add MCP button on /api/ and scope search_content description to FA
