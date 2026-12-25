@@ -471,6 +471,7 @@
       titleEl.textContent = title;
       bodyEl.innerHTML = bodyHtml;
       footerEl.innerHTML = footerHtml || '';
+      footerEl.hidden = !footerHtml;
       backdrop.hidden = false;
       document.body.classList.add('modal-open');
       if (!window.history.state?.jmfaModal) {
@@ -741,7 +742,7 @@
               </a>
             </div>
           `,
-          footerHtml: `<a class="btn btn-secondary btn-sm" href="${escapeHtml(BASE_PATH)}/api/">ورود به API</a><a class="btn btn-primary btn-sm" href="${escapeHtml(BASE_PATH)}/mcp/">ورود به MCP</a>`,
+          footerHtml: '',
         });
         return;
       }
