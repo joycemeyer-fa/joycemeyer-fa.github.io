@@ -12,7 +12,7 @@ All content is synchronized automatically from [`amirargani/JoyceMeyer`](https:/
 
 | Metric | Value |
 | :--- | ---: |
-| **Static HTML Pages Generated** | **1679** |
+| **Static HTML Pages Generated** | **1680** |
 | **Daily Devotionals** | **161** |
 | **Community Posts** | **61** |
 | **YouTube Videos & Shorts** | **530** (409 Videos + 121 Shorts) |
@@ -29,14 +29,14 @@ All content is synchronized automatically from [`amirargani/JoyceMeyer`](https:/
 
 - **100% Persian RTL UI (`lang="fa" dir="rtl"`):** Warm Light & Dark Mode using CSS Logical Properties, inline SVG icon library, locally self-hosted `Vazirmatn-Variable.woff2` Persian font (zero Google Fonts API requests), KPI hero strip, reading progress bar, back-to-top button, Persian weekday + Jalali + Gregorian dual dates, responsive mobile/tablet drawer with live search, and footer language switcher (`FA` · `EN` · `DE`).
 - **Automated Content Pipeline:** Ingests `posts_archive.json`, `videos_archive.json`, and `playlists_archive.json` from the private upstream archive, automatically enriches teaser devotionals with full texts from `tv.joycemeyer.org/farsi/` (`farsiDevotionalsSync.mjs`), strips YouTube social boilerplate in favor of clean icon-only channel cards, and syncs official Farsi resources (`audiobooks`, `ebooks`, `audio`, `airing-schedule`), with SHA-256 deduplication, XSS sanitization, automatic 9-category classification, and Persian Bible reference extraction.
-- **Daily Inspiration & Verse of the Day (`آیه روز`):** Rolling 7-day Daily Inspiration with anti-repeat protection plus daily sync of the official **Bible.com Verse of the Day** (`syncBibleComVerseOfTheDay()`) and client-side `Europe/Berlin` midnight switching.
+- **Daily Inspiration & Verse of the Day (`آیه روز`):** Rolling 7-day Daily Inspiration with anti-repeat protection plus daily sync of the official **Bible.com Verse of the Day** (`syncBibleComVerseOfTheDay()` with `r.jina.ai` fallback, persisted in `data/archive/votd_history.json`) and client-side `Europe/Berlin` midnight switching.
 - **Global Persian Search (`/search/` + Live Dropdown):** Instant shopping-style autocomplete dropdown under desktop, mobile/tablet drawer, and search inputs normalizing Arabic/Persian variants (`ي`/`ی`, `ك`/`ک`), diacritics, ZWNJ (`می‌شود`/`میشود`), and digits.
 - **Bible.com Integration & License Gate (`/bible/`):** Translation Selector (`NMV`, `PCB`, `TPV`), all 66 Old and New Testament Persian Bible books with live book filter and chapter links, Bible Modal, and strict copyright gating (no unlicensed full Bible text is ever stored or rendered).
 - **Official Persian Resources (`/resources/`):** Dedicated pages for **Audiobooks** (`/audiobooks/`), **E-Books** (`/ebooks/`), **Audio** (`/audio/`), and **Airing Schedule** (`/airing-schedule/`).
 - **Privacy & Cookies:** Persian Cookie Consent Manager (adapted from `amirargani.github.io`) plus a **Two-Click YouTube privacy wall** (`youtube-nocookie.com` loaded only after user consent).
-- **Public Read-Only JSON API (`/api/v1/` & `/api/`):** Versioned static JSON endpoints (`meta`, `daily`, `devotionals`, `posts`, `videos`, `categories`, `resources`, `bible/translations`, `bible/books`, `search-index`, `openapi.json`) with a built-in interactive Live API Tester at `/api/`.
+- **Public Read-Only JSON API & MCP (`/api/v1/`, `/api/`, `/mcp/`):** Versioned static JSON endpoints (`meta`, `daily`, `devotionals`, `posts`, `videos`, `categories`, `resources`, `shortlinks`, `bible/translations`, `bible/books`, `search-index`, `openapi.json`) with a Live API Tester at `/api/` plus a static MCP Setup Hub (`/mcp/` & `/mcp/manifest.json`) for `joycemeyer-mcp`.
 - **Accessible Modal System:** Video, Devotional, Post, and Bible modals with `dvh` mobile-safe scrollbars, `Escape` closing, focus trapping, and instant YouTube stop on close.
-- **ShortLinks (`/s/<code>/`) & Social Sharing:** Deterministic 5-character Base62 ShortLinks generated for all devotionals, posts, videos, categories, and resources with full Open Graph / Twitter Card previews, open-redirect protection, archived-content fallbacks, and native + one-click icon-only sharing (Facebook, LinkedIn, X, WhatsApp, Telegram, Email, Copy Link).
+- **ShortLinks (`/s/<code>/`), QR Codes & Social Sharing:** Deterministic 5-character Base62 ShortLinks generated for all devotionals, posts, videos, categories, and resources with full Open Graph / Twitter Card previews, open-redirect protection, archived-content fallbacks, offline SVG/Canvas QR Code modal + PNG export, and native + one-click icon-only sharing (Facebook, LinkedIn, X, WhatsApp, Telegram, Email, QR Code, Copy Link).
 
 ---
 
