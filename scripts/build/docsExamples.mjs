@@ -221,11 +221,9 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
           <strong style="display:block;font-size:1rem;">${title}</strong>
           <span style="font-size:0.82rem;color:var(--text-muted);">${subtitle}</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
-          ${cases.length > 1 ? `<select data-code-case aria-label="API Example" style="padding:0.35rem 0.65rem;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-primary);font-size:0.82rem;">${cases.map((c) => `<option value="${escapeHtml(c.caseId)}">${escapeHtml(c.caseLabel)}</option>`).join('')}</select>` : ''}
-          <button type="button" class="btn btn-secondary btn-sm" data-code-copy-target data-copy-shortlink="${escapeHtml(firstCopy)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}">${renderIcon('copy', 14)} ${escapeHtml(copyLabel)}</button>
-        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-code-copy-target data-copy-shortlink="${escapeHtml(firstCopy)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}">${renderIcon('copy', 14)} ${escapeHtml(copyLabel)}</button>
       </div>
+      ${cases.length > 1 ? `<div class="filter-bar" style="margin:0;padding:0.55rem 0.75rem;"><select data-code-case aria-label="API Example" style="flex:1;min-width:220px;">${cases.map((c) => `<option value="${escapeHtml(c.caseId)}">${escapeHtml(c.caseLabel)}</option>`).join('')}</select></div>` : ''}
       <div class="code-tabs" dir="ltr" role="tablist" aria-label="Programming languages">
         ${firstCase.examples
           .map(

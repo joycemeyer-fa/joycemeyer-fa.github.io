@@ -92,7 +92,7 @@ export function renderLayout({
     : '';
 
   const scriptsHtml = [
-    `<script src="${withBase(basePath, '/assets/js/app.js?v=20261225-docs')}" defer></script>`,
+    `<script src="${withBase(basePath, '/assets/js/app.js?v=20261225-docs2')}" defer></script>`,
     ...extraScripts.map((src) => `<script src="${withBase(basePath, src)}" defer></script>`),
   ].join('\n  ');
 
