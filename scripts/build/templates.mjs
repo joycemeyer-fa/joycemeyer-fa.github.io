@@ -132,7 +132,7 @@ export function renderLayout({
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261225-toast1')}">
+  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261226-res1')}">
   ${jsonLdScript}
 </head>
 <body>

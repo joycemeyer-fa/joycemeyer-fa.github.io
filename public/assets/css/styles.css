@@ -1008,7 +1008,17 @@ main {
 .verse-actions .btn {
   width: 100%;
   min-width: 0;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+}
+
+.card-actions > .btn:only-child,
+.verse-actions > .btn:only-child {
+  grid-column: 1 / -1;
+}
+
+.btn svg {
+  flex-shrink: 0;
 }
 
 .share-shortlink-box .btn {
