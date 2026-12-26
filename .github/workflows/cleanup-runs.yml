@@ -1,0 +1,64 @@
+name: Cleanup Old Workflow Runs
+
+on:
+  schedule:
+    - cron: '10 3 * * *' # Daily at 03:10 UTC
+  workflow_dispatch:
+    inputs:
+      retain_days:
+        description: 'Delete completed workflow runs older than N days'
+        required: false
+        default: '7'
+        type: string
+      keep_minimum_runs:
+        description: 'Always keep at least N recent runs per workflow'
+        required: false
+        default: '5'
+        type: string
+
+permissions:
+  actions: write
+
+concurrency:
+  group: cleanup-old-workflow-runs
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete completed workflow runs older than 7 days
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const retainDays = Math.max(1, Number('${{ inputs.retain_days || 7 }}') || 7);
+            const keepMinimumRuns = Math.max(0, Number('${{ inputs.keep_minimum_runs || 5 }}') || 5);
+            const cutoffMs = Date.now() - retainDays * 24 * 60 * 60 * 1000;
+            const { owner, repo } = context.repo;
+
+            const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+              owner,
+              repo,
+              status: 'completed',
+              per_page: 100,
+            });
+
+            const byWorkflow = new Map();
+            for (const run of runs) {
+              if (!byWorkflow.has(run.workflow_id)) byWorkflow.set(run.workflow_id, []);
+              byWorkflow.get(run.workflow_id).push(run);
+            }
+
+            let deleted = 0;
+            for (const wfRuns of byWorkflow.values()) {
+              wfRuns.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+              for (let i = keepMinimumRuns; i < wfRuns.length; i++) {
+                const run = wfRuns[i];
+                if (run.id === context.runId) continue;
+                if (Date.parse(run.created_at) < cutoffMs) {
+                  await github.rest.actions.deleteWorkflowRun({ owner, repo, run_id: run.id });
+                  deleted++;
+                }
+              }
+            }
+            core.info(`Deleted ${deleted} workflow run(s) older than ${retainDays} days (kept >= ${keepMinimumRuns} per workflow).`);

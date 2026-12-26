@@ -80,7 +80,7 @@ jobs:
         with:
           name: sqlite-snapshot
           path: data/joycemeyer.sqlite
-          retention-days: 30
+          retention-days: 7
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

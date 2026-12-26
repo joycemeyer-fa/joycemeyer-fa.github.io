@@ -23,7 +23,7 @@ npm run preview
 ## 3. Automated Workflow & Rollback Safety
 - `.github/workflows/sync-and-deploy.yml` runs on schedule every 6 hours (`12 0,6,12,18 * * *`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
 - If upstream checkout, sync, build, or `npm test` fails, the `deploy` job is skipped automatically so the live GitHub Pages site remains untouched.
-- Every successful build archives `data/joycemeyer.sqlite` as a 30-day GitHub Actions artifact.
+- Every successful build archives `data/joycemeyer.sqlite` as a 7-day GitHub Actions artifact.
 
 ## 4. Standalone MCP Server Deployment (`mcp/`)
 The standalone `mcp/` package (`joycemeyer-fa-mcp`) can be deployed independently from GitHub Pages:

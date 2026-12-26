@@ -65,3 +65,5 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
   - Automatically runs `npm run changelog` on `main` pushes and commits `CHANGELOG.md` (`[skip ci]`).
 - **`.github/workflows/ci.yml`**:
   - Runs on pull requests: unit, integration, security, and fixture build tests.
+- **`.github/workflows/cleanup-runs.yml`**:
+  - Runs daily (`10 3 * * *`) and via `workflow_dispatch`; deletes completed workflow runs older than 7 days while keeping at least 5 recent runs per workflow (`actions: write`).
