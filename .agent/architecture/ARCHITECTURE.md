@@ -22,7 +22,7 @@
 ```text
 joycemeyer-fa.github.io/
 ├── .agent/                      # English planning & technical docs
-├── .github/workflows/           # sync-and-deploy.yml, ci.yml
+├── .github/workflows/           # sync-and-deploy.yml, ci.yml, auto-changelog.yml, cleanup-runs.yml
 ├── config/
 │   ├── site.json                # Site metadata, timezone, basePath, feature flags
 │   ├── categories.json          # Unified 9-category Persian/English taxonomy + keyword rules
@@ -34,29 +34,31 @@ joycemeyer-fa.github.io/
 │   └── repositories.mjs         # Parameterized prepared-statement queries
 ├── scripts/
 │   ├── sync/
-│   │   ├── persianNormalizer.mjs  # Arabic/Persian char, diacritic, ZWNJ, digit normalization
-│   │   ├── bibleParser.mjs        # Persian Bible reference extractor + Bible.com deep links
-│   │   ├── categorizer.mjs        # Metadata-first + weighted rule-based Persian categorizer
-│   │   ├── sourceAdapter.mjs      # Ingests amirargani/JoyceMeyer JSON archives safely
+│   │   ├── persianNormalizer.mjs    # Arabic/Persian char, diacritic, ZWNJ, digit & auto-correction normalizer
+│   │   ├── bibleParser.mjs          # Persian Bible reference extractor + Bible.com deep links
+│   │   ├── categorizer.mjs          # Metadata-first + weighted rule-based Persian categorizer
+│   │   ├── sourceAdapter.mjs        # Ingests amirargani/JoyceMeyer JSON archives safely
 │   │   ├── farsiDevotionalsSync.mjs # Fetches & caches full devotional texts from tv.joycemeyer.org/farsi
-│   │   ├── dailySelector.mjs      # Deterministic 7-day daily highlight & verse engine
-│   │   └── runSync.mjs            # CLI entry point for sync + SQLite update
-│   └── build/
-│       ├── htmlUtils.mjs          # Strict HTML escaping, Markdown sanitizer, Persian digits
-│       ├── shortLinks.mjs         # Deterministic Base62 short links (/s/<code>/) & OG/Twitter redirect pages
-│       ├── templates/             # Layout, Header, Footer, Cards, Modals, ShareBar, CookieBanner
-│       ├── pages/                 # Page generators (Home, Lists, Details, Bible, Search, Legal)
-│       ├── searchIndex.mjs        # Generates static Persian client search index JSON
-│       └── buildSite.mjs          # Main static site generator -> dist/
+│   │   ├── farsiResourcesSync.mjs   # Syncs audiobooks, e-books, audio & airing schedule
+│   │   ├── dailySelector.mjs        # Deterministic 7-day daily highlight & verse engine
+│   │   └── runSync.mjs              # CLI entry point for sync + SQLite update
+│   ├── build/
+│   │   ├── templates.mjs            # Layout, Header, Footer, Cards, Modals, ShareBar, CookieBanner
+│   │   ├── icons.mjs                # Inline SVG icon library & brand icons
+│   │   ├── shortLinks.mjs           # Deterministic Base62 short links (/s/<code>/) & OG/Twitter redirect pages
+│   │   ├── docsExamples.mjs         # 9 API scenarios × 14 programming languages for /docs/
+│   │   ├── syntaxHighlight.mjs      # Build-time syntax highlighter for /docs/ code panels
+│   │   └── buildSite.mjs            # Main static site generator -> dist/
+│   └── ops/                         # updateReadme.mjs, updateChangelog.mjs
 ├── public/
-│   ├── assets/css/styles.css      # Persian RTL design system (Light & Dark Mode)
-│   ├── assets/js/app.js           # Theme, Cookie Consent, Two-Click YouTube, Modals, Daily switcher
-│   ├── assets/js/search.js        # Client-side Persian search, filters, sort, pagination
-│   └── assets/js/bible.js         # Translation selector persistence & interactive Bible navigator
-├── tests/                         # Native node:test unit, integration, security & build tests
-├── mcp/                           # Standalone 9-tool MCP server (stdio, Vercel, Cloudflare Workers & Cloud PaaS)
-├── data/                          # Generated build-time SQLite DB & persistent daily history
-└── dist/                          # GitHub Pages deploy artifact (gitignored)
+│   ├── assets/css/styles.css        # Persian RTL design system (Light & Dark Mode)
+│   ├── assets/js/app.js             # Theme, Cookie Consent, Two-Click YouTube, Modals, Daily switcher
+│   ├── assets/js/search.js          # Client-side Persian search, filters, sort, pagination
+│   └── assets/js/apiExplorer.js     # Interactive Live API Explorer (/api/)
+├── tests/                           # Native node:test suite (pipeline.test.mjs, docsExamples.test.mjs)
+├── mcp/                             # Standalone 9-tool MCP server (stdio, Vercel, Cloudflare Workers & Cloud PaaS)
+├── data/                            # Generated build-time SQLite DB, cached resources & VOTD history
+└── dist/                            # GitHub Pages deploy artifact (gitignored)
 ```
 
 ---
