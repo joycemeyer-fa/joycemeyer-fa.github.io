@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `de698c4` – style(shortlink): increase shortlink URL font-size for better readability
 - `4f98427` – style(mobile): enlarge and evenly span share buttons full-width
 - `a39424f` – fix(mobile): reset min-height so copy and share buttons are exact circles
 - `8deddcc` – fix(mobile): move share @media(max-width:640px) after base rules so all 9 buttons stay in one row
