@@ -146,6 +146,7 @@ export function autoCorrectPersianText(input) {
     .replace(/(?<![\p{L}\u200C])عیسای[ \t]+مسیح(?![\p{L}\u200C])/gu, 'عیسی مسیح')
     .replace(/(?<![\p{L}\u200C])اعتماد[ \t]*ب[ \t]*ه[ \t]*نفس(?![\p{L}\u200C])/gu, 'اعتماد به نفس')
     .replace(/(?<![\p{L}\u200C])ب[ \t]+هنفس(?![\p{L}\u200C])/gu, 'به نفس')
+    .replace(/(?<![\p{L}\u200C])به[ \t]+(?:واسطه\u0654|واسطۀ)(?![\p{L}\u200C])/gu, 'به واسطه')
     .replace(/(?<![\p{L}\u200C])خو[ \t]+د(باوری|آگاهی|سازی|ش|تان|شان)(?![\p{L}\u200C])/gu, 'خود$1');
   return fixReversedParentheses(normalized)
     .replace(/«[ \t]+/g, '«')
