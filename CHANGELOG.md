@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `49854aa` – docs(mcp): add cloud platform table with official URLs to mcp/README
 - `a22a454` – feat(mcp): add Cloudflare Workers WebStandard adapter, wrangler.toml, and docs
 - `52a95eb` – docs: add Vercel and Cloud PaaS badges to README and mcp/README
 - `64a1194` – feat(mcp): add Vercel serverless handler and PaaS HTTP deployment support
