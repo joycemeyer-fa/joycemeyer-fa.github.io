@@ -603,7 +603,7 @@ main {
   position: fixed;
   inset-block: 0;
   inset-inline-start: 0;
-  width: min(320px, 86vw);
+  width: min(352px, 92vw);
   background: var(--bg-surface);
   z-index: 1010;
   padding: 1.25rem;
@@ -669,6 +669,23 @@ main {
   max-height: 55vh;
   max-height: min(55dvh, 55vh);
   padding-inline-end: 0.35rem;
+}
+
+.mobile-search-form .live-search-item {
+  padding: 0.55rem 0.65rem;
+}
+
+.mobile-search-form .live-search-item-head {
+  gap: 0.2rem 0.4rem;
+}
+
+.mobile-search-form .live-search-item-head .badge {
+  font-size: 0.72rem;
+  padding: 0.14rem 0.5rem;
+}
+
+.mobile-search-form .live-search-item-head > :last-child {
+  font-size: 0.73rem;
 }
 
 .mobile-drawer.is-open {
