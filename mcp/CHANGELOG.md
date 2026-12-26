@@ -4,6 +4,7 @@
 
 ## 2026-12-26
 
+- docs: polish README and mcp/README layout, tables, and quick navigation (`1af9c1c`)
 - fix(mcp): use stateless StreamableHTTP in httpHandler and test initialize flow (`b5864cc`)
 - docs(mcp): add cloud platform table with official URLs to mcp/README (`49854aa`)
 - feat(mcp): add Cloudflare Workers WebStandard adapter, wrangler.toml, and docs (`a22a454`)
