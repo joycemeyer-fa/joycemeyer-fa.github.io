@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `49aafda` – docs: include mcp/ in ARCHITECTURE.md directory layout
 - `d868d15` – docs: remove duplicate bullet points below README documentation table
 - `1af9c1c` – docs: polish README and mcp/README layout, tables, and quick navigation
 - `c86e37a` – docs: update TESTING.md and DEPLOYMENT.md for MCP cloud hosting and 4/4 tests
