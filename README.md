@@ -8,7 +8,9 @@
 [![CSS3](https://img.shields.io/badge/CSS3-RTL%20%26%20DARK-1572B6?style=for-the-badge&logo=css&logoColor=white)](#)
 [![SQLite](https://img.shields.io/badge/SQLITE-FTS5-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](#)
 [![OpenAPI](https://img.shields.io/badge/OPENAPI-3.1-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)](https://joycemeyer-fa.github.io/api/)
-[![MCP](https://img.shields.io/badge/MCP-STDIO%20%2F%20HTTP-6E40C9?style=for-the-badge)](https://joycemeyer-fa.github.io/mcp/)
+[![MCP](https://img.shields.io/badge/MCP-STDIO%20%7C%20HTTP-6E40C9?style=for-the-badge)](https://joycemeyer-fa.github.io/mcp/)
+[![Vercel](https://img.shields.io/badge/VERCEL-SERVERLESS%20MCP-000000?style=for-the-badge&logo=vercel&logoColor=white)](./mcp/README.md#cloud-deployment-standalone)
+[![Cloud PaaS](https://img.shields.io/badge/CLOUD%20PAAS-HTTP%20%2F%20PROCFILE-0EA5E9?style=for-the-badge)](./mcp/README.md#cloud-deployment-standalone)
 
 Automated, zero-dependency, Persian-language (`fa`, RTL) static web platform for GitHub Pages (`*.github.io`).  
 All content is synchronized automatically from [`amirargani/JoyceMeyer`](https://github.com/amirargani/JoyceMeyer) into a build-time SQLite database (`node:sqlite` + FTS5) and compiled into fast static HTML pages — **with no admin dashboard and no always-on backend server**.
