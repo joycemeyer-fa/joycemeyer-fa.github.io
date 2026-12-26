@@ -2066,6 +2066,15 @@ main {
     padding-block: 2rem;
   }
 
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
   .card-actions,
   .verse-actions {
     grid-template-columns: 1fr;
@@ -2165,15 +2174,6 @@ main {
 
   .hero-lead {
     font-size: 0.95rem;
-  }
-
-  .hero-actions {
-    flex-direction: column;
-  }
-
-  .hero-actions .btn {
-    width: 100%;
-    min-height: 44px;
   }
 
   .section-title {
