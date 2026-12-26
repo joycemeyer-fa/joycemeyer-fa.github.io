@@ -989,6 +989,18 @@ main {
   color: var(--text-muted);
 }
 
+.card-meta > .badge-neutral {
+  order: 2;
+}
+
+.card-meta:has(> .badge-neutral)::after {
+  content: '';
+  flex-basis: 100%;
+  order: 1;
+  height: 0;
+  margin-block-start: -0.45rem;
+}
+
 .card-title {
   margin: 0;
   font-size: 1.06rem;
