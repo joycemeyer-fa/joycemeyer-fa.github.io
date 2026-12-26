@@ -2,6 +2,7 @@
 
 ## 1. Persian SEO Architecture
 - **Language & Direction:** `<html lang="fa" dir="rtl">` and `<meta property="og:locale" content="fa_IR">` on every page.
+- **Search Snippet & Independent Framing:** Homepage `<meta name="description">` (`config/site.json`) is kept concise (~130–160 chars) with `"جویس مایر"` included, and the hero badge explicitly labels the site as an independent archive (`آرشیو مستقل جویس مایر فارسی`) rather than an official ministry website.
 - **Canonical Static URLs:** Every devotional (`/devotionals/[slug]/`), post (`/posts/[slug]/`), video (`/videos/[slug]/`), category (`/categories/[slug]/`), and Bible book (`/bible/[usfm]/`) has a dedicated, crawlable static HTML page. Modals are progressive enhancements and never replace canonical URLs.
 - **Structured Data (JSON-LD):**
   - `WebSite` with `SearchAction` on `/`

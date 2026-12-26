@@ -331,7 +331,7 @@ export function buildStaticSite(options = {}) {
       <section class="hero-section">
         <div class="container hero-grid">
           <div>
-            <span class="badge badge-accent">${renderIcon('sparkles', 14)} به وب‌سایت فارسی جویس مایر خوش آمدید</span>
+            <span class="badge badge-accent">${renderIcon('sparkles', 14)} آرشیو مستقل جویس مایر فارسی</span>
             <h1 class="hero-title"><span class="gradient-text">تأملات روزانه، ویدیوها</span> و کلام کتاب مقدس به زبان فارسی</h1>
             <p class="hero-lead">${escapeHtml(siteConfig.siteDescriptionFa)}</p>
             <div class="hero-actions">
