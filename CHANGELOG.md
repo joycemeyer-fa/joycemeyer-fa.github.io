@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `c86e37a` – docs: update TESTING.md and DEPLOYMENT.md for MCP cloud hosting and 4/4 tests
 - `bc22afe` – docs: link mcp/README.md and MCP_INTEGRATION.md in README
 - `b5864cc` – fix(mcp): use stateless StreamableHTTP in httpHandler and test initialize flow
 - `49854aa` – docs(mcp): add cloud platform table with official URLs to mcp/README
