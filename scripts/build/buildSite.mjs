@@ -679,12 +679,12 @@ export function buildStaticSite(options = {}) {
                       `<a class="badge badge-neutral" href="${withBase(basePath, `/categories/${cat.slug}/`)}">${escapeHtml(cat.name_fa)}</a>`
                   )
                   .join('')}
-                ${
-                  isVideo && item.playlist_title
-                    ? `<a class="badge badge-accent" href="${withBase(basePath, `/search/?q=${encodeURIComponent(item.playlist_title)}`)}" title="مجموعه / فهرست پخش">${renderIcon('video', 13)} ${escapeHtml(item.playlist_title)}</a>`
-                    : ''
-                }
               </div>
+              ${
+                isVideo && item.playlist_title
+                  ? `<div style="margin:-0.25rem 0 0.9rem;display:flex;flex-wrap:wrap;gap:0.45rem;"><a class="badge badge-accent" href="${withBase(basePath, `/search/?q=${encodeURIComponent(item.playlist_title)}`)}" title="مجموعه / فهرست پخش">${renderIcon('video', 13)} ${escapeHtml(item.playlist_title)}</a></div>`
+                  : ''
+              }
 
               <h1 style="margin:0 0 1.2rem;font-size:clamp(1.45rem,2.5vw,1.95rem);line-height:1.4;">${escapeHtml(item.title)}</h1>
 
