@@ -443,8 +443,8 @@ export function renderShareBar({ title, shortUrl }) {
       </div>
       <div class="share-actions-row">
         <div class="share-shortlink-box">
-          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(shortUrl)}">${renderIcon('copy', 14)} کپی لینک</button>
-          <button type="button" class="btn btn-primary btn-sm" data-native-share data-share-title="${escapeHtml(title || '')}" data-share-url="${escapeHtml(shortUrl)}" hidden>${renderIcon('share', 14)} اشتراک</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(shortUrl)}" aria-label="کپی لینک" title="کپی لینک">${renderIcon('copy', 14)} <span class="share-btn-label">کپی لینک</span></button>
+          <button type="button" class="btn btn-primary btn-sm" data-native-share data-share-title="${escapeHtml(title || '')}" data-share-url="${escapeHtml(shortUrl)}" aria-label="اشتراک" title="اشتراک" hidden>${renderIcon('share', 14)} <span class="share-btn-label">اشتراک</span></button>
         </div>
         <div class="share-buttons">
           <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">${renderIcon('facebook', 18)}</a>
