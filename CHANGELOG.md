@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `b866d39` – style(share): split ShortLink and Share into two separate cards
 - `dda83af` – chore(ui): shorten official channels label to کانال‌های رسمی
 - `4b15339` – style(share): restore 2.35rem/0.5rem icon sizing and only compact below 420px
 - `50db38f` – style(mobile,tablet): keep share icons single-row, full-width source buttons, normalize em-dash
