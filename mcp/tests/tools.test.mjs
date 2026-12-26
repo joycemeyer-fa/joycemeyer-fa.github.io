@@ -54,4 +54,20 @@ test('Cloudflare Worker handler serves health check and 404 on unknown paths', a
 
   const notFoundRes = await workerHandler.fetch(new Request('https://example.com/unknown'));
   assert.equal(notFoundRes.status, 404);
+
+  const initRes = await workerHandler.fetch(
+    new Request('https://example.com/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } },
+      }),
+    })
+  );
+  assert.equal(initRes.status, 200);
+  const initText = await initRes.text();
+  assert.match(initText, /"joycemeyer-fa-mcp"/);
 });

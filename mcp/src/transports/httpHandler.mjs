@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { registerJoyceMeyerTools } from '../core/tools.mjs';
@@ -9,7 +8,7 @@ function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Mcp-Session-Id');
 }
 
-export function createMcpHttpHandler({ serverName, version = '1.0.0', stateless = false }) {
+export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
   return async (req, res) => {
     setCorsHeaders(res);
 
@@ -50,7 +49,7 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0', stateless 
     registerJoyceMeyerTools(server);
 
     const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: stateless ? undefined : () => randomUUID(),
+      sessionIdGenerator: undefined,
     });
 
     res.on('close', () => {
