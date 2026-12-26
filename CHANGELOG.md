@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `02378a2` – chore(resources): replace repeated boilerplate subtitles with clean badges
 - `612a631` – fix(ui,mobile): span full width for single-button .card-actions and prevent button text overflow
 - `cfbedfe` – docs(testing): document Persian auto-correction test coverage in TESTING.md
 - `d530b16` – fix(i18n): normalize به واسطهٔ/ۀ to به واسطه in Persian auto-correction
