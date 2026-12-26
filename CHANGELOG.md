@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `a39424f` – fix(mobile): reset min-height so copy and share buttons are exact circles
 - `8deddcc` – fix(mobile): move share @media(max-width:640px) after base rules so all 9 buttons stay in one row
 - `3015238` – style(mobile): make copy and share buttons icon-only beside social icons
 - `0be3a5a` – style(tablet): keep share actions and social icons in single row on iPad mini
