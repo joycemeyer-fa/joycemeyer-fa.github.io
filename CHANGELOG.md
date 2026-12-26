@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `33d9b9a` – style(mobile): keep shortlink URL on one line and reduce tag font size globally
 - `2a8c17e` – feat(search): make category tags clickable links to /categories/&lt;slug&gt;/
 - `c622d49` – style(video): render yellow series badge on dedicated row below category tags
 - `e5c4ff2` – style(search): place search input full-width above filter dropdowns on desktop
