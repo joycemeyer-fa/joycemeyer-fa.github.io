@@ -4,7 +4,7 @@
 Uses Node.js's built-in test runner (`node --test tests/*.test.mjs`) with zero external test framework dependencies.
 
 ## 2. Automated Test Coverage (`tests/pipeline.test.mjs`)
-1. **Persian Normalizer Unit Tests:** Arabic/Persian `ي`/`ی`, `ك`/`ک`, diacritics, ZWNJ (`می‌شود` → `می شود` + `میشود`), ASCII/Persian digit conversion.
+1. **Persian Normalizer & Auto-Correction Unit Tests:** Arabic/Persian `ي`/`ی`, `ك`/`ک`, diacritics, ZWNJ (`می‌شود` → `می شود` + `میشود`), ASCII/Persian digit conversion, and `autoCorrectPersianText` (`به‌روز` while preserving `بهروز`/`روزبه‌روز`, shifted spaces like `م یدانیم` → `میدانیم`, `عیسای مسیح` → `عیسی مسیح`, `به واسطهٔ` → `به واسطه`, `اعتماد به نفس`, `خودباوری`).
 2. **Bible Reference Parser Unit Tests:** Standard & RTL-reversed Persian Bible citations (`انجیل یوحنا 18:3`, `فیلیپیان 6:4`, `متی ۱۶ : ۲۶`, `افسسیان 4: 26 و 27`, `اول قرنتیان ۱۲:۱-۱۱`) and Bible.com URL generation.
 3. **Auto-Categorizer Unit Tests:** Explicit metadata priority, weighted Persian keyword scoring, fallback detection.
 4. **Security & XSS Sanitization Tests:** Ensures `<script>` and `<img onerror=...>` payloads are escaped in generated HTML.
