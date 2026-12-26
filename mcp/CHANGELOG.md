@@ -2,6 +2,10 @@
 
 > Automatically updated from Git commits touching `mcp/` via `.github/workflows/auto-changelog.yml`.
 
+## 2026-12-26
+
+- feat(mcp): add Vercel serverless handler and PaaS HTTP deployment support (`64a1194`)
+
 ## 2026-12-25
 
 - feat(docs,mcp): match QR PNG parameters to site style (512x512, qzone=2, #0b1324) (`99dfc44`)
