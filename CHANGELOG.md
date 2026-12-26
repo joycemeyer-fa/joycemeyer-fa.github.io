@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `21cb406` – style(tablet): adapt toast notification text and spacing for tablet viewports
 - `7ca2b68` – fix(mobile): scope display:contents to .share-actions-row so Official Channels stays horizontal
 - `de698c4` – style(shortlink): increase shortlink URL font-size for better readability
 - `4f98427` – style(mobile): enlarge and evenly span share buttons full-width
