@@ -1192,10 +1192,10 @@ export function buildStaticSite(options = {}) {
                   <article class="card">
                     <div class="card-meta">
                       <span class="cat-icon-box">${renderIcon(sec.icon, 17)}</span>
-                      <span class="badge">منبع رسمی</span>
+                      <span class="badge">${/\.pdf(\?|$)/i.test(item.url) ? 'PDF' : /\.mp3(\?|$)/i.test(item.url) ? 'MP3' : 'منبع رسمی'}</span>
                     </div>
                     <h2 class="card-title">${escapeHtml(item.title)}</h2>
-                    ${item.subtitle ? `<p class="card-excerpt">${escapeHtml(item.subtitle)}</p>` : '<p class="card-excerpt">در دسترس از طریق صفحه رسمی جویس مایر فارسی</p>'}
+                    ${item.subtitle ? `<p class="card-excerpt">${escapeHtml(item.subtitle)}</p>` : ''}
                     <div class="card-actions">
                       <a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده / دریافت از منبع رسمی</a>
                     </div>

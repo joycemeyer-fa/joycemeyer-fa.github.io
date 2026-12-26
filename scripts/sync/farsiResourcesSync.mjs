@@ -92,7 +92,7 @@ export function parseListItemsFromHtml(html, fallbackPageUrl) {
       items.push({
         title,
         url: dlMatch?.[1] || fallbackPageUrl,
-        subtitle: 'کتاب صوتی رسمی فارسی (tv.joycemeyer.org)',
+        subtitle: '',
       });
     }
   }
