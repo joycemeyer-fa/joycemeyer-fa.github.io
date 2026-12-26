@@ -71,6 +71,7 @@ export function renderLayout({
   extraScripts = [],
   ogImage = '',
   ogType = 'website',
+  robots = '',
   bodyHtml,
 }) {
   const basePath = siteConfig.basePath || '';
@@ -102,7 +103,7 @@ export function renderLayout({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(fullTitle)}</title>
-  <meta name="description" content="${escapeHtml(metaDesc)}">
+  <meta name="description" content="${escapeHtml(metaDesc)}">${robots ? `\n  <meta name="robots" content="${escapeHtml(robots)}">` : ''}
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:type" content="${escapeHtml(ogType)}">

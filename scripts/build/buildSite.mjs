@@ -1546,6 +1546,7 @@ export function buildStaticSite(options = {}) {
         siteConfig,
         title: 'صفحه یافت نشد (۴۰۴)',
         canonicalPath: '/404.html',
+        robots: 'noindex, nofollow',
         bodyHtml: `
           <section class="section">
             <div class="container prose-container">
