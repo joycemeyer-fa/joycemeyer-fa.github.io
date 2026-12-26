@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `bc22afe` – docs: link mcp/README.md and MCP_INTEGRATION.md in README
 - `b5864cc` – fix(mcp): use stateless StreamableHTTP in httpHandler and test initialize flow
 - `49854aa` – docs(mcp): add cloud platform table with official URLs to mcp/README
 - `a22a454` – feat(mcp): add Cloudflare Workers WebStandard adapter, wrangler.toml, and docs
