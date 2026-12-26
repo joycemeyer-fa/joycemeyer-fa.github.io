@@ -727,7 +727,7 @@ export function buildStaticSite(options = {}) {
               <div class="notice-box" style="margin-top:1.75rem;">
                 <strong>منبع و حق نشر:</strong>
                 <p style="margin:0.35rem 0 0.65rem;">${escapeHtml(item.copyright_notice_fa || 'منبع اصلی: Joyce Meyer Ministries Farsi')}</p>
-                <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+                <div class="source-actions">
                   ${item.devotional_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(item.devotional_url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده تأمل در وب‌سایت اصلی</a>` : ''}
                   ${item.external_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(item.external_url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده در یوتیوب</a>` : ''}
                 </div>

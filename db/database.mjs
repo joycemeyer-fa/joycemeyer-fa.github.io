@@ -184,7 +184,7 @@ export function seedReferenceData(db) {
     'Joyce Meyer Ministries Farsi',
     'Farsi devotionals & community posts archive with source attribution',
     'approved',
-    'منبع اصلی: Joyce Meyer Ministries Farsi (tv.joycemeyer.org/farsi) — بازنشر آرشیوی با ذکر منبع و لینک اصلی.',
+    'منبع اصلی: Joyce Meyer Ministries Farsi (tv.joycemeyer.org/farsi) - بازنشر آرشیوی با ذکر منبع و لینک اصلی.',
     'https://tv.joycemeyer.org/farsi/',
     now,
     now
