@@ -141,7 +141,12 @@ export function autoCorrectPersianText(input) {
     .replace(
       /(?<![\p{L}\p{N}\u200C])به‌روز(?=$|[\s\u00A0)»"'،؛:.!?-]|رسانی|شده|سازی|ترین|ی|ها)/gu,
       'بروز'
-    );
+    )
+    .replace(/(?<![\p{L}\u200C])(ن?م)[ \t]+ی([\p{L}]{2,})/gu, '$1ی$2')
+    .replace(/(?<![\p{L}\u200C])عیسای[ \t]+مسیح(?![\p{L}\u200C])/gu, 'عیسی مسیح')
+    .replace(/(?<![\p{L}\u200C])اعتماد[ \t]*ب[ \t]*ه[ \t]*نفس(?![\p{L}\u200C])/gu, 'اعتماد به نفس')
+    .replace(/(?<![\p{L}\u200C])ب[ \t]+هنفس(?![\p{L}\u200C])/gu, 'به نفس')
+    .replace(/(?<![\p{L}\u200C])خو[ \t]+د(باوری|آگاهی|سازی|ش|تان|شان)(?![\p{L}\u200C])/gu, 'خود$1');
   return fixReversedParentheses(normalized)
     .replace(/«[ \t]+/g, '«')
     .replace(/[ \t]+»/g, '»')

@@ -228,6 +228,10 @@ test('Persian auto-correction fixes به‌روز while preserving بهروز an
     'بهروز روزبه‌روز در ایمان رشد می‌کند'
   );
   assert.equal(autoCorrectPersianText('سلامتي و كتاب'), 'سلامتی و کتاب');
+  assert.equal(
+    autoCorrectPersianText('ما م یدانیم که عیسای مسیح قدرت م یدهد نه اعتمادب هنفس یا ب هنفس و خو دباوری'),
+    'ما میدانیم که عیسی مسیح قدرت میدهد نه اعتماد به نفس یا به نفس و خودباوری'
+  );
 });
 
 test('ShortLink security and deterministic Base62 generation', () => {
