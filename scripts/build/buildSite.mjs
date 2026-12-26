@@ -543,7 +543,7 @@ export function buildStaticSite(options = {}) {
               <div class="section-header">
                 <div>
                   <h1 class="section-title">${escapeHtml(title)}</h1>
-                  <p class="section-subtitle">${escapeHtml(subtitle)} — مجموعاً ${toPersianDigits(items.length)} مورد (صفحه ${toPersianDigits(page)} از ${toPersianDigits(totalPages)})</p>
+                  <p class="section-subtitle">${escapeHtml(subtitle)} - مجموعاً ${toPersianDigits(items.length)} مورد (صفحه ${toPersianDigits(page)} از ${toPersianDigits(totalPages)})</p>
                 </div>
               </div>
               ${
@@ -1550,7 +1550,7 @@ export function buildStaticSite(options = {}) {
           <section class="section">
             <div class="container prose-container">
               <div class="empty-state">
-                <h1 style="margin:0 0 0.6rem;font-size:2rem;">۴۰۴ — صفحه مورد نظر یافت نشد</h1>
+                <h1 style="margin:0 0 0.6rem;font-size:2rem;">۴۰۴ - صفحه مورد نظر یافت نشد</h1>
                 <p style="margin:0 0 1.25rem;">ممکن است آدرس تغییر کرده باشد یا صفحه حذف شده باشد.</p>
                 <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
                   <a class="btn btn-primary" href="${withBase(basePath, '/')}">بازگشت به صفحه اصلی</a>
@@ -1831,7 +1831,7 @@ export function buildStaticSite(options = {}) {
                 ${apiEndpoints
                   .map(
                     (e) =>
-                      `<option value="${escapeHtml(e.path)}">${escapeHtml(e.path)} — ${escapeHtml(e.label)}</option>`
+                      `<option value="${escapeHtml(e.path)}">${escapeHtml(e.path)} - ${escapeHtml(e.label)}</option>`
                   )
                   .join('')}
               </select>
@@ -1894,7 +1894,7 @@ export function buildStaticSite(options = {}) {
             examples: buildMultiLangExamples('https://joycemeyer-fa.github.io'),
           })}
 
-          ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
+          ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> - نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
 
               <div class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
@@ -1941,7 +1941,7 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-          ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> — دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
+          ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> - دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
@@ -2137,8 +2137,8 @@ export function buildStaticSite(options = {}) {
               ${renderMcpBlock('<bdi dir="ltr">VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">OpenCode (opencode.ai)</bdi>', 'opencode.json / ~/.config/opencode/opencode.json', 'opencode', mcpOpenCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">OpenAI Codex CLI</bdi>', '.codex/config.toml', 'openai', mcpCodexConfig, 'toml')}
-              ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], '# Clone repository, install MCP dependencies, run tests, and start server\ngit clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
-              ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت برای <bdi dir="ltr">ChatGPT / Claude Web</bdi>', 'mcp/src/transports/http.mjs', 'openai', 'PORT=8787 MCP_BEARER_TOKEN="your-secret-token" npm --prefix mcp run start:http\n\n# Endpoint: http://127.0.0.1:8787/mcp\n# Header:   Authorization: Bearer your-secret-token', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> - نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], '# Clone repository, install MCP dependencies, run tests, and start server\ngit clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> - اجرای ریموت برای <bdi dir="ltr">ChatGPT / Claude Web</bdi>', 'mcp/src/transports/http.mjs', 'openai', 'PORT=8787 MCP_BEARER_TOKEN="your-secret-token" npm --prefix mcp run start:http\n\n# Endpoint: http://127.0.0.1:8787/mcp\n# Header:   Authorization: Bearer your-secret-token', 'bash')}
 
               <div class="notice-box" style="margin-bottom:1.25rem;">
                 <strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»
@@ -2268,7 +2268,7 @@ export function buildStaticSite(options = {}) {
               })}
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> — نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> - نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
 
               <div id="batch-parallel" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
@@ -2315,7 +2315,7 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> — دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> - دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
@@ -2362,12 +2362,12 @@ export function buildStaticSite(options = {}) {
                 <div class="notice-box" style="margin:0;"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</div>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> — نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], '# Clone repository, install MCP dependencies, run tests, and start server\ngit clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> - نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], '# Clone repository, install MCP dependencies, run tests, and start server\ngit clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · Antigravity · Claude Code · Cursor · Gemini CLI · T3 Code</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / settings.json', ['antigravity', 'claude', 'cursor', 'gemini', 't3code'], mcpStdioConfig)}
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · OpenCode (opencode.ai)</bdi>', 'opencode.json', 'opencode', mcpOpenCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
-              ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> — نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
-              ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> — اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> - نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
+              ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> - اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
 
               <div id="schemas-caching" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۳. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش و کدهای وضعیت</h2>
@@ -2394,7 +2394,7 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Response Schema</bdi> — نمونه ساختار <bdi dir="ltr">daily.json</bdi>', '/api/v1/daily.json', 'code', '{\n  "verses": {\n    "_fallback": {\n      "refKey": "JHN.3.16",\n      "displayLocal": "یوحنا ۳:۱۶",\n      "bibleUrl": "https://www.bible.com/fa/bible/..."\n    }\n  }\n}', 'json')}
+              ${renderMcpBlock('<bdi dir="ltr">Response Schema</bdi> - نمونه ساختار <bdi dir="ltr">daily.json</bdi>', '/api/v1/daily.json', 'code', '{\n  "verses": {\n    "_fallback": {\n      "refKey": "JHN.3.16",\n      "displayLocal": "یوحنا ۳:۱۶",\n      "bibleUrl": "https://www.bible.com/fa/bible/..."\n    }\n  }\n}', 'json')}
 
               <div id="mcp-tools-tests" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۴. ابزارهای <bdi dir="ltr">MCP</bdi> و اجرای تست‌ها</h2>
@@ -2419,7 +2419,7 @@ export function buildStaticSite(options = {}) {
                 </table>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> — اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test', 'code', '# Run full test suite including 126 code examples (14 languages x 9 scenarios)\nnpm test\n\n# Run only the docs examples test\nnode --test tests/docsExamples.test.mjs\n\n# Test MCP server and rebuild static site\ncd mcp && npm test && cd .. && npm run build', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> - اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test', 'code', '# Run full test suite including 126 code examples (14 languages x 9 scenarios)\nnpm test\n\n# Run only the docs examples test\nnode --test tests/docsExamples.test.mjs\n\n# Test MCP server and rebuild static site\ncd mcp && npm test && cd .. && npm run build', 'bash')}
 
               <div id="dev-notes" class="prose-card" style="margin-bottom:1.25rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>

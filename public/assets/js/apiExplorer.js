@@ -91,7 +91,7 @@
         };
         const preview =
           formatted.length > 28000
-            ? `${formatted.slice(0, 28000)}\n\n... [نمایش خلاصه‌شده — برای دریافت کامل از دکمه «کپی JSON» یا URL مستقیم استفاده کنید]`
+            ? `${formatted.slice(0, 28000)}\n\n... [نمایش خلاصه‌شده - برای دریافت کامل از دکمه «کپی JSON» یا URL مستقیم استفاده کنید]`
             : formatted;
         outputEl.innerHTML = highlightJson(preview);
         outputEl.scrollTop = 0;

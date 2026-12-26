@@ -157,6 +157,8 @@ export function autoCorrectPersianText(input) {
     .replace(/([،؛؟!])([^\s\d\n"»\).،؛:!؟?])/g, '$1 $2')
     .replace(/(\p{L})\.(\p{L})/gu, '$1. $2')
     .replace(/([^\s(«])\(/g, '$1 (')
+    .replace(/&mdash;/gi, ' - ')
+    .replace(/[ \t]*—[ \t]*/g, ' - ')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
 }

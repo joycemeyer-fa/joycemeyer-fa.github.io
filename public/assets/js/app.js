@@ -778,7 +778,7 @@
             </div>
             <div>${paragraphs}</div>
             <div class="notice-box">
-              منبع اصلی: Joyce Meyer Ministries Farsi — این وب‌سایت یک آرشیو مستقل است.
+              منبع اصلی: Joyce Meyer Ministries Farsi - این وب‌سایت یک آرشیو مستقل است.
             </div>
           `,
           footerHtml: `
