@@ -54,6 +54,7 @@ joycemeyer-fa.github.io/
 │   ├── assets/js/search.js        # Client-side Persian search, filters, sort, pagination
 │   └── assets/js/bible.js         # Translation selector persistence & interactive Bible navigator
 ├── tests/                         # Native node:test unit, integration, security & build tests
+├── mcp/                           # Standalone 9-tool MCP server (stdio, Vercel, Cloudflare Workers & Cloud PaaS)
 ├── data/                          # Generated build-time SQLite DB & persistent daily history
 └── dist/                          # GitHub Pages deploy artifact (gitignored)
 ```
