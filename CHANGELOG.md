@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `c90a5e7` – fix(api): unify initial Loading... text and sync custom select on quick endpoint click
 - `4b5be4e` – style(search): move category tag to card-meta and make View button full-width
 - `df44eaf` – feat(ui): style all select dropdowns with themed custom select and inner scroll
 - `12c09ed` – style(search): move live-search scrollbar into inner wrapper like modals
