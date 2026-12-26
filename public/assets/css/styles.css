@@ -668,6 +668,9 @@ main {
   max-width: 100%;
   max-height: 55vh;
   max-height: min(55dvh, 55vh);
+}
+
+.mobile-search-form .live-search-dropdown-inner {
   padding-inline-end: 0.35rem;
 }
 
@@ -1452,13 +1455,7 @@ main {
   width: 100%;
   min-width: min(360px, 88vw);
   max-height: 410px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-  scrollbar-gutter: stable;
+  overflow: hidden;
   z-index: 1150;
   background: color-mix(in srgb, var(--bg-elevated) 97%, transparent);
   backdrop-filter: blur(16px);
@@ -1466,6 +1463,21 @@ main {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.live-search-dropdown-inner {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-gutter: stable;
   padding: 0.45rem;
   display: flex;
   flex-direction: column;
