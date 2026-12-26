@@ -17,7 +17,7 @@ Uses Node.js's built-in test runner (`node --test tests/*.test.mjs`) with zero e
    - Static build verification (`lang="fa" dir="rtl"`, `404.html`, `sitemap.xml`, `robots.txt`, `.nojekyll`, JSON bundles, zero `/admin` routes, zero unconsented `youtube.com/embed` iframes)
 6. **14-Language Docs & MCP Verification (`tests/docsExamples.test.mjs`, `mcp/tests/tools.test.mjs`):**
    - Validates all 9 API scenarios × 14 programming languages (126 panels), `buildMultiEndpointCurlExamples`, and `renderMultiLangExplorer` (`10/10` site tests passing).
-   - Validates all 9 MCP tool registrations and local JSON reads (`npm --prefix mcp test`: `2/2` passing).
+   - Validates all 9 MCP tool registrations, local JSON reads, Vercel/HTTP handler, and Cloudflare Worker `initialize` flow (`npm --prefix mcp test`: `4/4` passing).
 
 ## 3. Local Manual & Browser Testing Checklist
 Before pushing to GitHub Pages, run `npm run preview` and verify:

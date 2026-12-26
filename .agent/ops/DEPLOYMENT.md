@@ -24,3 +24,10 @@ npm run preview
 - `.github/workflows/sync-and-deploy.yml` runs on schedule every 6 hours (`12 0,6,12,18 * * *`), `repository_dispatch` (`content-updated`), `workflow_dispatch`, and `push` to `main`.
 - If upstream checkout, sync, build, or `npm test` fails, the `deploy` job is skipped automatically so the live GitHub Pages site remains untouched.
 - Every successful build archives `data/joycemeyer.sqlite` as a 30-day GitHub Actions artifact.
+
+## 4. Standalone MCP Server Deployment (`mcp/`)
+The standalone `mcp/` package (`joycemeyer-fa-mcp`) can be deployed independently from GitHub Pages:
+- **Vercel:** Set Root Directory to `mcp` (`mcp/api/mcp.mjs` + `mcp/vercel.json` expose `/mcp` and `/health`).
+- **Cloudflare Workers:** Deploy from `mcp/` with `npx wrangler deploy` (`mcp/src/transports/worker.mjs` + `mcp/wrangler.toml`).
+- **Node.js / Container PaaS (Fly.io, Render, Railway, Koyeb, Northflank, DigitalOcean App Platform, Heroku, Zeabur, Back4App Containers):** Set Root Directory to `mcp` and run `npm run start:http` (`mcp/Procfile`, binds `0.0.0.0:$PORT`).
+- Full details and platform links: [`mcp/README.md`](../../mcp/README.md).
