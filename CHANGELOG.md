@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `52a95eb` – docs: add Vercel and Cloud PaaS badges to README and mcp/README
 - `64a1194` – feat(mcp): add Vercel serverless handler and PaaS HTTP deployment support
 - `e80d452` – chore(resources): omit subtitles from resource cards
 - `02378a2` – chore(resources): replace repeated boilerplate subtitles with clean badges

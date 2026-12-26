@@ -4,6 +4,7 @@
 
 ## 2026-12-26
 
+- docs: add Vercel and Cloud PaaS badges to README and mcp/README (`52a95eb`)
 - feat(mcp): add Vercel serverless handler and PaaS HTTP deployment support (`64a1194`)
 
 ## 2026-12-25
