@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `a9db374` – style(mobile): stack .card-actions and .verse-actions full-width with equal height
 - `49aafda` – docs: include mcp/ in ARCHITECTURE.md directory layout
 - `d868d15` – docs: remove duplicate bullet points below README documentation table
 - `1af9c1c` – docs: polish README and mcp/README layout, tables, and quick navigation
