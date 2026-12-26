@@ -15,7 +15,7 @@ GitHub Pages (`*.github.io`) serves **purely static files** and cannot execute s
 2. **Executable MCP Server (`mcp/` — `joycemeyer-fa-mcp`, Local `stdio` + Optional Remote `Streamable HTTP`):**
    - Reads either local SQLite/repos (`stdio`) or public `https://joycemeyer-{fa,de,en}.github.io/api/v1/*.json` endpoints.
    - Local `stdio` works across **Google Antigravity, Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Cursor, and VS Code (GitHub Copilot)**.
-   - Remote `Streamable HTTP` (`/mcp`, e.g., on Cloudflare Workers / Node host with HTTPS + OAuth 2.1) enables **ChatGPT Connectors** and **Claude Web Connectors** as well as shared multi-agent access.
+   - Remote `Streamable HTTP` (`/mcp` & `/health`, optional `MCP_BEARER_TOKEN` + CORS) supports **Vercel** (`mcp/api/mcp.mjs` + `mcp/vercel.json`), **Cloudflare Workers** (`mcp/src/transports/worker.mjs` + `mcp/wrangler.toml` via `WebStandardStreamableHTTPServerTransport`), and **Node.js/Container PaaS** (`mcp/src/transports/http.mjs` + `mcp/Procfile` on `0.0.0.0:$PORT`), enabling **ChatGPT Connectors**, **Claude Web Connectors**, and shared multi-agent access.
 
 ---
 

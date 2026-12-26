@@ -10,6 +10,7 @@
 [![OpenAPI](https://img.shields.io/badge/OPENAPI-3.1-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)](https://joycemeyer-fa.github.io/api/)
 [![MCP](https://img.shields.io/badge/MCP-STDIO%20%7C%20HTTP-6E40C9?style=for-the-badge)](https://joycemeyer-fa.github.io/mcp/)
 [![Vercel](https://img.shields.io/badge/VERCEL-SERVERLESS%20MCP-000000?style=for-the-badge&logo=vercel&logoColor=white)](./mcp/README.md#cloud-deployment-standalone)
+[![Cloudflare Workers](https://img.shields.io/badge/CLOUDFLARE%20WORKERS-MCP-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white)](./mcp/README.md#cloud-deployment-standalone)
 [![Cloud PaaS](https://img.shields.io/badge/CLOUD%20PAAS-HTTP%20%2F%20PROCFILE-0EA5E9?style=for-the-badge)](./mcp/README.md#cloud-deployment-standalone)
 
 Automated, zero-dependency, Persian-language (`fa`, RTL) static web platform for GitHub Pages (`*.github.io`).  

@@ -7,6 +7,7 @@
 [![Zod](https://img.shields.io/badge/ZOD-3.24-3E67B1?style=for-the-badge&logo=zod&logoColor=white)](#)
 [![Transports](https://img.shields.io/badge/TRANSPORTS-STDIO%20%7C%20HTTP-0078D4?style=for-the-badge)](#)
 [![Vercel](https://img.shields.io/badge/VERCEL-SERVERLESS-000000?style=for-the-badge&logo=vercel&logoColor=white)](#cloud-deployment-standalone)
+[![Cloudflare Workers](https://img.shields.io/badge/CLOUDFLARE%20WORKERS-READY-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white)](#cloud-deployment-standalone)
 [![Fly.io](https://img.shields.io/badge/FLY.IO-READY-7B3FE4?style=for-the-badge&logo=flydotio&logoColor=white)](#cloud-deployment-standalone)
 [![Render](https://img.shields.io/badge/RENDER-READY-46E3B7?style=for-the-badge&logo=render&logoColor=black)](#cloud-deployment-standalone)
 [![Railway](https://img.shields.io/badge/RAILWAY-READY-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](#cloud-deployment-standalone)
@@ -37,7 +38,7 @@ Each project's `mcp/` directory can be deployed independently:
 
 - **Vercel (Hobby / Pro):** Import the repository, set **Root Directory** to `mcp`, and deploy (`api/mcp.mjs` + `vercel.json` expose `/mcp` and `/health` in stateless Streamable HTTP mode). Optionally set `MCP_BEARER_TOKEN`.
 - **Node.js / Container PaaS (Fly.io, Render, Railway, Koyeb, Northflank, DigitalOcean App Platform, Heroku, Zeabur, Back4App Containers):** Set **Root Directory** to `mcp`, start command `npm run start:http` (or use `Procfile`), and Node.js `>= 22`. The server binds to `0.0.0.0:$PORT` and exposes `/mcp` and `/health`.
-- **Cloudflare Workers:** Uses Web Standard `fetch()` rather than `node:http`; would require a thin `WebStandardStreamableHTTPServerTransport` adapter instead of `node:http`.
+- **Cloudflare Workers:** Ready out of the box via `src/transports/worker.mjs` (`WebStandardStreamableHTTPServerTransport`) and `wrangler.toml` (`npx wrangler deploy` inside `mcp/`). Optionally set `MCP_BEARER_TOKEN` via `wrangler secret put MCP_BEARER_TOKEN`.
 
 ## Tools (9)
 

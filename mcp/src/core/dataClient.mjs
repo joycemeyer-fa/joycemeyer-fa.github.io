@@ -2,8 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '../../..');
+let REPO_ROOT = '';
+try {
+  if (import.meta.url?.startsWith('file:')) {
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    REPO_ROOT = path.resolve(__dirname, '../../..');
+  }
+} catch {
+  REPO_ROOT = '';
+}
 
 export const SITE_URL = 'https://joycemeyer-fa.github.io';
 
@@ -21,11 +28,17 @@ export async function fetchSiteJson(apiPath) {
     return hit.data;
   }
 
-  const localDistFile = path.join(REPO_ROOT, 'dist', 'api', 'v1', cleanPath);
-  if (fs.existsSync(localDistFile)) {
-    const data = JSON.parse(fs.readFileSync(localDistFile, 'utf8'));
-    cache.set(cleanPath, { ts: Date.now(), data });
-    return data;
+  if (REPO_ROOT) {
+    try {
+      const localDistFile = path.join(REPO_ROOT, 'dist', 'api', 'v1', cleanPath);
+      if (fs.existsSync(localDistFile)) {
+        const data = JSON.parse(fs.readFileSync(localDistFile, 'utf8'));
+        cache.set(cleanPath, { ts: Date.now(), data });
+        return data;
+      }
+    } catch {
+      // Fallback to live HTTPS fetch in edge runtimes (e.g. Cloudflare Workers)
+    }
   }
 
   const url = `${SITE_URL}/api/v1/${cleanPath}`;

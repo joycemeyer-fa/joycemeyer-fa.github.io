@@ -1,0 +1,4 @@
+name = "joycemeyer-fa-mcp"
+main = "src/transports/worker.mjs"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]

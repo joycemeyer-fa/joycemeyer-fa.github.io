@@ -4,6 +4,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerJoyceMeyerTools } from '../src/core/tools.mjs';
 import { fetchSiteJson } from '../src/core/dataClient.mjs';
 import vercelHandler from '../api/mcp.mjs';
+import workerHandler from '../src/transports/worker.mjs';
 
 function createMockRes() {
   return {
@@ -43,4 +44,14 @@ test('Vercel/HTTP handler serves health check and 404 on unknown paths', async (
   const notFoundRes = createMockRes();
   await vercelHandler({ method: 'GET', url: '/unknown', headers: {} }, notFoundRes);
   assert.equal(notFoundRes.statusCode, 404);
+});
+
+test('Cloudflare Worker handler serves health check and 404 on unknown paths', async () => {
+  const healthRes = await workerHandler.fetch(new Request('https://example.com/health'));
+  assert.equal(healthRes.status, 200);
+  const body = await healthRes.json();
+  assert.equal(body.server, 'joycemeyer-fa-mcp');
+
+  const notFoundRes = await workerHandler.fetch(new Request('https://example.com/unknown'));
+  assert.equal(notFoundRes.status, 404);
 });
