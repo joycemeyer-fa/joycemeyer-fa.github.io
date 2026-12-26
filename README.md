@@ -13,6 +13,8 @@
 [![Cloudflare Workers](https://img.shields.io/badge/CLOUDFLARE%20WORKERS-MCP-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white)](./mcp/README.md#cloud-deployment-standalone)
 [![Cloud PaaS](https://img.shields.io/badge/CLOUD%20PAAS-HTTP%20%2F%20PROCFILE-0EA5E9?style=for-the-badge)](./mcp/README.md#cloud-deployment-standalone)
 
+[Live Site](https://joycemeyer-fa.github.io/) · [Public API](https://joycemeyer-fa.github.io/api/) · [Developer Docs](https://joycemeyer-fa.github.io/docs/) · [MCP Setup Hub](https://joycemeyer-fa.github.io/mcp/) · [MCP Server (`mcp/`)](./mcp/README.md) · [Changelog](./CHANGELOG.md)
+
 Automated, zero-dependency, Persian-language (`fa`, RTL) static web platform for GitHub Pages (`*.github.io`).  
 All content is synchronized automatically from [`amirargani/JoyceMeyer`](https://github.com/amirargani/JoyceMeyer) into a build-time SQLite database (`node:sqlite` + FTS5) and compiled into fast static HTML pages — **with no admin dashboard and no always-on backend server**.
 
@@ -90,20 +92,25 @@ This repository is deployed automatically to **`https://joycemeyer-fa.github.io/
 
 ---
 
-## Project Documentation (`.agent/`)
+## Project Documentation (`.agent/` &amp; `mcp/`)
 
-All engineering, architecture, database, copyright, testing, and deployment docs live in English under [`.agent/`](./.agent/):
-- [`.agent/PLAN.md`](./.agent/PLAN.md) — Master development plan
-- [`.agent/TASKS.md`](./.agent/TASKS.md) — 13-phase task checklist
-- [`.agent/architecture/ARCHITECTURE.md`](./.agent/architecture/ARCHITECTURE.md) — Static Site Generator architecture
-- [`.agent/architecture/DATABASE.md`](./.agent/architecture/DATABASE.md) — Build-time SQLite & FTS5 schema
-- [`.agent/architecture/DESIGN_SYSTEM.md`](./.agent/architecture/DESIGN_SYSTEM.md) — Persian RTL design tokens & components
-- [`.agent/specs/BIBLE_AND_COPYRIGHT.md`](./.agent/specs/BIBLE_AND_COPYRIGHT.md) — `NMV`/`PCB`/`TPV` licensing & copyright governance
-- [`.agent/specs/SECURITY_AND_PRIVACY.md`](./.agent/specs/SECURITY_AND_PRIVACY.md) — CSP, XSS/SQLi protection, Cookie Consent
-- [`.agent/specs/SEO_AND_PERFORMANCE.md`](./.agent/specs/SEO_AND_PERFORMANCE.md) — Persian SEO, JSON-LD, Core Web Vitals
-- [`.agent/specs/PUBLIC_API.md`](./.agent/specs/PUBLIC_API.md) — Public static JSON API `v1` & OpenAPI 3.1 specification
-- [`.agent/specs/MCP_INTEGRATION.md`](./.agent/specs/MCP_INTEGRATION.md) — Model Context Protocol (MCP) architecture & client matrix
-- [`mcp/README.md`](./mcp/README.md) — Standalone 9-tool MCP server (`stdio`, Vercel, Cloudflare Workers & Cloud PaaS)
-- [`.agent/ops/AUTOMATION.md`](./.agent/ops/AUTOMATION.md) — Sync pipeline & GitHub Actions workflows
+All engineering, architecture, database, copyright, testing, and deployment docs live under [`.agent/`](./.agent/) and [`mcp/`](./mcp/README.md):
+
+| Document | Scope |
+| :--- | :--- |
+| [`.agent/PLAN.md`](./.agent/PLAN.md) | Master development plan |
+| [`.agent/TASKS.md`](./.agent/TASKS.md) | Phase-by-phase task checklist |
+| [`.agent/architecture/ARCHITECTURE.md`](./.agent/architecture/ARCHITECTURE.md) | Static Site Generator architecture |
+| [`.agent/architecture/DATABASE.md`](./.agent/architecture/DATABASE.md) | Build-time SQLite &amp; FTS5 schema |
+| [`.agent/architecture/DESIGN_SYSTEM.md`](./.agent/architecture/DESIGN_SYSTEM.md) | Persian RTL design tokens &amp; components |
+| [`.agent/specs/BIBLE_AND_COPYRIGHT.md`](./.agent/specs/BIBLE_AND_COPYRIGHT.md) | `NMV`/`PCB`/`TPV` licensing &amp; copyright governance |
+| [`.agent/specs/SECURITY_AND_PRIVACY.md`](./.agent/specs/SECURITY_AND_PRIVACY.md) | CSP, XSS/SQLi protection, Cookie Consent |
+| [`.agent/specs/SEO_AND_PERFORMANCE.md`](./.agent/specs/SEO_AND_PERFORMANCE.md) | Persian SEO, JSON-LD, Core Web Vitals |
+| [`.agent/specs/PUBLIC_API.md`](./.agent/specs/PUBLIC_API.md) | Public static JSON API `v1` &amp; OpenAPI 3.1 specification |
+| [`.agent/specs/MCP_INTEGRATION.md`](./.agent/specs/MCP_INTEGRATION.md) | Model Context Protocol (MCP) architecture &amp; client matrix |
+| [`mcp/README.md`](./mcp/README.md) | Standalone 9-tool MCP server (`stdio`, Vercel, Cloudflare Workers &amp; Cloud PaaS) |
+| [`.agent/ops/AUTOMATION.md`](./.agent/ops/AUTOMATION.md) | Sync pipeline &amp; GitHub Actions workflows |
+| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`10/10` site + `4/4` MCP) &amp; manual QA guide |
+| [`.agent/ops/DEPLOYMENT.md`](./.agent/ops/DEPLOYMENT.md) | GitHub Pages &amp; standalone MCP cloud deployment |
 - [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) — Automated & manual QA guide
 - [`.agent/ops/DEPLOYMENT.md`](./.agent/ops/DEPLOYMENT.md) — GitHub Pages & Secrets setup
