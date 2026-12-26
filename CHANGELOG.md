@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `cfbedfe` – docs(testing): document Persian auto-correction test coverage in TESTING.md
 - `d530b16` – fix(i18n): normalize به واسطهٔ/ۀ to به واسطه in Persian auto-correction
 - `66e0d99` – fix(i18n): add Persian auto-correction for shifted spaces and Jesus/self-confidence forms
 - `23203c1` – feat(seo): add noindex, nofollow to 404.html and document in SEO spec
