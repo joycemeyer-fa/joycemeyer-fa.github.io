@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `07b5ef7` – style(cards): place category badge-neutral consistently on second row in card-meta
 - `4722054` – fix: replace em-dash (—) with hyphen (-) in UI and Persian auto-correction
 - `c90a5e7` – fix(api): unify initial Loading... text and sync custom select on quick endpoint click
 - `4b5be4e` – style(search): move category tag to card-meta and make View button full-width
