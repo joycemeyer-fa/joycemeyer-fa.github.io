@@ -2581,8 +2581,8 @@ main {
     gap: 0.15rem;
   }
 
-  .share-shortlink-box,
-  .share-buttons {
+  .share-actions-row > .share-shortlink-box,
+  .share-actions-row > .share-buttons {
     display: contents;
   }
 
