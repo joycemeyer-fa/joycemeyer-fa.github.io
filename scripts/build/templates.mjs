@@ -436,24 +436,31 @@ export function renderShareBar({ title, shortUrl }) {
   const encMailBody = encodeURIComponent(`${title || ''}\n\n${shortUrl}`.trim());
 
   return `
-    <section class="share-bar" aria-label="اشتراک‌گذاری در شبکه‌های اجتماعی">
-      <div class="share-bar-header">
-        <span class="share-bar-label">${renderIcon('share', 16)} <span>اشتراک‌گذاری و لینک کوتاه</span></span>
+    <div class="share-cards-grid">
+      <section class="share-bar" aria-label="لینک کوتاه">
+        <div class="share-bar-header">
+          <span class="share-bar-label">${renderIcon('copy', 16)} <span>لینک کوتاه</span></span>
+        </div>
         <div class="share-shortlink-box">
           <code class="share-short-url" dir="ltr">${escapeHtml(shortUrl)}</code>
           <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(shortUrl)}">${renderIcon('copy', 14)} کپی لینک</button>
+        </div>
+      </section>
+      <section class="share-bar" aria-label="اشتراک‌گذاری در شبکه‌های اجتماعی">
+        <div class="share-bar-header">
+          <span class="share-bar-label">${renderIcon('share', 16)} <span>اشتراک‌گذاری</span></span>
           <button type="button" class="btn btn-primary btn-sm" data-native-share data-share-title="${escapeHtml(title || '')}" data-share-url="${escapeHtml(shortUrl)}" hidden>${renderIcon('share', 14)} اشتراک</button>
         </div>
-      </div>
-      <div class="share-buttons">
-        <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">${renderIcon('facebook', 18)}</a>
-        <a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">${renderIcon('linkedin', 18)}</a>
-        <a class="share-btn share-x" href="https://twitter.com/intent/tweet?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">${renderIcon('x', 18)}</a>
-        <a class="share-btn share-whatsapp" href="https://wa.me/?text=${encWa}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">${renderIcon('whatsapp', 18)}</a>
-        <a class="share-btn share-telegram" href="https://t.me/share/url?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">${renderIcon('telegram', 18)}</a>
-        <a class="share-btn share-email" href="mailto:?subject=${encTitle}&amp;body=${encMailBody}" aria-label="ایمیل" title="ایمیل">${renderIcon('mail', 18)}</a>
-        <button type="button" class="share-btn share-qr" style="cursor:pointer;" data-qr-shortlink="${escapeHtml(shortUrl)}" data-qr-title="${escapeHtml(title || '')}" aria-label="کد QR" title="کد QR">${renderIcon('qrcode', 18)}</button>
-      </div>
-    </section>
+        <div class="share-buttons">
+          <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">${renderIcon('facebook', 18)}</a>
+          <a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">${renderIcon('linkedin', 18)}</a>
+          <a class="share-btn share-x" href="https://twitter.com/intent/tweet?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">${renderIcon('x', 18)}</a>
+          <a class="share-btn share-whatsapp" href="https://wa.me/?text=${encWa}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">${renderIcon('whatsapp', 18)}</a>
+          <a class="share-btn share-telegram" href="https://t.me/share/url?url=${encUrl}&amp;text=${encTitle}" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">${renderIcon('telegram', 18)}</a>
+          <a class="share-btn share-email" href="mailto:?subject=${encTitle}&amp;body=${encMailBody}" aria-label="ایمیل" title="ایمیل">${renderIcon('mail', 18)}</a>
+          <button type="button" class="share-btn share-qr" style="cursor:pointer;" data-qr-shortlink="${escapeHtml(shortUrl)}" data-qr-title="${escapeHtml(title || '')}" aria-label="کد QR" title="کد QR">${renderIcon('qrcode', 18)}</button>
+        </div>
+      </section>
+    </div>
   `;
 }
