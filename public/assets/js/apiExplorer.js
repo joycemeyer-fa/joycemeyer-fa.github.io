@@ -130,8 +130,7 @@
     document.querySelectorAll('[data-api-quick-endpoint]').forEach((btn) => {
       btn.addEventListener('click', () => {
         endpointSelect.value = btn.dataset.apiQuickEndpoint;
-        updatePreview();
-        executeRequest();
+        endpointSelect.dispatchEvent(new Event('change', { bubbles: true }));
         endpointSelect.closest('.api-console')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     });
