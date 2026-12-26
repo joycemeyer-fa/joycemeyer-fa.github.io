@@ -992,7 +992,7 @@ main {
 .card-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
+  align-items: stretch;
   gap: 0.5rem;
   padding-block-start: 0.65rem;
   border-block-start: 1px solid var(--border-subtle);
@@ -1001,6 +1001,7 @@ main {
 .verse-actions {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 0.5rem;
 }
 
@@ -1984,13 +1985,15 @@ main {
     padding: 1rem;
   }
 
-  .card-actions {
-    flex-direction: row;
+  .card-actions,
+  .verse-actions {
+    grid-template-columns: 1fr;
   }
 
-  .card-actions .btn {
-    flex: 1;
-    min-height: 40px;
+  .card-actions .btn,
+  .verse-actions .btn {
+    width: 100%;
+    min-height: 44px;
   }
 
   .filter-bar {
