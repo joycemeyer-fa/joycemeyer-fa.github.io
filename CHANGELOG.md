@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-26
 
+- `6641772` – docs: sync Directory Structure in ARCHITECTURE.md with actual files
 - `0d6fda4` – style(mobile): prevent badge/date wrapping inside live-search dropdown
 - `61b62bb` – ci: add 7-day automatic workflow run cleanup and update retention/docs
 - `a9db374` – style(mobile): stack .card-actions and .verse-actions full-width with equal height
