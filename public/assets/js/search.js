@@ -184,11 +184,21 @@
         if (totalPages <= 1) {
           paginationEl.innerHTML = '';
         } else {
+          const chevronLeft = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+          const chevronRight = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
           const buttons = [];
-          for (let p = 1; p <= Math.min(totalPages, 10); p += 1) {
+          if (page > 1) {
+            buttons.push(`<button type="button" class="page-link" data-page="${page - 1}">${chevronRight} قبلی</button>`);
+          }
+          const start = Math.max(1, page - 2);
+          const end = Math.min(totalPages, page + 2);
+          for (let p = start; p <= end; p += 1) {
             buttons.push(
               `<button type="button" class="page-link" data-page="${p}" ${p === page ? 'aria-current="page"' : ''}>${toPersianDigits(p)}</button>`
             );
+          }
+          if (page < totalPages) {
+            buttons.push(`<button type="button" class="page-link" data-page="${page + 1}">بعدی ${chevronLeft}</button>`);
           }
           paginationEl.innerHTML = buttons.join('');
           paginationEl.querySelectorAll('[data-page]').forEach((btn) => {
