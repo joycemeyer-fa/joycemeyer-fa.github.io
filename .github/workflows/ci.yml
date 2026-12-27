@@ -20,7 +20,7 @@ jobs:
           node-version: '24'
 
       - name: Run site test suite and build
-        run: npm test && npm run build
+        run: npm run db:migrate && npm test && npm run build
 
       - name: Install and test MCP server
         run: npm --prefix mcp ci && npm --prefix mcp test
