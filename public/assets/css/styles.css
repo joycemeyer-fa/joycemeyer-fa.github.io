@@ -107,6 +107,13 @@ body {
   overflow-x: clip;
 }
 
+a,
+button,
+summary,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
 html:has(body.modal-open),
 body.modal-open {
   overflow: hidden;
