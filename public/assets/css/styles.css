@@ -1760,6 +1760,68 @@ main {
   color: var(--text-secondary);
 }
 
+.error-404-state {
+  padding: 2.75rem 1.75rem;
+}
+
+.error-404-title {
+  margin: 0 0 0.75rem;
+  font-size: 2rem;
+  line-height: 1.25;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.error-404-desc {
+  margin: 0 auto 1.5rem;
+  max-width: 34rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.error-404-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1024px) {
+  .error-404-state {
+    padding: 2.25rem 1.25rem;
+  }
+
+  .error-404-title {
+    font-size: 1.65rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .error-404-state {
+    padding: 1.75rem 1rem;
+  }
+
+  .error-404-title {
+    font-size: clamp(1.1rem, 4.7vw, 1.35rem);
+    margin-bottom: 0.6rem;
+  }
+
+  .error-404-desc {
+    font-size: 0.9375rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .error-404-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .error-404-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* ==========================================================================
    Unified Modal System
    ========================================================================== */
