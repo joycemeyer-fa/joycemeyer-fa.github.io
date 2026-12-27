@@ -39,3 +39,4 @@
   - Always place `@media (max-width: 640px)` share overrides *after* base `.share-*` rules so base styles never override mobile rules.
   - Always set `font-family: inherit` on interactive `<button>` classes (`.page-link`, `.btn`) so they match `<a>` typography (`Vazirmatn`).
   - Keep `.share-bar > .share-buttons` (Official Channels) horizontal on all viewports (`display: contents` is scoped strictly to `.share-actions-row > ...`).
+  - Keep `-webkit-tap-highlight-color: transparent` on `a, button, summary, [role="button"]` (preserving `:focus-visible` outlines) and deduplicate `.source-actions` buttons when `devotional_url` and `external_url` match.
