@@ -1549,10 +1549,10 @@ export function buildStaticSite(options = {}) {
         bodyHtml: `
           <section class="section">
             <div class="container prose-container">
-              <div class="empty-state">
-                <h1 style="margin:0 0 0.6rem;font-size:2rem;">۴۰۴ - صفحه مورد نظر یافت نشد</h1>
-                <p style="margin:0 0 1.25rem;">ممکن است آدرس تغییر کرده باشد یا صفحه حذف شده باشد.</p>
-                <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+              <div class="empty-state error-404-state">
+                <h1 class="error-404-title">۴۰۴ - صفحه مورد نظر یافت نشد</h1>
+                <p class="error-404-desc">ممکن است آدرس تغییر کرده باشد یا صفحه حذف شده باشد.</p>
+                <div class="error-404-actions">
                   <a class="btn btn-primary" href="${withBase(basePath, '/')}">بازگشت به صفحه اصلی</a>
                   <a class="btn btn-secondary" href="${withBase(basePath, '/search/')}">جستجو در وب‌سایت</a>
                 </div>
