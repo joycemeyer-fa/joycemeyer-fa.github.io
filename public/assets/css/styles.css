@@ -2125,14 +2125,14 @@ main {
     inset-block-end: 1rem;
     min-width: 0;
     max-width: min(520px, calc(100vw - 2rem));
-    padding: 0.78rem 0.95rem;
-    gap: 0.65rem;
+    padding: 0.72rem 0.9rem;
+    gap: 0.6rem;
   }
 
   .cookie-toast-content {
     flex: 1;
     min-width: 0;
-    gap: 0.6rem;
+    gap: 0.55rem;
   }
 
   .cookie-toast-icon {
@@ -2141,8 +2141,8 @@ main {
   }
 
   .cookie-toast-text {
-    font-size: 0.82rem;
-    line-height: 1.42;
+    font-size: 0.78rem;
+    line-height: 1.4;
     overflow-wrap: anywhere;
   }
 
@@ -2260,27 +2260,27 @@ main {
 
   .cookie-toast {
     inset-inline: 0.75rem;
-    inset-block-end: 0.85rem;
+    inset-block-end: calc(0.85rem + env(safe-area-inset-bottom, 0px));
     min-width: 0;
     max-width: none;
-    padding: 0.72rem 0.85rem;
-    gap: 0.6rem;
+    padding: 0.62rem 0.78rem;
+    gap: 0.5rem;
   }
 
   .cookie-toast-content {
     flex: 1;
     min-width: 0;
-    gap: 0.55rem;
+    gap: 0.5rem;
   }
 
   .cookie-toast-icon {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
   }
 
   .cookie-toast-text {
-    font-size: 0.8rem;
-    line-height: 1.4;
+    font-size: 0.73rem;
+    line-height: 1.38;
   }
 
   .modal-backdrop {
