@@ -226,6 +226,28 @@ async function fetchBibleComUsfm() {
     // Fall back to Jina reader proxy when Bible.com blocks direct bot requests (403/HTTP2)
   }
 
+  // 2. Full HTML web-scraping fallback via Jina (extracts /bible/<id>/<USFM> & --reference-length <p>)
+  try {
+    const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
+      signal: AbortSignal.timeout(15000),
+      cache: 'no-store',
+      headers: {
+        'X-No-Cache': 'true',
+        'X-Return-Format': 'html',
+        'Cache-Control': 'no-cache',
+      },
+    });
+    if (res.ok) {
+      const html = await res.text();
+      const pageDateIso = parseEnglishMonthDate(html);
+      const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
+      if (m) return { usfmPath: m[1], pageDateIso };
+    }
+  } catch {
+    // Continue to Markdown reader fallback
+  }
+
+  // 3. Markdown reader fallback via Jina
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
