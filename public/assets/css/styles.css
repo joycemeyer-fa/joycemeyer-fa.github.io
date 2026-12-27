@@ -1722,6 +1722,8 @@ main {
 }
 
 .page-link {
+  font-family: inherit;
+  cursor: pointer;
   min-width: 40px;
   height: 40px;
   padding-inline: 0.75rem;
