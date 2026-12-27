@@ -197,9 +197,12 @@ export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', referenceDa
 }
 
 function parseEnglishMonthDate(text) {
-  const m = text.match(
-    /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(\d{4})\b/i
+  const dateRe =
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(\d{4})\b/i;
+  const nearVotd = text.match(
+    new RegExp(`Verse of the Day[\\s\\S]{0,400}?${dateRe.source}`, 'i')
   );
+  const m = nearVotd || text.match(dateRe);
   if (!m) return null;
   const parsed = new Date(`${m[1]} ${m[2]}, ${m[3]} UTC`);
   if (Number.isNaN(parsed.getTime())) return null;
