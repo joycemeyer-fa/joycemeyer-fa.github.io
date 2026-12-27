@@ -162,59 +162,48 @@ export function updateDailyHighlights(db, timezone = 'Asia/Tehran', referenceDat
  * @param {string} [timezone]
  * @param {Date} [referenceDate]
  */
+const SHARED_VOTD_FALLBACK_POOL = [
+  'PHP.4.6-7', 'PRO.3.5-6', 'JER.29.11', 'ISA.41.10', 'PSA.23.1',
+  'ROM.8.28', 'JOS.1.9', 'MAT.11.28', '2CO.5.7', '1PE.5.7',
+  'PSA.46.1', 'ISA.40.31', 'ROM.15.13', 'PHP.4.13', 'HEB.11.1',
+  'PSA.119.105', 'GAL.5.22-23', 'EPH.2.8', '1CO.16.14', 'MIC.6.8',
+  'PSA.27.1', 'PRO.16.3', 'MAT.6.33', 'ROM.12.2', 'COL.3.23',
+  'JAS.1.5', '1JN.4.19', 'PSA.37.4', 'ISA.26.3', '2TI.1.7',
+  'HEB.13.8',
+];
+
 export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', referenceDate = new Date()) {
-  for (const [histDate, histUsfm] of Object.entries(readVotdHistory())) {
+  const history = readVotdHistory();
+  for (const [histDate, histUsfm] of Object.entries(history)) {
     upsertVotdEntry(db, histDate, histUsfm, timezone);
   }
 
-  const eligible = db
-    .prepare(`
-      SELECT br.id
-      FROM bible_references br
-      INNER JOIN content_bible_references cbr ON cbr.bible_reference_id = br.id
-      GROUP BY br.id
-      ORDER BY br.id ASC
-    `)
-    .all()
-    .map((r) => r.id);
-
-  if (eligible.length === 0) return [];
-
-  const getExisting = db.prepare('SELECT bible_reference_id FROM daily_bible_verses WHERE verse_date = ?');
-  const getRecent = db.prepare(
-    'SELECT bible_reference_id FROM daily_bible_verses WHERE verse_date < ? ORDER BY verse_date DESC LIMIT ?'
-  );
-  const insertVerse = db.prepare(`
-    INSERT OR IGNORE INTO daily_bible_verses (verse_date, bible_reference_id, timezone, selected_at)
-    VALUES (?, ?, ?, ?)
-  `);
-
-  const windowLimit = Math.min(Math.floor(eligible.length / 2), 30);
   const selectedDates = [];
-
   for (let offset = -1; offset <= 5; offset += 1) {
     const d = new Date(referenceDate.getTime() + offset * 86_400_000);
     const dateIso = formatDateInTimezone(d, timezone);
     selectedDates.push(dateIso);
 
-    const existing = getExisting.get(dateIso);
-    if (existing && eligible.includes(existing.bible_reference_id)) {
-      continue;
-    }
+    if (history[dateIso]) continue;
 
-    const recentIds = new Set(
-      windowLimit > 0 ? getRecent.all(dateIso, windowLimit).map((r) => r.bible_reference_id) : []
-    );
-    let candidates = eligible.filter((id) => !recentIds.has(id));
-    if (candidates.length === 0) {
-      candidates = eligible;
-    }
-
-    const chosenId = candidates[deterministicIndex(dateIso, 'daily-bible-verse-v1', candidates.length)];
-    insertVerse.run(dateIso, chosenId, timezone, new Date().toISOString());
+    const fallbackUsfm =
+      SHARED_VOTD_FALLBACK_POOL[
+        deterministicIndex(dateIso, 'shared-votd-fallback-v1', SHARED_VOTD_FALLBACK_POOL.length)
+      ];
+    upsertVotdEntry(db, dateIso, fallbackUsfm, timezone);
   }
 
   return selectedDates;
+}
+
+function parseEnglishMonthDate(text) {
+  const m = text.match(
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(\d{4})\b/i
+  );
+  if (!m) return null;
+  const parsed = new Date(`${m[1]} ${m[2]}, ${m[3]} UTC`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString().slice(0, 10);
 }
 
 async function fetchBibleComUsfm() {
@@ -231,7 +220,7 @@ async function fetchBibleComUsfm() {
     if (res.ok) {
       const html = await res.text();
       const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (m) return m[1];
+      if (m) return { usfmPath: m[1], pageDateIso: parseEnglishMonthDate(html) };
     }
   } catch {
     // Fall back to Jina reader proxy when Bible.com blocks direct bot requests (403/HTTP2)
@@ -239,23 +228,31 @@ async function fetchBibleComUsfm() {
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day`, {
+      const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
         signal: AbortSignal.timeout(15000),
         cache: 'no-store',
+        headers: {
+          'X-No-Cache': 'true',
+          'Cache-Control': 'no-cache',
+        },
       });
       if (!res.ok) {
         if (attempt === 0) await new Promise((r) => setTimeout(r, 2000));
         continue;
       }
       const text = await res.text();
+      const pageDateIso = parseEnglishMonthDate(text);
       const direct = text.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (direct) return direct[1];
+      if (direct) return { usfmPath: direct[1], pageDateIso };
       const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)/);
       if (!chapMatch) return null;
       const [, bookCode, chapter] = chapMatch;
       const verseMatch = text.match(new RegExp(`#\\s*Bible Verse of the Day[\\s\\S]{0,200}?\\b${chapter}:(\\d+)(?:-(\\d+))?`, 'i'));
       if (!verseMatch) return null;
-      return `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`;
+      return {
+        usfmPath: `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`,
+        pageDateIso,
+      };
     } catch {
       if (attempt === 0) await new Promise((r) => setTimeout(r, 2000));
     }
@@ -264,8 +261,8 @@ async function fetchBibleComUsfm() {
 }
 
 /**
- * Fetches today's official Verse of the Day from Bible.com and stores it for todayIso
- * so FA, EN, and DE match Bible.com's daily verse. Falls back gracefully if offline.
+ * Fetches today's official Verse of the Day from Bible.com and stores it for the
+ * verse's actual date so FA, EN, and DE match Bible.com's daily verse.
  */
 export async function syncBibleComVerseOfTheDay(
   db,
@@ -274,10 +271,11 @@ export async function syncBibleComVerseOfTheDay(
 ) {
   const todayIso = formatDateInTimezone(referenceDate, timezone);
   try {
-    const usfmPath = await fetchBibleComUsfm();
-    if (!usfmPath) return null;
-    const saved = upsertVotdEntry(db, todayIso, usfmPath, timezone);
-    if (saved) writeVotdHistoryEntry(todayIso, usfmPath);
+    const result = await fetchBibleComUsfm();
+    if (!result?.usfmPath) return null;
+    const targetDateIso = result.pageDateIso || todayIso;
+    const saved = upsertVotdEntry(db, targetDateIso, result.usfmPath, timezone);
+    if (saved) writeVotdHistoryEntry(targetDateIso, result.usfmPath);
     return saved;
   } catch {
     return null;
