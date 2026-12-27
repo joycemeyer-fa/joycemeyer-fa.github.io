@@ -2,6 +2,10 @@
 
 > Automatically updated from Git commits touching `mcp/` via `.github/workflows/auto-changelog.yml`.
 
+## 2026-12-27
+
+- fix(mcp): use Asia/Tehran date instead of UTC in get_daily_verse_and_inspiration (`5d250ed`)
+
 ## 2026-12-26
 
 - docs: polish README and mcp/README layout, tables, and quick navigation (`1af9c1c`)
