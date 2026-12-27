@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-27
 
+- `b9a4ffe` – Merge pull request #1 from joycemeyer-fa/fix/mobile-pagination-wrap
+- `807a932` – fix(mobile): keep pagination buttons in one row on mobile
 - `76027d7` – docs(.agent): add English Desktop/Tablet/Mobile responsive CSS rules
 - `e69c035` – style(tablet): widen toast max-width and compact padding for landscape tablets
 - `5b06963` – style(pagination): inherit font-family and pointer cursor on .page-link buttons
