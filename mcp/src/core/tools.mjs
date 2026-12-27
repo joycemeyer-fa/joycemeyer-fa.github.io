@@ -61,7 +61,14 @@ export function registerJoyceMeyerTools(server) {
     async ({ date }) => {
       try {
         const daily = await fetchSiteJson('daily.json');
-        const targetDate = date || new Date().toISOString().slice(0, 10);
+        const targetDate =
+          date ||
+          new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Tehran',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).format(new Date());
         if (Array.isArray(daily?.dailyBibleVerses)) {
           const verse = daily.dailyBibleVerses.find((v) => v.date === targetDate) || daily.dailyBibleVerses[0];
           const highlight = (daily.dailyHighlights || []).find((h) => h.date === targetDate) || daily.dailyHighlights?.[0];
