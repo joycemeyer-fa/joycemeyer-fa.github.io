@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-27
 
+- `e69c035` – style(tablet): widen toast max-width and compact padding for landscape tablets
 - `5b06963` – style(pagination): inherit font-family and pointer cursor on .page-link buttons
 - `d94b230` – feat(search): match static pagination with sliding window and prev/next buttons
 - `e4784a0` – docs(.agent): document 3-tier VOTD scraping, 00:00 fallback parity, and MCP timezone
