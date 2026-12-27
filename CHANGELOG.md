@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-27
 
+- `fb2e3ca` – docs: document 3-tier Bible.com scraping, shared 00:00 fallback, and MCP timezone
 - `5d250ed` – fix(mcp): use Asia/Tehran date instead of UTC in get_daily_verse_and_inspiration
 - `2be50eb` – feat(votd): add full HTML web-scraping layer before markdown fallback
 - `94048fb` – fix(votd): bypass Jina cache, verify Bible.com date, and unify fallback pool across FA/DE/EN
