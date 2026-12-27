@@ -39,7 +39,7 @@ GitHub Pages (`*.github.io`) serves **purely static files** and cannot execute s
 ## 3. Shared MCP Tools (9)
 
 1. `search_content(query, category?, type?, limit?)` — searches normalized `/api/v1/search-index.json`.
-2. `get_daily_verse_and_inspiration(date?)` — returns Verse of the Day & Daily Inspiration from `/api/v1/daily.json`.
+2. `get_daily_verse_and_inspiration(date?)` — returns Verse of the Day & Daily Inspiration from `/api/v1/daily.json` (defaults to `Asia/Tehran` date when `date` is omitted).
 3. `get_latest_items(type, limit)` — returns devotionals, posts, or videos (`/api/v1/*.json`).
 4. `get_resources(category)` — returns books, audiobooks, podcasts, study guides, or schedules (`/api/v1/resources.json`).
 5. `lookup_shortlink(code)` — resolves `/s/<code>/` via `/api/v1/shortlinks.json`.
