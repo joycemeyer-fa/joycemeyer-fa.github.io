@@ -64,6 +64,6 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
 - **`.github/workflows/auto-changelog.yml`**:
   - Automatically runs `npm run changelog` on `main` pushes and commits `CHANGELOG.md` (`[skip ci]`).
 - **`.github/workflows/ci.yml`**:
-  - Runs on pull requests: unit, integration, security, and fixture build tests.
+  - Runs on pull requests: executes `npm run db:migrate && npm test && npm run build` (plus MCP `npm test`) so the SQLite schema is initialized before the static build check.
 - **`.github/workflows/cleanup-runs.yml`**:
   - Runs daily (`10 3 * * *`) and via `workflow_dispatch`; deletes completed workflow runs older than 7 days while keeping at least 5 recent runs per workflow (`actions: write`).
