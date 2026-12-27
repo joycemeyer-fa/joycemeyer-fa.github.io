@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-27
 
+- `9986c5b` – Merge pull request #7 from joycemeyer-fa/fix/responsive-404
+- `9792034` – fix(ui): make 404 page responsive across mobile, tablet, and desktop
 - `0ec52f4` – Merge pull request #6 from joycemeyer-fa/docs/update-tap-highlight-md
 - `27c2aad` – docs(.agent): document tap-highlight removal and deduplicated source buttons
 - `72e9fc7` – Merge pull request #5 from joycemeyer-fa/fix/mobile-tap-highlight
