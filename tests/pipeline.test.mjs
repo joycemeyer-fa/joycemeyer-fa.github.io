@@ -232,6 +232,10 @@ test('Persian auto-correction fixes به‌روز while preserving بهروز an
     autoCorrectPersianText('ما م یدانیم که عیسای مسیح به واسطهٔ فیض قدرت م یدهد نه اعتمادب هنفس یا ب هنفس و خو دباوری'),
     'ما میدانیم که عیسی مسیح به واسطه فیض قدرت میدهد نه اعتماد به نفس یا به نفس و خودباوری'
   );
+  assert.equal(
+    autoCorrectPersianText('جلو بیاندازم و به دام بیاندازد و بیاندازید'),
+    'جلو بی اندازم و به دام بی اندازد و بی اندازید'
+  );
 });
 
 test('ShortLink security and deterministic Base62 generation', () => {
