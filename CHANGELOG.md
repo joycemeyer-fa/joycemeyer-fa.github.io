@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-28
 
+- `0825512` – Merge pull request #22 from joycemeyer-fa/fix/fa-remaining-autocorrect
+- `36fae46` – fix(i18n): normalize خویشتنداری‌ست and catch remaining میدهد in FA
 - `bd73e83` – Merge pull request #20 from joycemeyer-fa/fix/fa-autocorrect-verb-stems
 - `685faf1` – fix(i18n): add missing Persian می+verb stems and superlative ترین ZWNJ rules
 - `2e3f485` – Merge pull request #18 from joycemeyer-fa/docs/add-locale-autocorrect-rule
