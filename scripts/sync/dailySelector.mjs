@@ -209,6 +209,32 @@ function parseEnglishMonthDate(text) {
   return parsed.toISOString().slice(0, 10);
 }
 
+function parseGermanMonthDate(text) {
+  const months = {
+    januar: 'January',
+    februar: 'February',
+    märz: 'March',
+    april: 'April',
+    mai: 'May',
+    juni: 'June',
+    juli: 'July',
+    august: 'August',
+    september: 'September',
+    oktober: 'October',
+    november: 'November',
+    dezember: 'December',
+  };
+  const m = text.match(
+    /\b(\d{1,2})\.\s*(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s*(\d{4})\b/i
+  );
+  if (!m) return null;
+  const eng = months[m[2].toLowerCase()];
+  if (!eng) return null;
+  const parsed = new Date(`${eng} ${m[1]}, ${m[3]} UTC`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString().slice(0, 10);
+}
+
 const PEER_VOTD_HISTORY_URLS = [
   'https://raw.githubusercontent.com/joycemeyer-de/joycemeyer-de.github.io/main/data/archive/votd_history.json',
   'https://raw.githubusercontent.com/joycemeyer-en/joycemeyer-en.github.io/main/data/archive/votd_history.json',
@@ -323,7 +349,30 @@ async function fetchBibleComUsfm(todayIso) {
     }
   }
 
-  // 4. Cross-repo peer fallback (shared votd_history.json across DE/EN/FA)
+  // 4. German locale Bible.com fallback via Jina (avoids US-West timezone lag)
+  try {
+    const res = await fetch(`https://r.jina.ai/https://www.bible.com/de/verse-of-the-day?cb=${Date.now()}`, {
+      signal: AbortSignal.timeout(25000),
+      cache: 'no-store',
+      headers: {
+        'X-No-Cache': 'true',
+        'X-Return-Format': 'html',
+        'Cache-Control': 'no-cache',
+      },
+    });
+    if (res.ok) {
+      const html = await res.text();
+      const pageDateIso = parseGermanMonthDate(html) || parseEnglishMonthDate(html);
+      const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
+      if (m && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath: m[1], pageDateIso };
+      }
+    }
+  } catch {
+    // Continue to cross-repo peer fallback
+  }
+
+  // 5. Cross-repo peer fallback (shared votd_history.json across DE/EN/FA)
   return fetchPeerVotdForDate(todayIso);
 }
 
