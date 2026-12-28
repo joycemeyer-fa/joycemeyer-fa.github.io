@@ -393,7 +393,7 @@ export function buildStaticSite(options = {}) {
                 <h2 style="margin:0;font-size:1.25rem;">
                   <a data-daily-title href="${escapeHtml(todayHighlight.url)}" style="color:var(--text-primary);">${escapeHtml(todayHighlight.title)}</a>
                 </h2>
-                <p data-daily-excerpt style="margin:0;color:var(--text-secondary);">${escapeHtml(todayHighlight.description)}</p>
+                <p class="text-justify" data-daily-excerpt style="margin:0;color:var(--text-secondary);">${escapeHtml(todayHighlight.description)}</p>
                 <div style="margin-top:auto;">
                   <a data-daily-cta class="btn btn-primary btn-sm" href="${escapeHtml(todayHighlight.url)}">${renderIcon('sparkles', 15)} مشاهده الهام امروز</a>
                 </div>
@@ -694,7 +694,7 @@ export function buildStaticSite(options = {}) {
                   : ''
               }
 
-              <div class="prose-body">
+              <div class="prose-body text-justify">
                 ${
                   isVideo && item.body_markdown
                     ? sanitizeTextToHtml(cleanFarsiVideoDescription(item.body_markdown))
@@ -1533,7 +1533,7 @@ export function buildStaticSite(options = {}) {
           title: p.title,
           canonicalPath: p.route,
           activeNav: p.nav,
-          bodyHtml: `<section class="section"><div class="container prose-container"><article class="prose-card prose-body">${p.html}</article></div></section>`,
+          bodyHtml: `<section class="section"><div class="container prose-container"><article class="prose-card prose-body text-justify">${p.html}</article></div></section>`,
         })
       );
     }
