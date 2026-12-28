@@ -2,6 +2,10 @@
 
 > Automatically updated from Git commits touching `mcp/` via `.github/workflows/auto-changelog.yml`.
 
+## 2026-12-28
+
+- security: harden URL sanitization, MCP auth/error handling, previewServer, and zod (`0fe8570`)
+
 ## 2026-12-27
 
 - docs: document 3-tier Bible.com scraping, shared 00:00 fallback, and MCP timezone (`fb2e3ca`)

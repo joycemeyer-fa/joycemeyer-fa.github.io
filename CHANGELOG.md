@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-28
 
+- `75c8835` – Merge pull request #24 from joycemeyer-fa/fix/security-and-code-hardening
+- `0fe8570` – security: harden URL sanitization, MCP auth/error handling, previewServer, and zod
 - `0825512` – Merge pull request #22 from joycemeyer-fa/fix/fa-remaining-autocorrect
 - `36fae46` – fix(i18n): normalize خویشتنداری‌ست and catch remaining میدهد in FA
 - `bd73e83` – Merge pull request #20 from joycemeyer-fa/fix/fa-autocorrect-verb-stems
