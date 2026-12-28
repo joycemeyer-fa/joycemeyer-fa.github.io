@@ -41,6 +41,43 @@
     }
   }
 
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  function sanitizeUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '#';
+    if ((raw.startsWith('/') && !raw.startsWith('//')) || raw.startsWith('./') || raw.startsWith('../') || raw.startsWith('?') || raw.startsWith('#')) {
+      return raw;
+    }
+    try {
+      const parsed = new URL(raw, window.location.origin);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return raw;
+    } catch {}
+    return '#';
+  }
+
   /** Escapes HTML special characters to prevent XSS in dynamic client-rendered markup. */
   function escapeHtml(value) {
     return String(value || '')
@@ -103,7 +140,7 @@
 
   /** Reads the saved cookie consent object from localStorage, or null if not yet set. */
   function getConsent() {
-    const stored = safeJsonParse(localStorage.getItem(CONSENT_KEY), null);
+    const stored = safeJsonParse(safeStorageGet(CONSENT_KEY), null);
     if (!stored) return null;
     return { ...DEFAULT_CONSENT, ...stored, necessary: true };
   }
@@ -116,12 +153,12 @@
       necessary: true,
       updatedAt: new Date().toISOString(),
     };
-    localStorage.setItem(CONSENT_KEY, JSON.stringify(next));
+    safeStorageSet(CONSENT_KEY, JSON.stringify(next));
 
     // Respect functional preference revocation
     if (!next.functional) {
-      localStorage.removeItem(THEME_KEY);
-      localStorage.removeItem(BIBLE_PREF_KEY);
+      safeStorageRemove(THEME_KEY);
+      safeStorageRemove(BIBLE_PREF_KEY);
     }
 
     const banner = document.getElementById('cookie-banner');
@@ -234,7 +271,7 @@
     }
     const consent = getConsent();
     if (persist && (!consent || consent.functional)) {
-      localStorage.setItem(THEME_KEY, theme);
+      safeStorageSet(THEME_KEY, theme);
     }
   }
 
@@ -389,14 +426,14 @@
 
   /** Returns the user's preferred Bible translation code (defaults to NMV). */
   function getSelectedTranslationCode() {
-    return localStorage.getItem(BIBLE_PREF_KEY) || 'NMV';
+    return safeStorageGet(BIBLE_PREF_KEY) || 'NMV';
   }
 
   /** Saves the preferred Bible translation code, highlights active cards, and updates Bible.com links. */
   function setSelectedTranslationCode(code) {
     const consent = getConsent();
     if (!consent || consent.functional) {
-      localStorage.setItem(BIBLE_PREF_KEY, code);
+      safeStorageSet(BIBLE_PREF_KEY, code);
     }
     document.querySelectorAll('[data-translation-code]').forEach((card) => {
       const active = card.dataset.translationCode === code;
@@ -637,6 +674,7 @@
             canvas.width = 512;
             canvas.height = 512;
             const ctx = canvas.getContext('2d');
+            if (!ctx) return;
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, 512, 512);
             const cell = Math.floor(512 / (size + 4));
@@ -891,10 +929,10 @@
             const ctaLink = highlightCard.querySelector('[data-daily-cta]');
             if (titleLink) {
               titleLink.textContent = match.title;
-              titleLink.href = match.url;
+              titleLink.href = sanitizeUrl(match.url);
             }
             if (excerptEl) excerptEl.textContent = match.description;
-            if (ctaLink) ctaLink.href = match.url;
+            if (ctaLink) ctaLink.href = sanitizeUrl(match.url);
             highlightCard.dataset.date = todayIso;
           }
         }
@@ -1071,7 +1109,7 @@
         const itemsHtml = top
           .map(
             ({ item }) => `
-            <a class="live-search-item" href="${escapeHtml(item.url)}" role="option">
+            <a class="live-search-item" href="${escapeHtml(sanitizeUrl(`${BASE_PATH}${item.url}`))}" role="option">
               <div class="live-search-item-head">
                 <span class="badge" style="font-size:0.72rem;">${escapeHtml(LIVE_TYPE_LABELS[item.type] || item.type)}</span>
                 <span style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(item.dateJalali || toFaDigits(item.date))}</span>

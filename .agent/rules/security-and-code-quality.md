@@ -1,0 +1,21 @@
+---
+description: Security and code quality rules for joycemeyer-fa.github.io covering URL validation, timing-safe auth, dependency hygiene, and safe command execution.
+---
+
+# Security & Code Quality Rules (`joycemeyer-fa.github.io`)
+
+1. **Frontend XSS & URL Sanitization**:
+   - Always escape dynamic strings with `escapeHtml()` before rendering in `innerHTML`.
+   - Always validate dynamic `href`/`src` values with `sanitizeUrl()` (allowing only relative paths without `//` or `http:`/`https:`) so `javascript:` or `data:` schemes are blocked.
+   - Wrap `localStorage` access in `try/catch` (`safeStorageGet`/`safeStorageSet`/`safeStorageRemove`) and null-check `canvas.getContext('2d')`.
+   - Validate numeric query parameters (e.g. `?page=`) with `Number.parseInt(..., 10)` and `Number.isFinite(...)` to prevent `NaN` slices.
+
+2. **MCP Server & Transport Security (`mcp/`)**:
+   - Compare Bearer tokens using constant-time comparison (`timingSafeEqualStr`) instead of `!==`.
+   - Wrap `server.connect(transport)` and `transport.handleRequest(...)` in `try/catch` returning a clean `500` JSON response.
+   - Keep `zod` and `@modelcontextprotocol/sdk` free of known vulnerabilities (`npm audit --omit=dev`).
+
+3. **Process, File & Workflow Safety**:
+   - Prefer `execFileSync` / `execFile` with argument arrays over `execSync` shell strings.
+   - Guard static file servers (`scripts/dev/previewServer.mjs`) against `URIError` from `decodeURIComponent` and verify `path.sep` boundary on `DIST_DIR`.
+   - Maintain explicit least-privilege `permissions:` in all `.github/workflows/*.yml`.

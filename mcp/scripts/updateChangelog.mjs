@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -9,10 +9,11 @@ const REPO_ROOT = path.resolve(MCP_DIR, '..');
 const CHANGELOG_PATH = path.join(MCP_DIR, 'CHANGELOG.md');
 
 function getMcpCommits() {
-  const raw = execSync('git log --date=short --pretty=format:"%H|%ad|%s" -- mcp/', {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  }).trim();
+  const raw = execFileSync(
+    'git',
+    ['log', '--date=short', '--pretty=format:%H|%ad|%s', '--', 'mcp/'],
+    { cwd: REPO_ROOT, encoding: 'utf8' }
+  ).trim();
   if (!raw) return [];
   return raw
     .split('\n')

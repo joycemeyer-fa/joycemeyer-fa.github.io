@@ -41,7 +41,14 @@ if (!fs.existsSync(DIST_DIR)) {
 
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url || '/', `http://${HOST}:${PORT}`);
-  let pathname = decodeURIComponent(urlObj.pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(urlObj.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return;
+  }
 
   // Prevent directory traversal outside dist/
   const normalized = path.normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, '');
@@ -53,7 +60,11 @@ const server = http.createServer((req, res) => {
     filePath = `${filePath}.html`;
   }
 
-  if (!filePath.startsWith(DIST_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (
+    (filePath !== DIST_DIR && !filePath.startsWith(`${DIST_DIR}${path.sep}`)) ||
+    !fs.existsSync(filePath) ||
+    fs.statSync(filePath).isDirectory()
+  ) {
     const notFoundPath = path.join(DIST_DIR, '404.html');
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath) : '404 Not Found');

@@ -39,6 +39,19 @@
   }
 
   /** Escapes HTML entities to prevent XSS when rendering search results. */
+  function sanitizeUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '#';
+    if ((raw.startsWith('/') && !raw.startsWith('//')) || raw.startsWith('./') || raw.startsWith('../') || raw.startsWith('?') || raw.startsWith('#')) {
+      return raw;
+    }
+    try {
+      const parsed = new URL(raw, window.location.origin);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return raw;
+    } catch {}
+    return '#';
+  }
+
   function escapeHtml(value) {
     return String(value || '')
       .replace(/&/g, '&amp;')
@@ -71,7 +84,8 @@
     let index = [];
     try {
       const res = await fetch(`${BASE_PATH}/data/search-index.json`);
-      if (res.ok) index = await res.json();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      index = await res.json();
     } catch {
       resultsEl.innerHTML =
         '<div class="empty-state">خطا در بارگذاری فهرست جستجو. لطفاً دوباره تلاش کنید.</div>';
@@ -81,12 +95,13 @@
     /** Reads active query, type, category, sort, and page parameters from the URL query string. */
     function readParams() {
       const params = new URLSearchParams(window.location.search);
+      const parsedPage = Number.parseInt(params.get('page') || '1', 10);
       return {
         q: params.get('q') || '',
         type: params.get('type') || 'all',
         category: params.get('category') || 'all',
         sort: params.get('sort') || 'relevance',
-        page: Math.max(1, Number(params.get('page') || 1)),
+        page: Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1,
       };
     }
 
@@ -169,10 +184,10 @@
                 <span class="dual-date"><span>${escapeHtml(item.dateJalali || toPersianDigits(item.date))}</span> <bdi dir="ltr" class="date-original">${escapeHtml(item.date)}</bdi></span>
                 ${item.categoryNames.length && item.categories?.length ? `<a class="badge badge-neutral" href="${escapeHtml(`${BASE_PATH}/categories/${encodeURIComponent(item.categories[0])}/`)}">${escapeHtml(item.categoryNames[0])}</a>` : item.categoryNames.length ? `<span class="badge badge-neutral">${escapeHtml(item.categoryNames[0])}</span>` : ''}
               </div>
-              <h3 class="card-title"><a href="${escapeHtml(item.url)}">${escapeHtml(item.title)}</a></h3>
+              <h3 class="card-title"><a href="${escapeHtml(sanitizeUrl(`${BASE_PATH}${item.url}`))}">${escapeHtml(item.title)}</a></h3>
               <p class="card-excerpt">${escapeHtml(item.description)}</p>
               <div class="card-actions">
-                <a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}">مشاهده</a>
+                <a class="btn btn-primary btn-sm" href="${escapeHtml(sanitizeUrl(`${BASE_PATH}${item.url}`))}">مشاهده</a>
               </div>
             </article>
           `
