@@ -209,21 +209,55 @@ function parseEnglishMonthDate(text) {
   return parsed.toISOString().slice(0, 10);
 }
 
-async function fetchBibleComUsfm() {
+const PEER_VOTD_HISTORY_URLS = [
+  'https://raw.githubusercontent.com/joycemeyer-de/joycemeyer-de.github.io/main/data/archive/votd_history.json',
+  'https://raw.githubusercontent.com/joycemeyer-en/joycemeyer-en.github.io/main/data/archive/votd_history.json',
+];
+
+function isAcceptableVotdDate(pageDateIso, todayIso) {
+  return !pageDateIso || pageDateIso >= todayIso;
+}
+
+async function fetchPeerVotdForDate(targetDateIso) {
+  for (const baseUrl of PEER_VOTD_HISTORY_URLS) {
+    try {
+      const res = await fetch(`${baseUrl}?cb=${Date.now()}`, {
+        signal: AbortSignal.timeout(8000),
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
+      if (!res.ok) continue;
+      const history = await res.json();
+      const usfmPath = history?.[targetDateIso];
+      if (typeof usfmPath === 'string' && /^[A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?$/.test(usfmPath.trim())) {
+        return { usfmPath: usfmPath.trim(), pageDateIso: targetDateIso };
+      }
+    } catch {
+      // Try next peer repository
+    }
+  }
+  return null;
+}
+
+async function fetchBibleComUsfm(todayIso) {
   try {
     const res = await fetch(`https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(8000),
       cache: 'no-store',
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         Accept: 'text/html',
+        'Accept-Language': 'fa-IR,fa;q=0.9,en;q=0.8',
         'Cache-Control': 'no-cache',
       },
     });
     if (res.ok) {
       const html = await res.text();
+      const pageDateIso = parseEnglishMonthDate(html);
       const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (m) return { usfmPath: m[1], pageDateIso: parseEnglishMonthDate(html) };
+      if (m && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath: m[1], pageDateIso };
+      }
     }
   } catch {
     // Fall back to Jina reader proxy when Bible.com blocks direct bot requests (403/HTTP2)
@@ -232,7 +266,7 @@ async function fetchBibleComUsfm() {
   // 2. Full HTML web-scraping fallback via Jina (extracts /bible/<id>/<USFM> & --reference-length <p>)
   try {
     const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(25000),
       cache: 'no-store',
       headers: {
         'X-No-Cache': 'true',
@@ -244,7 +278,9 @@ async function fetchBibleComUsfm() {
       const html = await res.text();
       const pageDateIso = parseEnglishMonthDate(html);
       const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (m) return { usfmPath: m[1], pageDateIso };
+      if (m && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath: m[1], pageDateIso };
+      }
     }
   } catch {
     // Continue to Markdown reader fallback
@@ -254,7 +290,7 @@ async function fetchBibleComUsfm() {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const res = await fetch(`https://r.jina.ai/https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(25000),
         cache: 'no-store',
         headers: {
           'X-No-Cache': 'true',
@@ -268,21 +304,27 @@ async function fetchBibleComUsfm() {
       const text = await res.text();
       const pageDateIso = parseEnglishMonthDate(text);
       const direct = text.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (direct) return { usfmPath: direct[1], pageDateIso };
+      if (direct && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath: direct[1], pageDateIso };
+      }
       const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)/);
-      if (!chapMatch) return null;
+      if (!chapMatch) continue;
       const [, bookCode, chapter] = chapMatch;
       const verseMatch = text.match(new RegExp(`#\\s*Bible Verse of the Day[\\s\\S]{0,200}?\\b${chapter}:(\\d+)(?:-(\\d+))?`, 'i'));
-      if (!verseMatch) return null;
-      return {
-        usfmPath: `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`,
-        pageDateIso,
-      };
+      if (!verseMatch) continue;
+      if (isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return {
+          usfmPath: `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`,
+          pageDateIso,
+        };
+      }
     } catch {
       if (attempt === 0) await new Promise((r) => setTimeout(r, 2000));
     }
   }
-  return null;
+
+  // 4. Cross-repo peer fallback (shared votd_history.json across DE/EN/FA)
+  return fetchPeerVotdForDate(todayIso);
 }
 
 /**
@@ -296,7 +338,7 @@ export async function syncBibleComVerseOfTheDay(
 ) {
   const todayIso = formatDateInTimezone(referenceDate, timezone);
   try {
-    const result = await fetchBibleComUsfm();
+    const result = await fetchBibleComUsfm(todayIso);
     if (!result?.usfmPath) return null;
     const targetDateIso = result.pageDateIso || todayIso;
     const saved = upsertVotdEntry(db, targetDateIso, result.usfmPath, timezone);
