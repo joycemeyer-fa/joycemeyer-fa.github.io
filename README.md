@@ -23,17 +23,17 @@ All content is synchronized automatically from [`amirargani/JoyceMeyer`](https:/
 ---
 
 <!-- AUTO-README-SNAPSHOT-START -->
-## Current Snapshot (`2026-12-27`)
+## Current Snapshot (`2026-12-28`)
 
 | Metric | Value |
 | :--- | ---: |
-| **Static HTML Pages Generated** | **1685** |
-| **Daily Devotionals** | **163** |
+| **Static HTML Pages Generated** | **1687** |
+| **Daily Devotionals** | **164** |
 | **Community Posts** | **61** |
 | **YouTube Videos & Shorts** | **530** (409 Videos + 121 Shorts) |
 | **Unified Thematic Categories** | **9** |
 | **Persian Bible Books Indexed** | **66** (`NMV`, `PCB`, `TPV` via Bible.com) |
-| **Client Search Index Entries** | **754** |
+| **Client Search Index Entries** | **755** |
 | **Public API Endpoints (`v1`)** | **11** (`/api/v1/*.json` + OpenAPI 3.1 + Live Tester at `/api/`) |
 | **Runtime npm Dependencies** | **0** (Node.js 22.5+/24/26 native `node:sqlite` & `node:test`) |
 <!-- AUTO-README-SNAPSHOT-END -->
