@@ -9,7 +9,7 @@ description: Rules for joycemeyer-fa.github.io to enforce Persian source normali
 
 2. **Persian Autocorrect & Typography Safeguards**:
    - Normalize Arabic characters (`ي` → `ی`, `ك` → `ک`, `أزاد` → `آزاد`).
-   - Maintain ZWNJ rules: `می‌`/`نمی‌` + verb stems (with or without space), participle `ه` + `ام/ای/ایم/اید/اند` (e.g. `یافته‌ایم`), safe `ها`/`های`/`هایی` plurals (`درس‌هایی`, `آزمایش‌ها`, `راه‌های`), `بزرگ‌ترین`/`کوچک‌ترین`/`مهم‌ترین`, and `نه‌گانه`.
+   - Maintain ZWNJ rules: `می‌`/`نمی‌` + verb stems (with or without space, e.g. `می‌گوید`, `می‌بخشد`, `می‌کشد`, `می‌آورد`, `می‌آموزد`, `می‌افتد`, `می‌رود`, `می‌دهم`, `می‌دانستید`, `می‌گزیند`), participle `ه` + `ام/ای/ایم/اید/اند` (e.g. `یافته‌ایم`), safe `ها`/`های`/`هایی` plurals (`درس‌هایی`, `آزمایش‌ها`, `راه‌های`), superlatives `ترین` (`بزرگ‌ترین`, `بیش‌ترین`, `مهم‌ترین`, `سخت‌ترین`), and `نه‌گانه`.
    - Maintain spacing rules (`سلسله تعالیم`, `کتاب مقدس`, `خوشا به حال`, `به وجود`, `امیدوارکننده`, `بی انداز*`, space after `)`) and verified reversed Bible reference fixes (`رومیان ۵:۲`, `رومیان ۱۰:۱۱`, `لوقا ۲:۵۲`).
 
 3. **Verification Before Merging**:
