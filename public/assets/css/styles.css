@@ -1277,6 +1277,13 @@ main {
   box-shadow: var(--shadow-sm);
 }
 
+.text-justify,
+.text-justify p,
+.text-justify li {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
 .prose-body p {
   margin: 0 0 1.1rem;
   line-height: 1.95;
