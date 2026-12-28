@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-28
 
+- `627913b` – Merge pull request #13 from joycemeyer-fa/feat/css-text-justify
+- `df18aee` – feat(ui): add reusable .text-justify class for prose and daily spotlight
 - `1f8cef5` – Merge pull request #11 from joycemeyer-fa/chore/fa-sync-resources
 - `be39050` – Merge pull request #10 from joycemeyer-fa/fix/fa-autocorrect-bi-andaz
 - `155c3f5` – fix(i18n): autocorrect بیانداز* to بی انداز* in FA
