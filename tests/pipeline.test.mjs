@@ -236,6 +236,14 @@ test('Persian auto-correction fixes به‌روز while preserving بهروز an
     autoCorrectPersianText('جلو بیاندازم و به دام بیاندازد و بیاندازید'),
     'جلو بی اندازم و به دام بی اندازد و بی اندازید'
   );
+  assert.equal(
+    autoCorrectPersianText('سلسله‌تعالیم کتاب‌مقدس و خوشابه‌حال و حواسپرت‌کن‌ها که بوجود میابد'),
+    'سلسله تعالیم کتاب مقدس و خوشا به حال و حواس‌پرت‌کن‌ها که به وجود می‌یابد'
+  );
+  assert.equal(
+    autoCorrectPersianText('او میدهد و نمیاد و میکرد و میگوید در آزمایشها و راههای أزاد و فيض (اوست)انجیل'),
+    'او می‌دهد و نمی‌آد و می‌کرد و می‌گوید در آزمایش‌ها و راه‌های آزاد و فیض (اوست) انجیل'
+  );
 });
 
 test('ShortLink security and deterministic Base62 generation', () => {
