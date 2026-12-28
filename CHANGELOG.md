@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-28
 
+- `3ec60cc` – Merge pull request #15 from joycemeyer-fa/fix/fa-autocorrect-audit
+- `d9e4046` – fix(i18n): expand Persian autocorrect rules and normalize resources
 - `627913b` – Merge pull request #13 from joycemeyer-fa/feat/css-text-justify
 - `df18aee` – feat(ui): add reusable .text-justify class for prose and daily spotlight
 - `1f8cef5` – Merge pull request #11 from joycemeyer-fa/chore/fa-sync-resources
