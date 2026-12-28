@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-28
 
+- `f8cab07` – Merge pull request #9 from joycemeyer-fa/docs/update-votd-and-sync-docs
+- `68710ad` – docs: update VOTD 4-tier peer fallback and 404 docs
 - `03cad7b` – Merge pull request #8 from joycemeyer-fa/fix/votd-date-and-peer-sync
 - `d982bb5` – fix(votd): reject stale Bible.com dates, add peer fallback, and sync 2026-12-28 VOTD
 
