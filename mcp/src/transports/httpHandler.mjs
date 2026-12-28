@@ -8,6 +8,18 @@ function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Mcp-Session-Id');
 }
 
+function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const ba = enc.encode(String(a));
+  const bb = enc.encode(String(b));
+  const len = Math.max(ba.length, bb.length);
+  let diff = ba.length ^ bb.length;
+  for (let i = 0; i < len; i += 1) {
+    diff |= (ba[i] ?? 0) ^ (bb[i] ?? 0);
+  }
+  return diff === 0;
+}
+
 export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
   return async (req, res) => {
     setCorsHeaders(res);
@@ -38,7 +50,7 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
     const bearerToken = process.env.MCP_BEARER_TOKEN || '';
     if (bearerToken) {
       const auth = req.headers?.authorization || '';
-      if (auth !== `Bearer ${bearerToken}`) {
+      if (!timingSafeEqualStr(auth, `Bearer ${bearerToken}`)) {
         res.writeHead(401, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Unauthorized' }));
         return;
@@ -57,7 +69,14 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
       server.close().catch(() => {});
     });
 
-    await server.connect(transport);
-    await transport.handleRequest(req, res, req.body);
+    try {
+      await server.connect(transport);
+      await transport.handleRequest(req, res);
+    } catch {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Internal MCP transport error' }));
+      }
+    }
   };
 }

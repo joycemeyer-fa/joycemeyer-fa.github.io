@@ -15,6 +15,18 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
+function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const ba = enc.encode(String(a));
+  const bb = enc.encode(String(b));
+  const len = Math.max(ba.length, bb.length);
+  let diff = ba.length ^ bb.length;
+  for (let i = 0; i < len; i += 1) {
+    diff |= (ba[i] ?? 0) ^ (bb[i] ?? 0);
+  }
+  return diff === 0;
+}
+
 export function createWorkerHandler({ serverName, version = '1.0.0' }) {
   return {
     async fetch(request, env = {}) {
@@ -38,7 +50,7 @@ export function createWorkerHandler({ serverName, version = '1.0.0' }) {
       const bearerToken = env.MCP_BEARER_TOKEN || '';
       if (bearerToken) {
         const auth = request.headers.get('authorization') || '';
-        if (auth !== `Bearer ${bearerToken}`) {
+        if (!timingSafeEqualStr(auth, `Bearer ${bearerToken}`)) {
           return jsonResponse({ error: 'Unauthorized' }, 401);
         }
       }
@@ -50,17 +62,21 @@ export function createWorkerHandler({ serverName, version = '1.0.0' }) {
         sessionIdGenerator: undefined,
       });
 
-      await server.connect(transport);
-      const response = await transport.handleRequest(request);
-      const headers = new Headers(response.headers);
-      for (const [k, v] of Object.entries(CORS_HEADERS)) {
-        headers.set(k, v);
+      try {
+        await server.connect(transport);
+        const response = await transport.handleRequest(request);
+        const headers = new Headers(response.headers);
+        for (const [k, v] of Object.entries(CORS_HEADERS)) {
+          headers.set(k, v);
+        }
+        return new Response(response.body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers,
+        });
+      } catch {
+        return jsonResponse({ error: 'Internal MCP transport error' }, 500);
       }
-      return new Response(response.body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
-      });
     },
   };
 }
