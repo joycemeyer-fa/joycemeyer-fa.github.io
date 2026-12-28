@@ -990,7 +990,9 @@
         }
       }
       if (backToTop) {
-        backToTop.classList.toggle('is-visible', scrollTop > 360);
+        const visible = scrollTop > 360;
+        backToTop.classList.toggle('is-visible', visible);
+        if (!visible && document.activeElement === backToTop) backToTop.blur();
       }
     };
 
@@ -999,6 +1001,7 @@
     onScroll();
 
     backToTop?.addEventListener('click', () => {
+      backToTop.blur();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
