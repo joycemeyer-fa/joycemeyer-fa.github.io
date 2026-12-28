@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-28
 
+- `5679f67` – Merge pull request #17 from joycemeyer-fa/fix/fa-autocorrect-bild1
+- `796c9f5` – fix(i18n): fix Persian spacing, ZWNJ for می+verb and participle+ایم, بزرگ‌ترین, نه‌گانه, and Romans refs
 - `3ec60cc` – Merge pull request #15 from joycemeyer-fa/fix/fa-autocorrect-audit
 - `d9e4046` – fix(i18n): expand Persian autocorrect rules and normalize resources
 - `627913b` – Merge pull request #13 from joycemeyer-fa/feat/css-text-justify
