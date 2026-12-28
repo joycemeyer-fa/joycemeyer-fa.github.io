@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { autoCorrectPersianText } from './persianNormalizer.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -257,6 +258,18 @@ export async function syncFarsiResources(cachePath = CACHE_PATH) {
     }
   } catch {
     next.englishBooksCount = next.englishBooksCount || 184;
+  }
+
+  const normalizeItem = (item) => ({
+    ...item,
+    title: autoCorrectPersianText(item.title || ''),
+    description: autoCorrectPersianText(item.description || ''),
+  });
+  next.audiobooks = (next.audiobooks || []).map(normalizeItem);
+  next.ebooks = (next.ebooks || []).map(normalizeItem);
+  next.audio = (next.audio || []).map(normalizeItem);
+  if (next.airingSchedule?.intro) {
+    next.airingSchedule.intro = autoCorrectPersianText(next.airingSchedule.intro);
   }
 
   fs.mkdirSync(path.dirname(cachePath), { recursive: true });

@@ -1,174 +1,207 @@
 {
-  "syncedAt": "2026-12-28T09:19:24.458Z",
+  "syncedAt": "2026-12-28T11:34:52.348Z",
   "audiobooks": [
     {
       "title": "امید برای زمانهای دشوار",
       "url": "https://www.dropbox.com/scl/fi/i0ibzvfn4514djastr4mg/HopeforDifficultTimesFarsiAudiobook.mp3?rlkey=wvgcjzvci5lf50iu0fcn720re&st=w2p6qj2c&dl=0&dl=1",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     }
   ],
   "ebooks": [
     {
       "title": "شفای روح یک زن راهنمای مطالعه",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2026/10/1469-SG-225-Farsi-Healing-The-Soul-Of-A-Woman-Study-Guide-EBOOK.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "شفای روح یک زن",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2024/05/Farsi-Healing-The-Soul-Of-A-Woman-شفای-روح-یک-زن.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "قدرت دعای ساده",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2026/04/BK-66-The-Power-of-Simple-Prayer-FARSI-eBOOK.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "امید برای زمانهای دشوار",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2022/03/Farsi-Hope-For-Difficult-Times-امید-برای-زمانهای-دشوار-1.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "با ترس هم که شده انجام دهید!",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2019/03/Farsi-Do-It-Afraid-با-ترس-هم-که-شده-انجام-دهید.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "اعتماد تزلزل ناپذیر",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2018/07/Farsi-Unshakeable-Trust-اعتماد-تزلزل-ناپذیر-1.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
-      "title": "اگر به خاطر فيض خدا نبود",
+      "title": "اگر به خاطر فیض خدا نبود",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2017/07/Farsi-If-Not-for-the-Grace-of-God-اگر-به-خاطر-فیض-خدا-نبود-.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "نبردگاه ذهن",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2017/07/Farsi-Battlefield-Of-The-Mind-رزمگاه-اندیشه.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "وحشت نکن",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2017/07/Farsi-Dont-Dread-وحشت-نکن.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "تاجی به عوض خاکستر",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2017/07/Farsi-Beauty-for-Ashes-تاجی-به-عوض-خاکستر.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "به آنها بگو دوستشان دارم",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2017/07/Farsi-Tell-Them-I-Love-Them-به-آنها-بگو-دوستشان-دارم.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "مهمترین تصمیم",
       "url": "https://tv.joycemeyer.org/farsi/wp-content/uploads/sites/31/2017/07/Farsi-The-Most-Important-Decision-مهمترین-تصمیم.pdf",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     }
   ],
   "audio": [
     {
       "title": "مثال‌های عیسی: کشاورز ۱-۲",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d9%85%d8%ab%d8%a7%d9%84%d9%87%d8%a7%db%8c-%d8%b9%db%8c%d8%b3%db%8c-%da%a9%d8%b4%d8%a7%d9%88%d8%b1%d8%b2-%db%b1-%db%b2/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "شادی و لذت بردن ۲-۱",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%b4%d8%a7%d8%af%db%8c-%d9%88-%d9%84%d8%b0%d8%aa-%d8%a8%d8%b1%d8%af%d9%86-%db%b2-%db%b1/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "شادی و لذت بردن ۱-۱",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%b4%d8%a7%d8%af%db%8c-%d9%88-%d9%84%d8%b0%d8%aa-%d8%a8%d8%b1%d8%af%d9%86-%db%b1-%db%b1/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "امثال عیسی: ده باکره ۲-۲",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%a7%d9%85%d8%ab%d8%a7%d9%84-%d8%b9%db%8c%d8%b3%db%8c-%d8%af%d9%87-%d8%a8%d8%a7%da%a9%d8%b1%d9%87-%db%b2-%db%b2/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "امثال عیسی: ده باکره ۲-۱",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%a7%d9%85%d8%ab%d8%a7%d9%84-%d8%b9%db%8c%d8%b3%db%8c-%d8%af%d9%87-%d8%a8%d8%a7%da%a9%d8%b1%d9%87-%db%b2-%db%b1/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "اگر در ابتدا موفق نشدید – شما نرمال هستید! ۱-۱",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%a7%da%af%d8%b1-%d8%af%d8%b1-%d8%a7%d8%a8%d8%aa%d8%af%d8%a7-%d9%85%d9%88%d9%81%d9%82-%d9%86%d8%b4%d8%af%db%8c%d8%af-%d8%b4%d9%85%d8%a7-%d9%86%d8%b1%d9%85%d8%a7%d9%84-%d9%87%d8%b3%d8%aa%db%8c-2/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "چرا، خدا، چرا؟ جینجر با دوربین صحبت می‌کند",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%86%d8%b1%d8%a7%d8%8c-%d8%ae%d8%af%d8%a7%d8%8c-%da%86%d8%b1%d8%a7%d8%9f-%d8%ac%db%8c%d9%86%d8%ac%d8%b1-%d8%a8%d8%a7-%d8%af%d9%88%d8%b1%d8%a8%db%8c%d9%86-%d8%b5%d8%ad%d8%a8%d8%aa-%d9%85%db%8c-2/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "کی، خدا، کی؟",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%a9%db%8c%d8%8c-%d8%ae%d8%af%d8%a7%d8%8c-%da%a9%db%8c%d8%9f-2/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "کی، خدا، کی؟",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%a9%db%8c%d8%8c-%d8%ae%d8%af%d8%a7%d8%8c-%da%a9%db%8c%d8%9f/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "قدرت سخت‌کوشی – قسمت اول",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d9%82%d8%af%d8%b1%d8%aa-%d8%b3%d8%ae%d8%aa%da%a9%d9%88%d8%b4%db%8c-%d9%82%d8%b3%d9%85%d8%aa-%d8%a7%d9%88%d9%84/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "با گناه خداحافظی کن – قسمت دوم",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%a8%d8%a7-%da%af%d9%86%d8%a7%d9%87-%d8%ae%d8%af%d8%a7%d8%ad%d8%a7%d9%81%d8%b8%db%8c-%da%a9%d9%86-%d9%82%d8%b3%d9%85%d8%aa-%d8%af%d9%88%d9%85/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "با گناه خداحافظی کن – قسمت اول",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%a8%d8%a7-%da%af%d9%86%d8%a7%d9%87-%d8%ae%d8%af%d8%a7%d8%ad%d8%a7%d9%81%d8%b8%db%8c-%da%a9%d9%86-%d9%82%d8%b3%d9%85%d8%aa-%d8%a7%d9%88%d9%84/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "چطور می‌تونم تغییر کنم؟ قسمت اول",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%86%d8%b7%d9%88%d8%b1-%d9%85%db%8c%d8%aa%d9%88%d9%86%d9%85-%d8%aa%d8%ba%db%8c%db%8c%d8%b1-%da%a9%d9%86%d9%85%d8%9f-%d9%82%d8%b3%d9%85%d8%aa-%d8%a7%d9%88%d9%84/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "چرا به اتمام رساندن چیزی را که شروع کردید بسیار سخت است؟ قسمت دوم",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%86%d8%b1%d8%a7-%d8%a8%d9%87-%d8%a7%d8%aa%d9%85%d8%a7%d9%85-%d8%b1%d8%b3%d8%a7%d9%86%d8%af%d9%86-%da%86%db%8c%d8%b2%db%8c-%d8%b1%d8%a7-%da%a9%d9%87-%d8%b4%d8%b1%d9%88%d8%b9-%da%a9%d8%b1%d8%af%db%8c/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "داستان من – قسمت دوم",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%af%d8%a7%d8%b3%d8%aa%d8%a7%d9%86-%d9%85%d9%86-%d9%82%d8%b3%d9%85%d8%aa-%d8%af%d9%88%d9%85/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "کنار زدن احساس گناه و شرم گذشته – قسمت دوم",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%a9%d9%86%d8%a7%d8%b1-%d8%b2%d8%af%d9%86-%d8%a7%d8%ad%d8%b3%d8%a7%d8%b3-%da%af%d9%86%d8%a7%d9%87-%d9%88-%d8%b4%d8%b1%d9%85-%da%af%d8%b0%d8%b4%d8%aa%d9%87-%d9%82%d8%b3%d9%85%d8%aa-%d8%af%d9%88/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "کنار زدن احساس گناه و شرم گذشته – قسمت اول",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%a9%d9%86%d8%a7%d8%b1-%d8%b2%d8%af%d9%86-%d8%a7%d8%ad%d8%b3%d8%a7%d8%b3-%da%af%d9%86%d8%a7%d9%87-%d9%88-%d8%b4%d8%b1%d9%85-%da%af%d8%b0%d8%b4%d8%aa%d9%87-%d9%82%d8%b3%d9%85%d8%aa-%d8%a7%d9%88/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "کنار زدن احساس منفی گذشته – قسمت دوم",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%a9%d9%86%d8%a7%d8%b1-%d8%b2%d8%af%d9%86-%d8%a7%d8%ad%d8%b3%d8%a7%d8%b3-%d9%85%d9%86%d9%81%db%8c-%da%af%d8%b0%d8%b4%d8%aa%d9%87-%d9%82%d8%b3%d9%85%d8%aa-%d8%af%d9%88%d9%85/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "کنار زدن احساس منفی گذشته – قسمت اول",
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%a9%d9%86%d8%a7%d8%b1-%d8%b2%d8%af%d9%86-%d8%a7%d8%ad%d8%b3%d8%a7%d8%b3-%d9%85%d9%86%d9%81%db%8c-%da%af%d8%b0%d8%b4%d8%aa%d9%87-%d9%82%d8%b3%d9%85%d8%aa-%d8%a7%d9%88%d9%84/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     },
     {
       "title": "عزم راسخ",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d8%b9%d8%b2%d9%85-%d8%b1%d8%a7%d8%b3%d8%ae/?audio",
-      "subtitle": ""
+      "subtitle": "",
+      "description": ""
     }
   ],
   "airingSchedule": {
@@ -187,5 +220,5 @@
       }
     ]
   },
-  "englishBooksCount": 184
+  "englishBooksCount": 237
 }
