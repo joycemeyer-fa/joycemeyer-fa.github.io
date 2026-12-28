@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-29
 
+- `684d5fc` – Merge pull request #29 from joycemeyer-fa/fix/mobile-back-to-top-sticky-hover
+- `78811e8` – fix(mobile): prevent sticky hover/focus on back-to-top button
 - `0a920ec` – Merge pull request #27 from joycemeyer-fa/fix/votd-morning-cron-and-de-fallback
 - `ba6da25` – fix(votd): add morning cron checks and bible.com/de fallback
 
