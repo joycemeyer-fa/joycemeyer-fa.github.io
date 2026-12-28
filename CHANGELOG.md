@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-28
 
+- `be39050` – Merge pull request #10 from joycemeyer-fa/fix/fa-autocorrect-bi-andaz
+- `155c3f5` – fix(i18n): autocorrect بیانداز* to بی انداز* in FA
 - `f8cab07` – Merge pull request #9 from joycemeyer-fa/docs/update-votd-and-sync-docs
 - `68710ad` – docs: update VOTD 4-tier peer fallback and 404 docs
 - `03cad7b` – Merge pull request #8 from joycemeyer-fa/fix/votd-date-and-peer-sync
