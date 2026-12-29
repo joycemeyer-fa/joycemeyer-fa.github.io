@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-29
 
+- `4a903e2` – docs: add English JSDoc comment for loadVideoEnrichmentMap
 - `f5d6134` – Merge pull request #32 from joycemeyer-fa/feat/video-enrichment-sync
 - `e58350e` – feat: integrate JoyceMeyerAPI Bible references (no AI summary)
 - `2e3183f` – Merge pull request #30 from joycemeyer-fa/docs/update-votd-cron-md
