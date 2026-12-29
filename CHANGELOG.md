@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-29
 
+- `5f3ad05` – fix(sync): apply Persian auto-correction to AI video summaries
 - `14d4511` – fix(bible): parse Persian multi-verse comma lists (e.g. یوحنا ۱۷:۱۱، ۱۴-۱۶)
 - `cb60fa9` – feat: render Persian AI video summaries from JoyceMeyerAPI
 - `4a903e2` – docs: add English JSDoc comment for loadVideoEnrichmentMap
