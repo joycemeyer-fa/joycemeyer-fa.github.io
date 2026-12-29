@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-28T16:29:12.533Z",
+  "syncedAt": "2026-12-29T06:57:51.766Z",
   "audiobooks": [
     {
       "title": "امید برای زمانهای دشوار",
@@ -83,6 +83,12 @@
     }
   ],
   "audio": [
+    {
+      "title": "مثال‌های عیسی: کشاورز ۲-۲",
+      "url": "https://tv.joycemeyer.org/farsi/videos/%d9%85%d8%ab%d8%a7%d9%84%d9%87%d8%a7%db%8c-%d8%b9%db%8c%d8%b3%db%8c-%da%a9%d8%b4%d8%a7%d9%88%d8%b1%d8%b2-%db%b2-%db%b2/?audio",
+      "subtitle": "",
+      "description": ""
+    },
     {
       "title": "مثال‌های عیسی: کشاورز ۱-۲",
       "url": "https://tv.joycemeyer.org/farsi/videos/%d9%85%d8%ab%d8%a7%d9%84%d9%87%d8%a7%db%8c-%d8%b9%db%8c%d8%b3%db%8c-%da%a9%d8%b4%d8%a7%d9%88%d8%b1%d8%b2-%db%b1-%db%b2/?audio",
@@ -196,12 +202,6 @@
       "url": "https://tv.joycemeyer.org/farsi/videos/%da%a9%d9%86%d8%a7%d8%b1-%d8%b2%d8%af%d9%86-%d8%a7%d8%ad%d8%b3%d8%a7%d8%b3-%d9%85%d9%86%d9%81%db%8c-%da%af%d8%b0%d8%b4%d8%aa%d9%87-%d9%82%d8%b3%d9%85%d8%aa-%d8%a7%d9%88%d9%84/?audio",
       "subtitle": "",
       "description": ""
-    },
-    {
-      "title": "عزم راسخ",
-      "url": "https://tv.joycemeyer.org/farsi/videos/%d8%b9%d8%b2%d9%85-%d8%b1%d8%a7%d8%b3%d8%ae/?audio",
-      "subtitle": "",
-      "description": ""
     }
   ],
   "airingSchedule": {
@@ -220,5 +220,5 @@
       }
     ]
   },
-  "englishBooksCount": 237
+  "englishBooksCount": 236
 }
