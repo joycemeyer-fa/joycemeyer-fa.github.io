@@ -10,6 +10,29 @@ const BIBLE_BOOKS = JSON.parse(
 );
 const BOOK_BY_USFM = new Map(BIBLE_BOOKS.map((b) => [b.usfm.toUpperCase(), b]));
 const VOTD_HISTORY_PATH = path.resolve(__dirname, '../../data/archive/votd_history.json');
+const HIGHLIGHTS_HISTORY_PATH = path.resolve(__dirname, '../../data/archive/daily_highlights_history.json');
+
+function readHighlightsHistory(historyPath = HIGHLIGHTS_HISTORY_PATH) {
+  try {
+    if (!fs.existsSync(historyPath)) return {};
+    return JSON.parse(fs.readFileSync(historyPath, 'utf8')) || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeHighlightsHistoryEntry(dateIso, slug, historyPath = HIGHLIGHTS_HISTORY_PATH) {
+  try {
+    const history = readHighlightsHistory(historyPath);
+    if (history[dateIso] === slug) return;
+    history[dateIso] = slug;
+    const sorted = Object.fromEntries(Object.entries(history).sort(([a], [b]) => a.localeCompare(b)));
+    fs.mkdirSync(path.dirname(historyPath), { recursive: true });
+    fs.writeFileSync(historyPath, `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
+  } catch {
+    // Non-fatal if read-only
+  }
+}
 
 function upsertVotdEntry(db, dateIso, usfmPath, timezone) {
   const parts = String(usfmPath || '').match(/^([A-Z0-9]{3})\.(\d+)\.(\d+)(?:-(\d+))?$/);
@@ -102,20 +125,25 @@ export function deterministicIndex(dateIso, salt, poolLength) {
  * @param {string} [timezone]
  * @param {Date} [referenceDate]
  */
-export function updateDailyHighlights(db, timezone = 'Asia/Tehran', referenceDate = new Date()) {
-  const eligible = db
+export function updateDailyHighlights(db, timezone = 'Asia/Tehran', referenceDate = new Date(), options = {}) {
+  const rows = db
     .prepare(`
-      SELECT c.id
+      SELECT c.id, c.slug
       FROM contents c
       LEFT JOIN copyright_permissions cp ON cp.id = c.copyright_permission_id
       WHERE c.status = 'published'
         AND (cp.id IS NULL OR cp.status = 'approved')
       ORDER BY c.id ASC
     `)
-    .all()
-    .map((r) => r.id);
+    .all();
 
-  if (eligible.length === 0) return [];
+  if (rows.length === 0) return [];
+  const eligible = rows.map((r) => r.id);
+  const idToSlug = new Map(rows.map((r) => [r.id, r.slug]));
+  const slugToId = new Map(rows.map((r) => [r.slug, r.id]));
+  const historyPath = options.historyPath || HIGHLIGHTS_HISTORY_PATH;
+  const persistHistory = options.persistHistory ?? eligible.length >= 20;
+  const history = readHighlightsHistory(historyPath);
 
   const getExisting = db.prepare('SELECT content_id FROM daily_highlights WHERE highlight_date = ?');
   const getRecent = db.prepare(
@@ -139,6 +167,12 @@ export function updateDailyHighlights(db, timezone = 'Asia/Tehran', referenceDat
       continue;
     }
 
+    const pinnedSlug = history[dateIso];
+    if (pinnedSlug && slugToId.has(pinnedSlug)) {
+      insertHighlight.run(dateIso, slugToId.get(pinnedSlug), timezone, new Date().toISOString());
+      continue;
+    }
+
     const recentIds = new Set(
       windowLimit > 0 ? getRecent.all(dateIso, windowLimit).map((r) => r.content_id) : []
     );
@@ -149,6 +183,9 @@ export function updateDailyHighlights(db, timezone = 'Asia/Tehran', referenceDat
 
     const chosenId = candidates[deterministicIndex(dateIso, 'daily-highlight-v1', candidates.length)];
     insertHighlight.run(dateIso, chosenId, timezone, new Date().toISOString());
+    if (persistHistory && idToSlug.has(chosenId)) {
+      writeHighlightsHistoryEntry(dateIso, idToSlug.get(chosenId), historyPath);
+    }
   }
 
   return selectedDates;
