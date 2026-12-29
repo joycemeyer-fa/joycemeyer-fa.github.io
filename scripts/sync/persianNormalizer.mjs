@@ -3,6 +3,24 @@
  * Used consistently across SQLite FTS5 indexing, rule-based categorization,
  * Bible reference parsing, and client-side search.
  */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BIBLE_BOOKS_PATH = path.resolve(__dirname, '../../config/bible-books.json');
+const BIBLE_BOOKS = JSON.parse(fs.readFileSync(BIBLE_BOOKS_PATH, 'utf8'));
+const BOOK_CHAPTER_MAP = new Map(
+  BIBLE_BOOKS.flatMap((book) => book.aliases.map((alias) => [alias, book.chapters]))
+);
+const BOOK_ALIAS_PATTERN = BIBLE_BOOKS.flatMap((b) => b.aliases)
+  .sort((a, b) => b.length - a.length)
+  .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+const BIBLE_CITATION_RE = new RegExp(
+  `(?<![\\p{L}\\u200C])(${BOOK_ALIAS_PATTERN})([ \\t]+)([0-9۰-۹٠-٩]{1,3})([ \\t]*:[ \\t]*)([0-9۰-۹٠-٩]{1,3})(?![\\d۰-۹٠-٩:])`,
+  'gu'
+);
 
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -181,15 +199,13 @@ export function autoCorrectPersianText(input) {
     .replace(/(?<![\p{L}\u200C])بزرگترین[ \t]*گناهکاران(?![\p{L}\u200C])/gu, 'بزرگ\u200Cترین گناهکاران')
     .replace(/(?<![\p{L}\u200C])(بزرگ|کوچک|مهم|بیش|سخت|زیبا|قوی|نزدیک|دور|جدید|قدیمی)ترین(?![\p{L}\u200C])/gu, '$1\u200Cترین')
     .replace(/(?<![\p{L}\p{N}\u200C])۹[ \t]*گانه(\u0654)?(?![\p{L}\u200C])/gu, 'نه\u200Cگانه$1')
-    .replace(/(?<![\p{L}\u200C])رومیان[ \t]+(?:2:5|۲:۵)(?![\d۰-۹])/gu, 'رومیان ۵:۲')
-    .replace(/(?<![\p{L}\u200C])رومیان[ \t]+(?:11:10|۱۱:۱۰)(?![\d۰-۹])/gu, 'رومیان ۱۰:۱۱')
-    .replace(/(?<![\p{L}\u200C])لوقا[ \t]+(?:52:2|۵۲:۲)(?![\d۰-۹])/gu, 'لوقا ۲:۵۲')
     .replace(
       /(?<![\p{L}\p{N}\u200C])به‌روز(?=$|[\s\u00A0)»"'،؛:.!?-]|رسانی|شده|سازی|ترین|ی|ها)/gu,
       'بروز'
     )
     .replace(/(?<![\p{L}\u200C])سلسله\u200Cتعالیم(?![\p{L}\u200C])/gu, 'سلسله تعالیم')
     .replace(/(?<![\p{L}\u200C])کتاب\u200Cمقدس(?![\p{L}\u200C])/gu, 'کتاب مقدس')
+    .replace(/(?<![\p{L}\u200C])همه\u200C[ \t]*جانبه(?![\p{L}\u200C])/gu, 'همه جانبه')
     .replace(/(?<![\p{L}\u200C])خوشا\u200C?به\u200C?حال(?![\p{L}\u200C])/gu, 'خوشا به حال')
     .replace(/(?<![\p{L}\u200C])حواس\u200C?پرت\u200C?کن((?:\u200C?ها(?:ی|یی)?)?)(?![\p{L}\u200C])/gu, (_, suffix) => {
       if (!suffix) return 'حواس\u200Cپرت\u200Cکن';
@@ -227,6 +243,18 @@ export function autoCorrectPersianText(input) {
     .replace(/([،؛؟!])([^\s\d\n"»\).،؛:!؟?])/g, '$1 $2')
     .replace(/(\p{L})\.(\p{L})/gu, '$1. $2')
     .replace(/([^\s(«])\(/g, '$1 (')
+    .replace(BIBLE_CITATION_RE, (_, book, _sp, rawNum1, rawColon, rawNum2) => {
+      const maxChapters = BOOK_CHAPTER_MAP.get(book) || 150;
+      let num1 = Number(toAsciiDigits(rawNum1));
+      let num2 = Number(toAsciiDigits(rawNum2));
+      const isTightAscii = /^[0-9]+$/.test(rawNum1) && /^[0-9]+$/.test(rawNum2) && rawColon === ':';
+      if ((isTightAscii || num1 > maxChapters) && num2 <= maxChapters) {
+        const swapped = num1;
+        num1 = num2;
+        num2 = swapped;
+      }
+      return `${book} ${toPersianDigits(num1)}:${toPersianDigits(num2)}`;
+    })
     .replace(/&mdash;/gi, ' - ')
     .replace(/[ \t]*—[ \t]*/g, ' - ')
     .replace(/[ \t]{2,}/g, ' ')

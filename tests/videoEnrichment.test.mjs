@@ -62,3 +62,10 @@ test('extractBibleReferences parses Persian chapter-only with فصل and تیم�
     ['GAL.6', 'JHN.21', '2TI.1.6']
   );
 });
+
+import { autoCorrectPersianText } from '../scripts/sync/persianNormalizer.mjs';
+
+test('autoCorrectPersianText fixes reversed ASCII Bible citations and converts digits to Persian', () => {
+  assert.equal(autoCorrectPersianText('آیه اشعیا 10:41 را بخوانید.'), 'آیه اشعیا ۴۱:۱۰ را بخوانید.');
+  assert.equal(autoCorrectPersianText('افسسیان 4: 26 را ببینید.'), 'افسسیان ۴:۲۶ را ببینید.');
+});
