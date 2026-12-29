@@ -54,3 +54,11 @@ test('extractBibleReferences parses Persian multi-verse comma lists (e.g. یوح
     ['JHN.17.11', 'JHN.17.14-16']
   );
 });
+
+test('extractBibleReferences parses Persian chapter-only with فصل and تیموتاوس spelling', () => {
+  const refs = extractBibleReferences('رجوع کنید به غلاطیان فصل 6، یوحنا فصل ۲۱ و دوم تیموتاوس ۱:۶.');
+  assert.deepEqual(
+    refs.map((r) => r.refKey),
+    ['GAL.6', 'JHN.21', '2TI.1.6']
+  );
+});

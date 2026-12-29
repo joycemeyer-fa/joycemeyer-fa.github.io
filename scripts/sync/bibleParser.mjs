@@ -27,7 +27,7 @@ const BOOK_PATTERN = ALIAS_ENTRIES.map((e) => escapeRegex(e.alias)).join('|');
 // Matches Persian or ASCII digits, including chapter-only citations (e.g. "اول قرنتیان ۱۲", "امثال ۸")
 // as well as chapter:verse citations, keeping raw token to detect RTL-reversed ASCII citations.
 const REFERENCE_REGEX = new RegExp(
-  `(?:^|[\\s«»("''،؛.!؟])(${BOOK_PATTERN})\\s+([0-9۰-۹٠-٩]{1,3})(?:(\\s*:\\s*)([0-9۰-۹٠-٩]{1,3}(?:\\s*(?:[-–—]|و|تا)\\s*[0-9۰-۹٠-٩]{1,3})?(?:\\s*[،,]\\s*[0-9۰-۹٠-٩]{1,3}(?:\\s*(?:[-–—]|و|تا)\\s*[0-9۰-۹٠-٩]{1,3})?(?![0-9۰-۹٠-٩]))*))?(?![0-9۰-۹٠-٩:\\/])`,
+  `(?:^|[\\s«»("''،؛.!؟])(${BOOK_PATTERN})\\s+(?:فصل\\s+)?([0-9۰-۹٠-٩]{1,3})(?:(\\s*:\\s*|\\s+(?:آیه|آیات)\\s+)([0-9۰-۹٠-٩]{1,3}(?:\\s*(?:[-–—]|و|تا)\\s*[0-9۰-۹٠-٩]{1,3})?(?:\\s*[،,]\\s*[0-9۰-۹٠-٩]{1,3}(?:\\s*(?:[-–—]|و|تا)\\s*[0-9۰-۹٠-٩]{1,3})?(?![0-9۰-۹٠-٩]))*))?(?![0-9۰-۹٠-٩:\\/])`,
   'g'
 );
 
@@ -72,6 +72,7 @@ export function buildBibleComUrl(versionId, usfm, chapter, verseStart = null, ve
 export function extractBibleReferences(text) {
   if (!text) return [];
   const normalizedLetters = String(text)
+    .replace(/[\u00a0\u2000-\u200b\u202f\u205f]/g, ' ')
     .replace(/[يیى]/g, 'ی')
     .replace(/[كک]/g, 'ک');
 
