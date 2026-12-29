@@ -8,7 +8,7 @@ import { loadCachedFarsiDevotionals } from './farsiDevotionalsSync.mjs';
 import { renderIcon } from '../build/icons.mjs';
 
 /**
- * Loads optional AI video enrichment metadata (Bible references only; no AI summary for FA) from JoyceMeyerAPI.
+ * Loads optional AI video enrichment metadata (summary + Bible references) from JoyceMeyerAPI.
  * @param {string} [lang='fa']
  * @returns {Record<string, object>}
  */
@@ -318,7 +318,7 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
         view_count = excluded.view_count,
         playlist_title = excluded.playlist_title,
         playlist_id = excluded.playlist_id,
-        ai_summary = '',
+        ai_summary = CASE WHEN excluded.ai_summary != '' THEN excluded.ai_summary ELSE video_metadata.ai_summary END,
         last_checked_at = excluded.last_checked_at
     `);
 
@@ -563,8 +563,10 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       }
 
       const videoEnrichment = videoEnrichmentMap[video.videoId];
-      // Farsi policy: Bible references only, never AI summary
-      const aiSummary = '';
+      const aiSummary =
+        videoEnrichment?.status === 'done' && typeof videoEnrichment.summary === 'string'
+          ? videoEnrichment.summary.trim()
+          : '';
 
       upsertVideoMeta.run(
         contentId,

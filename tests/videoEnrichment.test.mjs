@@ -27,6 +27,7 @@ test('loadVideoEnrichmentMap reads fa_video_enrichment.json when ENRICHMENT_SOUR
       JSON.stringify({
         fa001: {
           videoId: 'fa001',
+          summary: 'خلاصه کوتاه فارسی.',
           bibleRefs: ['یوحنا ۳:۱۶'],
           status: 'done',
         },
@@ -35,7 +36,7 @@ test('loadVideoEnrichmentMap reads fa_video_enrichment.json when ENRICHMENT_SOUR
     );
     process.env.ENRICHMENT_SOURCE_DIR = tmpDir;
     const map = loadVideoEnrichmentMap('fa');
-    assert.equal(map.fa001?.summary, undefined);
+    assert.equal(map.fa001?.summary, 'خلاصه کوتاه فارسی.');
     assert.deepEqual(map.fa001?.bibleRefs, ['یوحنا ۳:۱۶']);
   } finally {
     if (prev === undefined) delete process.env.ENRICHMENT_SOURCE_DIR;

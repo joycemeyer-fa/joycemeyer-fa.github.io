@@ -74,6 +74,7 @@ function loadEnrichedContents(db) {
         vm.duration_text,
         vm.view_count,
         vm.playlist_title,
+        vm.ai_summary,
         cp.copyright_notice_fa
       FROM contents c
       LEFT JOIN video_metadata vm ON vm.content_id = c.id
@@ -701,6 +702,15 @@ export function buildStaticSite(options = {}) {
                     : item.body_html || `<p>${escapeHtml(item.description)}</p>`
                 }
               </div>
+
+              ${
+                isVideo && item.ai_summary
+                  ? `<div class="notice-box" style="margin:1.25rem 0;">
+                      <strong>خلاصه هوش مصنوعی (ویدیو):</strong>
+                      <p class="text-justify" style="margin:0.35rem 0 0;">${escapeHtml(item.ai_summary)}</p>
+                    </div>`
+                  : ''
+              }
 
               ${
                 isVideo
