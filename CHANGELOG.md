@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-29
 
+- `63f8695` – Merge pull request #34 from joycemeyer-fa/feat/daily-highlights-history
+- `e916623` – feat: persist daily_highlights_history.json for Daily Inspiration stability
 - `6da6a6a` – test(fa): add همه‌جانبه autocorrect assertion in pipeline.test.mjs
 - `604577d` – fix(fa): normalize all reversed ASCII Bible citations to Persian digits in autoCorrectPersianText
 - `82ed46f` – fix(bible): support Persian فصل/آیه syntax, تیموتاوس alias, and thin spaces
