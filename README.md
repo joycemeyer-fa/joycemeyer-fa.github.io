@@ -82,7 +82,7 @@ CONTENT_SOURCE_DIR=/path/to/JoyceMeyer npm run sync
 This repository is deployed automatically to **`https://joycemeyer-fa.github.io/`** using the following GitHub setup:
 
 1. **Fine-Grained Personal Access Token (`CONTENT_REPO_TOKEN`):**
-   - Created a Fine-Grained PAT scoped exclusively to the private upstream archive repository (`amirargani/JoyceMeyer`) with **Read-only `Contents`** (and required `Metadata: Read-only`) permissions.
+   - Created a Fine-Grained PAT scoped to the private upstream repositories (`amirargani/JoyceMeyer` and `amirargani/JoyceMeyerAPI`) with **Read-only `Contents`** (and required `Metadata: Read-only`) permissions.
    - Stored in **Settings → Secrets and variables → Actions → Repository secrets** as `CONTENT_REPO_TOKEN`, allowing `.github/workflows/sync-and-deploy.yml` to check out upstream archives without exposing credentials.
 2. **GitHub Organization (`joycemeyer-fa`) & Ownership Transfer:**
    - Created the free GitHub Organization [`joycemeyer-fa`](https://github.com/joycemeyer-fa) and transferred `joycemeyer-fa.github.io` into it so GitHub Pages serves the site directly at the root URL `https://joycemeyer-fa.github.io/` (`BASE_PATH=""`).
@@ -110,5 +110,5 @@ All engineering, architecture, database, copyright, testing, and deployment docs
 | [`.agent/specs/MCP_INTEGRATION.md`](./.agent/specs/MCP_INTEGRATION.md) | Model Context Protocol (MCP) architecture &amp; client matrix |
 | [`mcp/README.md`](./mcp/README.md) | Standalone 9-tool MCP server (`stdio`, Vercel, Cloudflare Workers &amp; Cloud PaaS) |
 | [`.agent/ops/AUTOMATION.md`](./.agent/ops/AUTOMATION.md) | Sync pipeline &amp; GitHub Actions workflows |
-| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`10/10` site + `4/4` MCP) &amp; manual QA guide |
+| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`13/13` site + `4/4` MCP) &amp; manual QA guide |
 | [`.agent/ops/DEPLOYMENT.md`](./.agent/ops/DEPLOYMENT.md) | GitHub Pages &amp; standalone MCP cloud deployment |
