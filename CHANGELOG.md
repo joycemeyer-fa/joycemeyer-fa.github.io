@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-29
 
+- `82ed46f` – fix(bible): support Persian فصل/آیه syntax, تیموتاوس alias, and thin spaces
 - `97a2dde` – docs: update README and TESTING.md for JoyceMeyerAPI and 13/13 tests
 - `5f3ad05` – fix(sync): apply Persian auto-correction to AI video summaries
 - `14d4511` – fix(bible): parse Persian multi-verse comma lists (e.g. یوحنا ۱۷:۱۱، ۱۴-۱۶)
