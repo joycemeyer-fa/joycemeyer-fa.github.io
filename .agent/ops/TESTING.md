@@ -16,7 +16,7 @@ Uses Node.js's built-in test runner (`node --test tests/*.test.mjs`) with zero e
    - Fail-safe abort when upstream source directory is missing
    - Static build verification (`lang="fa" dir="rtl"`, `404.html`, `sitemap.xml`, `robots.txt`, `.nojekyll`, JSON bundles, zero `/admin` routes, zero unconsented `youtube.com/embed` iframes)
 6. **14-Language Docs & MCP Verification (`tests/docsExamples.test.mjs`, `mcp/tests/tools.test.mjs`):**
-   - Validates all 9 API scenarios × 14 programming languages (126 panels), `buildMultiEndpointCurlExamples`, `renderMultiLangExplorer`, `002_video_ai_summary.sql` / `loadVideoEnrichmentMap('fa')`, and multi-verse `bibleParser.mjs` lists (`13/13` site tests passing).
+   - Validates all 9 API scenarios × 14 programming languages (126 panels), `buildMultiEndpointCurlExamples`, `renderMultiLangExplorer`, `002_video_ai_summary.sql` / `loadVideoEnrichmentMap('fa')`, multi-verse & `فصل/آیه` `bibleParser.mjs`, ASCII-to-Persian Bible citation autocorrect, and `daily_highlights_history.json` pinning (`16/16` site tests passing).
    - Validates all 9 MCP tool registrations, local JSON reads, Vercel/HTTP handler, and Cloudflare Worker `initialize` flow (`npm --prefix mcp test`: `4/4` passing).
 
 ## 3. Local Manual & Browser Testing Checklist
