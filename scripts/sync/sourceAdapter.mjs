@@ -7,6 +7,11 @@ import { categorizeContent } from './categorizer.mjs';
 import { loadCachedFarsiDevotionals } from './farsiDevotionalsSync.mjs';
 import { renderIcon } from '../build/icons.mjs';
 
+/**
+ * Loads optional AI video enrichment metadata (Bible references only; no AI summary for FA) from JoyceMeyerAPI.
+ * @param {string} [lang='fa']
+ * @returns {Record<string, object>}
+ */
 export function loadVideoEnrichmentMap(lang = 'fa') {
   const filename = `${lang}_video_enrichment.json`;
   const candidates = [
