@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { openDatabase, runMigrations } from '../db/database.mjs';
+import { loadVideoEnrichmentMap } from '../scripts/sync/sourceAdapter.mjs';
+
+test('video_metadata includes ai_summary column after migrations', () => {
+  const db = openDatabase(':memory:');
+  try {
+    runMigrations(db);
+    const cols = db.prepare('PRAGMA table_info(video_metadata)').all();
+    assert.ok(cols.some((c) => c.name === 'ai_summary'));
+  } finally {
+    db.close();
+  }
+});
+
+test('loadVideoEnrichmentMap reads fa_video_enrichment.json when ENRICHMENT_SOURCE_DIR is set', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jm-fa-enrich-'));
+  const prev = process.env.ENRICHMENT_SOURCE_DIR;
+  try {
+    fs.mkdirSync(path.join(tmpDir, 'data'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, 'data', 'fa_video_enrichment.json'),
+      JSON.stringify({
+        fa001: {
+          videoId: 'fa001',
+          bibleRefs: ['یوحنا ۳:۱۶'],
+          status: 'done',
+        },
+      }),
+      'utf8'
+    );
+    process.env.ENRICHMENT_SOURCE_DIR = tmpDir;
+    const map = loadVideoEnrichmentMap('fa');
+    assert.equal(map.fa001?.summary, undefined);
+    assert.deepEqual(map.fa001?.bibleRefs, ['یوحنا ۳:۱۶']);
+  } finally {
+    if (prev === undefined) delete process.env.ENRICHMENT_SOURCE_DIR;
+    else process.env.ENRICHMENT_SOURCE_DIR = prev;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

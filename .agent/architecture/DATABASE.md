@@ -18,7 +18,7 @@ All queries use parameterized prepared statements and `PRAGMA foreign_keys = ON`
 ### Core Content Tables (Unified Model)
 - **`contents`**: Single canonical table for all content types (`content_type`: `'devotional' | 'post' | 'article' | 'video' | 'short' | 'impulse'`).
   - Columns: `id`, `source_id` (`UNIQUE`), `content_type`, `title`, `slug` (`UNIQUE` per `content_type`), `description`, `body_markdown`, `body_html`, `featured_image_id`, `author`, `source_id_ref`, `external_url`, `devotional_url`, `copyright_permission_id`, `published_at`, `updated_at`, `status` (`draft`|`published`|`archived`), `is_featured`, `source_hash`, `created_at`.
-- **`video_metadata`**: 1:1 extension for videos & shorts (`content_id` PK/FK, `youtube_video_id` UNIQUE, `kind`, `channel_name`, `duration_seconds`, `duration_text`, `view_count`, `playlist_title`, `availability_status`, `last_checked_at`).
+- **`video_metadata`**: 1:1 extension for videos & shorts (`content_id` PK/FK, `youtube_video_id` UNIQUE, `kind`, `channel_name`, `duration_seconds`, `duration_text`, `view_count`, `playlist_title`, `ai_summary` [always empty for FA per policy; `002_video_ai_summary.sql`], `availability_status`, `last_checked_at`).
 - **`categories`**: Unified 9-category taxonomy (`id`, `slug` UNIQUE, `name_fa`, `name_en`, `description_fa`, `icon`, `sort_order`).
 - **`content_categories`**: Many-to-many join (`content_id`, `category_id`, `assignment_source`, `confidence`).
 - **`media`**: Image/media registry (`id`, `source_path` UNIQUE, `local_path`, `mime_type`, `width`, `height`, `alt_text_fa`, `credit`, `license_status`, `file_hash`).

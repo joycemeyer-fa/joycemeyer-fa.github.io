@@ -38,6 +38,15 @@ jobs:
           token: ${{ secrets.CONTENT_REPO_TOKEN }}
           fetch-depth: 1
 
+      - name: Checkout optional AI video enrichment repository (amirargani/JoyceMeyerAPI)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: amirargani/JoyceMeyerAPI
+          path: .enrichment-source
+          token: ${{ secrets.CONTENT_REPO_TOKEN }}
+          fetch-depth: 1
+
       - name: Verify upstream archive integrity
         run: |
           test -s .content-source/data/posts_archive.json
@@ -46,6 +55,7 @@ jobs:
       - name: Run SQLite migrations and content sync
         env:
           CONTENT_SOURCE_DIR: ${{ github.workspace }}/.content-source
+          ENRICHMENT_SOURCE_DIR: ${{ github.workspace }}/.enrichment-source
           CONTENT_COMMIT_SHA: ${{ github.sha }}
         run: |
           npm run db:migrate
