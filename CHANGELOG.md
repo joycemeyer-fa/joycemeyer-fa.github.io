@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-29
 
+- `1cca486` – docs: document daily_highlights_history.json and 16/16 tests
 - `63f8695` – Merge pull request #34 from joycemeyer-fa/feat/daily-highlights-history
 - `e916623` – feat: persist daily_highlights_history.json for Daily Inspiration stability
 - `6da6a6a` – test(fa): add همه‌جانبه autocorrect assertion in pipeline.test.mjs
