@@ -27,7 +27,7 @@ const BOOK_PATTERN = ALIAS_ENTRIES.map((e) => escapeRegex(e.alias)).join('|');
 // Matches Persian or ASCII digits, including chapter-only citations (e.g. "اول قرنتیان ۱۲", "امثال ۸")
 // as well as chapter:verse citations, keeping raw token to detect RTL-reversed ASCII citations.
 const REFERENCE_REGEX = new RegExp(
-  `(?:^|[\\s«»("''،؛.!؟])(${BOOK_PATTERN})\\s+([0-9۰-۹٠-٩]{1,3})(?:(\\s*:\\s*)([0-9۰-۹٠-٩]{1,3})(?:\\s*(?:[-–—]|و|تا)\\s*([0-9۰-۹٠-٩]{1,3}))?)?(?![0-9۰-۹٠-٩:\\/])`,
+  `(?:^|[\\s«»("''،؛.!؟])(${BOOK_PATTERN})\\s+([0-9۰-۹٠-٩]{1,3})(?:(\\s*:\\s*)([0-9۰-۹٠-٩]{1,3}(?:\\s*(?:[-–—]|و|تا)\\s*[0-9۰-۹٠-٩]{1,3})?(?:\\s*[،,]\\s*[0-9۰-۹٠-٩]{1,3}(?:\\s*(?:[-–—]|و|تا)\\s*[0-9۰-۹٠-٩]{1,3})?(?![0-9۰-۹٠-٩]))*))?(?![0-9۰-۹٠-٩:\\/])`,
   'g'
 );
 
@@ -80,66 +80,79 @@ export function extractBibleReferences(text) {
   REFERENCE_REGEX.lastIndex = 0;
 
   while ((match = REFERENCE_REGEX.exec(normalizedLetters)) !== null) {
-    const [, matchedAlias, rawNum1, rawColon, rawNum2, rawNum3] = match;
+    const [, matchedAlias, rawNum1, rawColon, rawVerseList] = match;
     const book = ALIAS_MAP.get(matchedAlias);
     if (!book) continue;
 
-    let chapter = Number(toAsciiDigits(rawNum1));
-    let verseStart = rawNum2 ? Number(toAsciiDigits(rawNum2)) : null;
-    let verseEnd = rawNum3 ? Number(toAsciiDigits(rawNum3)) : null;
+    const segments = rawVerseList
+      ? rawVerseList.split(/\s*[،,]\s*/).filter(Boolean)
+      : [null];
 
-    if (verseStart !== null) {
-      const isTightAsciiSingle =
-        /^[0-9]+$/.test(rawNum1) &&
-        /^[0-9]+$/.test(rawNum2) &&
-        rawColon === ':' &&
-        !rawNum3;
+    for (let idx = 0; idx < segments.length; idx += 1) {
+      const seg = segments[idx];
+      let chapter = Number(toAsciiDigits(rawNum1));
+      let verseStart = null;
+      let verseEnd = null;
 
-      // tv.joycemeyer.org/farsi stores tight ASCII citations in visual RTL verse:chapter order
-      // (e.g. "انجیل یوحنا 18:3" = John 3:18, "فیلیپیان 3:2" = Philippians 2:3, "رومیان 11:10" = Romans 10:11).
-      if ((isTightAsciiSingle || chapter > book.chapters) && verseStart <= book.chapters && !verseEnd) {
-        const swapped = chapter;
-        chapter = verseStart;
-        verseStart = swapped;
-      }
+      if (seg !== null) {
+        const rangeMatch = seg.match(/^([0-9۰-۹٠-٩]{1,3})(?:\s*(?:[-–—]|و|تا)\s*([0-9۰-۹٠-٩]{1,3}))?$/);
+        if (!rangeMatch) continue;
+        verseStart = Number(toAsciiDigits(rangeMatch[1]));
+        verseEnd = rangeMatch[2] ? Number(toAsciiDigits(rangeMatch[2])) : null;
 
-      if (chapter < 1 || chapter > book.chapters || verseStart < 1 || verseStart > 176) {
+        const isTightAsciiSingle =
+          segments.length === 1 &&
+          /^[0-9]+$/.test(rawNum1) &&
+          /^[0-9]+$/.test(rangeMatch[1]) &&
+          rawColon === ':' &&
+          !rangeMatch[2];
+
+        // tv.joycemeyer.org/farsi stores tight ASCII citations in visual RTL verse:chapter order
+        // (e.g. "انجیل یوحنا 18:3" = John 3:18, "فیلیپیان 3:2" = Philippians 2:3, "رومیان 11:10" = Romans 10:11).
+        if ((isTightAsciiSingle || chapter > book.chapters) && verseStart <= book.chapters && !verseEnd) {
+          const swapped = chapter;
+          chapter = verseStart;
+          verseStart = swapped;
+        }
+
+        if (chapter < 1 || chapter > book.chapters || verseStart < 1 || verseStart > 176) {
+          continue;
+        }
+        if (verseEnd !== null && (verseEnd <= verseStart || verseEnd > 176)) {
+          verseEnd = null;
+        }
+      } else if (chapter < 1 || chapter > book.chapters) {
         continue;
       }
-      if (verseEnd !== null && (verseEnd <= verseStart || verseEnd > 176)) {
-        verseEnd = null;
-      }
-    } else if (chapter < 1 || chapter > book.chapters) {
-      continue;
-    }
 
-    const passagePath =
-      verseStart === null
-        ? `${book.usfm}.${chapter}`
-        : verseEnd
-          ? `${book.usfm}.${chapter}.${verseStart}-${verseEnd}`
-          : `${book.usfm}.${chapter}.${verseStart}`;
-    const refKey = passagePath;
-
-    if (!results.has(refKey)) {
-      const displayFa =
+      const passagePath =
         verseStart === null
-          ? `${book.nameFa}، فصل ${toPersianDigits(chapter)}`
-          : `${book.nameFa}، فصل ${toPersianDigits(chapter)} ${
-              verseEnd
-                ? `آیات ${toPersianDigits(verseStart)} تا ${toPersianDigits(verseEnd)}`
-                : `آیه ${toPersianDigits(verseStart)}`
-            }`;
-      results.set(refKey, {
-        refKey,
-        bookCode: book.usfm,
-        bookNameFa: book.nameFa,
-        chapter,
-        verseStart,
-        verseEnd,
-        displayFa,
-        bibleComPath: passagePath,
-      });
+          ? `${book.usfm}.${chapter}`
+          : verseEnd
+            ? `${book.usfm}.${chapter}.${verseStart}-${verseEnd}`
+            : `${book.usfm}.${chapter}.${verseStart}`;
+      const refKey = passagePath;
+
+      if (!results.has(refKey)) {
+        const displayFa =
+          verseStart === null
+            ? `${book.nameFa}، فصل ${toPersianDigits(chapter)}`
+            : `${book.nameFa}، فصل ${toPersianDigits(chapter)} ${
+                verseEnd
+                  ? `آیات ${toPersianDigits(verseStart)} تا ${toPersianDigits(verseEnd)}`
+                  : `آیه ${toPersianDigits(verseStart)}`
+              }`;
+        results.set(refKey, {
+          refKey,
+          bookCode: book.usfm,
+          bookNameFa: book.nameFa,
+          chapter,
+          verseStart,
+          verseEnd,
+          displayFa,
+          bibleComPath: passagePath,
+        });
+      }
     }
   }
 

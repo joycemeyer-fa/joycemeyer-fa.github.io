@@ -44,3 +44,13 @@ test('loadVideoEnrichmentMap reads fa_video_enrichment.json when ENRICHMENT_SOUR
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+import { extractBibleReferences } from '../scripts/sync/bibleParser.mjs';
+
+test('extractBibleReferences parses Persian multi-verse comma lists (e.g. یوحنا ۱۷:۱۱، ۱۴-۱۶)', () => {
+  const refs = extractBibleReferences('رجوع کنید به یوحنا ۱۷:۱۱، ۱۴-۱۶.');
+  assert.deepEqual(
+    refs.map((r) => r.refKey),
+    ['JHN.17.11', 'JHN.17.14-16']
+  );
+});
