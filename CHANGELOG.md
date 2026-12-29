@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-29
 
+- `6da6a6a` – test(fa): add همه‌جانبه autocorrect assertion in pipeline.test.mjs
 - `604577d` – fix(fa): normalize all reversed ASCII Bible citations to Persian digits in autoCorrectPersianText
 - `82ed46f` – fix(bible): support Persian فصل/آیه syntax, تیموتاوس alias, and thin spaces
 - `97a2dde` – docs: update README and TESTING.md for JoyceMeyerAPI and 13/13 tests
