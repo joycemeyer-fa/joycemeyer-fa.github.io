@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `707faa4` – Merge pull request #44 from joycemeyer-fa/fix/fa-languagetool-ignore-and-docs
+- `9592644` – fix(fa): remove بیاندیشیم/بیاندازم from languagetool-ignore and document rate limits
 - `32632bd` – docs: document autocorrect-words.json, languageToolChecker, and 19/19 tests
 - `50c792e` – Merge pull request #42 from joycemeyer-fa/feat/languagetool-new-content-check
 - `533deeb` – feat(fa): add safe LanguageTool check for new content
