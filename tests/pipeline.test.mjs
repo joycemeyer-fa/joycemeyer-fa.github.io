@@ -260,6 +260,10 @@ test('Persian auto-correction fixes به‌روز while preserving بهروز an
     autoCorrectPersianText('زندگی شاد روزانه- همراه با جویس مایر ـ فصل دوم'),
     'زندگی شاد روزانه - همراه با جویس مایر - فصل دوم'
   );
+  assert.equal(
+    autoCorrectPersianText('به بررسی دو عطیهٔ کلام حکمت می‌پردازد'),
+    'به بررسی دو عطیه کلام حکمت می‌پردازد'
+  );
 });
 
 test('ShortLink security and deterministic Base62 generation', () => {
