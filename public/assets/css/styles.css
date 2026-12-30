@@ -2888,9 +2888,21 @@ main {
   color: var(--brand-primary);
 }
 
-#api-filter-bar[hidden],
+#api-filter-controls[hidden],
 #api-drp[hidden] {
   display: none;
+}
+
+.api-filter-controls,
+.api-action-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.api-action-btns {
+  margin-inline-start: auto;
 }
 
 .drp-wrap {

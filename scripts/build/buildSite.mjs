@@ -1864,7 +1864,7 @@ export function buildStaticSite(options = {}) {
           <div class="api-console" style="margin-bottom:2rem;">
             <div class="filter-bar" style="margin:0;padding:0.75rem;">
               <label class="sr-only" for="api-endpoint-select">انتخاب Endpoint</label>
-              <select id="api-endpoint-select" style="flex:1;min-width:240px;">
+              <select id="api-endpoint-select" style="flex:1 1 100%;min-width:240px;">
                 ${apiEndpoints
                   .map(
                     (e) =>
@@ -1872,45 +1872,49 @@ export function buildStaticSite(options = {}) {
                   )
                   .join('')}
               </select>
-              <button id="api-run-btn" type="button" class="btn btn-primary btn-sm">${renderIcon('send', 14)} ارسال درخواست زنده</button>
-              <button id="api-copy-url-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی URL</button>
-              <button id="api-copy-curl-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('code', 14)} کپی cURL</button>
-              <button id="api-copy-json-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی JSON</button>
             </div>
 
-            <div id="api-filter-bar" class="filter-bar" style="margin:0.5rem 0 0;padding:0.6rem 0.75rem;gap:0.5rem;align-items:center;">
-              <input id="api-filter-from" type="hidden">
-              <input id="api-filter-to" type="hidden">
-              <div id="api-drp" class="drp-wrap">
-                <button type="button" id="api-drp-trigger" class="drp-trigger" aria-haspopup="dialog" aria-expanded="false">
-                  ${renderIcon('calendar', 16)}
-                  <span class="drp-trigger-text">
-                    <span class="drp-trigger-preset" id="api-drp-preset-label">همه زمان‌ها</span>
-                    <span class="drp-trigger-range" id="api-drp-range-label" hidden></span>
+            <div id="api-filter-bar" class="filter-bar api-actions-bar" style="margin:0.5rem 0 0;padding:0.65rem 0.75rem;gap:0.6rem;align-items:center;">
+              <div id="api-filter-controls" class="api-filter-controls">
+                <input id="api-filter-from" type="hidden">
+                <input id="api-filter-to" type="hidden">
+                <div id="api-drp" class="drp-wrap">
+                  <button type="button" id="api-drp-trigger" class="drp-trigger" aria-haspopup="dialog" aria-expanded="false">
+                    ${renderIcon('calendar', 16)}
+                    <span class="drp-trigger-text">
+                      <span class="drp-trigger-preset" id="api-drp-preset-label">همه زمان‌ها</span>
+                      <span class="drp-trigger-range" id="api-drp-range-label" hidden></span>
+                    </span>
+                    <span class="drp-trigger-chevron" aria-hidden="true">${renderIcon('chevronDown', 14)}</span>
+                  </button>
+                  <button type="button" id="api-drp-clear" class="drp-clear" aria-label="پاک کردن فیلتر تاریخ" title="پاک کردن فیلتر تاریخ" hidden>${renderIcon('x', 14)}</button>
+                  <div id="api-drp-popover" class="drp-popover" role="dialog" aria-label="انتخاب بازه زمانی" hidden></div>
+                </div>
+                <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">تعداد (Limit)
+                  <span class="api-stepper">
+                    <input id="api-filter-limit" type="number" min="1" max="500" placeholder="۱–۵۰۰" style="width:74px;">
+                    <span class="api-stepper-btns">
+                      <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="1" aria-label="افزایش تعداد">▲</button>
+                      <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="-1" aria-label="کاهش تعداد">▼</button>
+                    </span>
                   </span>
-                  <span class="drp-trigger-chevron" aria-hidden="true">${renderIcon('chevronDown', 14)}</span>
-                </button>
-                <button type="button" id="api-drp-clear" class="drp-clear" aria-label="پاک کردن فیلتر تاریخ" title="پاک کردن فیلتر تاریخ" hidden>${renderIcon('x', 14)}</button>
-                <div id="api-drp-popover" class="drp-popover" role="dialog" aria-label="انتخاب بازه زمانی" hidden></div>
+                </label>
+                <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">شروع (Offset)
+                  <span class="api-stepper">
+                    <input id="api-filter-offset" type="number" min="0" placeholder="0" style="width:66px;">
+                    <span class="api-stepper-btns">
+                      <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="10" aria-label="افزایش شروع">▲</button>
+                      <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="-10" aria-label="کاهش شروع">▼</button>
+                    </span>
+                  </span>
+                </label>
               </div>
-              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">تعداد (Limit)
-                <span class="api-stepper">
-                  <input id="api-filter-limit" type="number" min="1" max="500" placeholder="۱–۵۰۰" style="width:74px;">
-                  <span class="api-stepper-btns">
-                    <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="1" aria-label="افزایش تعداد">▲</button>
-                    <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="-1" aria-label="کاهش تعداد">▼</button>
-                  </span>
-                </span>
-              </label>
-              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">شروع (Offset)
-                <span class="api-stepper">
-                  <input id="api-filter-offset" type="number" min="0" placeholder="0" style="width:66px;">
-                  <span class="api-stepper-btns">
-                    <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="10" aria-label="افزایش شروع">▲</button>
-                    <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="-10" aria-label="کاهش شروع">▼</button>
-                  </span>
-                </span>
-              </label>
+              <div class="api-action-btns">
+                <button id="api-run-btn" type="button" class="btn btn-primary btn-sm">${renderIcon('send', 14)} ارسال درخواست زنده</button>
+                <button id="api-copy-url-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی URL</button>
+                <button id="api-copy-curl-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('code', 14)} کپی cURL</button>
+                <button id="api-copy-json-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی JSON</button>
+              </div>
             </div>
 
             <div class="api-url-bar" dir="ltr">

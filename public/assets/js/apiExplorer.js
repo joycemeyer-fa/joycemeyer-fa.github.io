@@ -19,7 +19,7 @@
     const statusBadge = document.getElementById('api-status-badge');
     const metaEl = document.getElementById('api-response-meta');
     const outputEl = document.getElementById('api-response-output');
-    const filterBarEl = document.getElementById('api-filter-bar');
+    const filterBarEl = document.getElementById('api-filter-controls');
     const drpWrapEl = document.getElementById('api-drp');
     const fromInput = document.getElementById('api-filter-from');
     const toInput = document.getElementById('api-filter-to');
