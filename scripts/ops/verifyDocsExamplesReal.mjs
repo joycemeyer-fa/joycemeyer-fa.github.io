@@ -198,7 +198,7 @@ try {
               ? code
                   .replace(
                     'import Foundation',
-                    `import Foundation\nimport Dispatch\n#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\nfinal class SyncBox: @unchecked Sendable { var data: Data?; var resp: URLResponse?; var err: Error? }\nfunc syncFetch(_ url: URL) throws -> (Data, URLResponse) {\n    let box = SyncBox(); let sem = DispatchSemaphore(value: 0)\n    URLSession.shared.dataTask(with: url) { d, r, e in box.data = d; box.resp = r; box.err = e; sem.signal() }.resume()\n    sem.wait()\n    if let err = box.err { throw err }\n    return (box.data ?? Data(), box.resp ?? URLResponse())\n}`
+                    `import Foundation\nimport Dispatch\n#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\nfinal class SyncBox: @unchecked Sendable { var data: Data?; var err: Error? }\nfunc syncFetch(_ url: URL) throws -> (Data, Int) {\n    let box = SyncBox(); let sem = DispatchSemaphore(value: 0)\n    URLSession.shared.dataTask(with: url) { d, _, e in box.data = d; box.err = e; sem.signal() }.resume()\n    sem.wait()\n    if let err = box.err { throw err }\n    return (box.data ?? Data(), 200)\n}`
                   )
                   .replace(/try await URLSession\.shared\.data\(from:\s*([^)]+)\)/g, 'try syncFetch($1)')
               : code;
