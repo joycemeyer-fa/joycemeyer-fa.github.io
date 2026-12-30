@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `e19cd0f` – Merge pull request #112 from joycemeyer-fa/docs/clarify-date-limit-offset-pages
+- `7d8a2fa` – docs: clarify date, limit, and offset on /api/, /mcp/, and /docs/ and expand /docs/ reference
 - `6bf1fcf` – Merge pull request #110 from joycemeyer-fa/docs/sync-api-mcp-testing-specs
 - `af9da36` – docs: sync PUBLIC_API, MCP_INTEGRATION, and TESTING specs with latest filters and tests
 - `defb601` – Merge pull request #108 from joycemeyer-fa/fix/docs-examples-real-language-tests
