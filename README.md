@@ -120,7 +120,7 @@ All engineering, architecture, database, copyright, testing, and deployment docs
 | [`mcp/README.md`](./mcp/README.md) | Standalone 9-tool MCP server (`stdio`, Vercel, Cloudflare Workers &amp; Cloud PaaS) |
 | [`mcp/CHANGELOG.md`](./mcp/CHANGELOG.md) | Standalone MCP server release/commit history |
 | [`.agent/ops/AUTOMATION.md`](./.agent/ops/AUTOMATION.md) | Sync pipeline &amp; GitHub Actions workflows |
-| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`16/16` site + `4/4` MCP) &amp; manual QA guide |
+| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`19/19` site + `4/4` MCP) &amp; manual QA guide |
 | [`.agent/ops/DEPLOYMENT.md`](./.agent/ops/DEPLOYMENT.md) | GitHub Pages &amp; standalone MCP cloud deployment |
 | [`.agent/rules/content-locale-and-autocorrect.md`](./.agent/rules/content-locale-and-autocorrect.md) | Persian locale &amp; autocorrect rules |
 | [`.agent/rules/security-and-code-quality.md`](./.agent/rules/security-and-code-quality.md) | Security, privacy &amp; code quality rules |
