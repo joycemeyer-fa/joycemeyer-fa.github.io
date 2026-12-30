@@ -2221,9 +2221,11 @@ export function buildStaticSite(options = {}) {
               <code dir="ltr" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(fileLabel)}</code>
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-copy-shortlink="${escapeHtml(copyText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد.">${renderIcon('copy', 14)} کپی کد</button>
         </div>
-        <pre class="api-output-pre" dir="ltr"><code>${highlightCode(codeText, lang)}</code></pre>
+        <div class="code-block-wrap" dir="ltr">
+          <button type="button" class="code-copy-btn" data-copy-shortlink="${escapeHtml(copyText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد." aria-label="کپی کد" title="کپی کد">${renderIcon('copy', 15)}</button>
+          <pre class="api-output-pre" dir="ltr"><code>${highlightCode(codeText, lang)}</code></pre>
+        </div>
       </div>
     `;
     };

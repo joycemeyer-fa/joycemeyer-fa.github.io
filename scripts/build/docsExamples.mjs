@@ -301,22 +301,22 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
           )
           .join('')}
       </div>
-      <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:0.25rem;">
-        <button type="button" class="btn btn-secondary btn-sm" data-code-copy-target data-copy-shortlink="${escapeHtml(firstCopy)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}">${renderIcon('copy', 14)} ${escapeHtml(copyLabel)}</button>
-      </div>
-      ${cases
-        .map((c, cIdx) =>
-          c.examples
-            .map(
-              (ex, lIdx) => `
+      <div class="code-block-wrap code-block-wrap--with-target" dir="ltr">
+        <button type="button" class="code-copy-btn" data-code-copy-target data-copy-shortlink="${escapeHtml(firstCopy)}" data-copy-message="${escapeHtml(copyMsg)}" data-copy-error="${escapeHtml(copyErr)}" aria-label="${escapeHtml(copyLabel)}" title="${escapeHtml(copyLabel)}">${renderIcon('copy', 15)}</button>
+        ${cases
+          .map((c, cIdx) =>
+            c.examples
+              .map(
+                (ex, lIdx) => `
               <div data-code-panel="${escapeHtml(c.caseId)}:${escapeHtml(ex.id)}" data-raw-code="${escapeHtml(ex.copyCode || ex.code)}"${cIdx === 0 && lIdx === 0 ? '' : ' hidden'}>
                 <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:0.35rem;" dir="ltr">${escapeHtml(ex.target)}</div>
                 <pre class="api-output-pre" dir="ltr"><code>${highlightCode(ex.code, ex.lang)}</code></pre>
               </div>`
-            )
-            .join('')
-        )
-        .join('')}
+              )
+              .join('')
+          )
+          .join('')}
+      </div>
     </div>
   `;
 }
