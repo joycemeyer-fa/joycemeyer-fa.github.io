@@ -5,6 +5,11 @@ All notable changes to `joycemeyer-fa.github.io` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- AUTO-CHANGELOG-ABOVE -->
+## [Commits] - 2026-12-30
+
+- `892a60e` – Merge pull request #36 from joycemeyer-fa/fix/fa-bi-andish-autocorrect
+- `ef2ee83` – fix(fa): separate joined بی+اندیش/انداز/افزا/افت verb forms
+
 ## [Commits] - 2026-12-29
 
 - `1cca486` – docs: document daily_highlights_history.json and 16/16 tests
