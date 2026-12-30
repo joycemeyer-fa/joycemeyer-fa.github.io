@@ -2808,6 +2808,46 @@ main {
   opacity: 1;
 }
 
+.code-block-wrap {
+  position: relative;
+}
+
+.code-block-wrap .api-output-pre {
+  padding-right: 2.85rem;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 2;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.78);
+  color: #cbd5e1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.code-block-wrap--with-target .code-copy-btn {
+  top: 2.05rem;
+}
+
+.code-copy-btn:hover {
+  border-color: var(--brand-primary);
+  background: rgba(15, 23, 42, 0.95);
+  color: var(--brand-primary);
+  transform: translateY(-1px);
+}
+
 
 /* ── Date Range Picker (/search/) ───────────────────────────── */
 .search-date-bar {
