@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `61e3298` – Merge pull request #106 from joycemeyer-fa/fix/api-keep-clean-url
+- `6275a07` – fix(fa): keep browser URL clean on /api/ when changing endpoint or filters
 - `fc36d4d` – Merge pull request #104 from joycemeyer-fa/style/api-single-row-actions
 - `b17c17c` – style(fa): keep /api/ filters and action buttons on one row on desktop
 - `9e4c5fc` – Merge pull request #102 from joycemeyer-fa/style/api-controls-36px-inline-labels
