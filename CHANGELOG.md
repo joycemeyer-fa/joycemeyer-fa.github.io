@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `77cfd86` – Merge pull request #96 from joycemeyer-fa/fix/jq-slice-stepper-limit-500
+- `81f64e7` – fix(fa): fix jq slice on object endpoints, add stepper arrows, raise limit to 1-500, update docs
 - `bab38d5` – Merge pull request #94 from joycemeyer-fa/style/api-number-inputs
 - `87635dd` – style(fa): hide native number spinners and polish focus ring on /api/ inputs
 - `94640d1` – Merge pull request #92 from joycemeyer-fa/feat/rest-search-url-and-14-lang-docs
