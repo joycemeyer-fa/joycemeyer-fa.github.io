@@ -15,8 +15,8 @@ Uses Node.js's built-in test runner (`node --test tests/*.test.mjs`) with zero e
    - 7-day rolling Daily Highlight & Verse of the Day generation
    - Fail-safe abort when upstream source directory is missing
    - Static build verification (`lang="fa" dir="rtl"`, `404.html`, `sitemap.xml`, `robots.txt`, `.nojekyll`, JSON bundles, zero `/admin` routes, zero unconsented `youtube.com/embed` iframes)
-6. **14-Language Docs & MCP Verification (`tests/docsExamples.test.mjs`, `mcp/tests/tools.test.mjs`):**
-   - Validates all 9 API scenarios × 14 programming languages (126 panels, plus real-language execution in `curl`/`jq`, JS, TS, Python, Swift, and Ruby), `buildMultiEndpointCurlExamples`, `renderMultiLangExplorer`, `002_video_ai_summary.sql` / `loadVideoEnrichmentMap('fa')`, multi-verse & `فصل/آیه` `bibleParser.mjs`, ASCII-to-Persian Bible citation autocorrect, `daily_highlights_history.json` pinning, `autocorrect-words.json`, and `languageToolChecker.mjs` (`21/21` site tests passing).
+6. **14-Language Docs & MCP Verification (`tests/docsExamples.test.mjs`, `scripts/ops/verifyDocsExamplesReal.mjs`, `mcp/tests/tools.test.mjs`):**
+   - Validates all 9 API scenarios × 14 programming languages (126 panels, plus `npm run test:docs-real` executing real runtimes locally (`curl`/`jq`, JS, TS, Python, Swift, C#/.NET, Ruby) and 13 runtimes with `--strict` in `.github/workflows/verify-docs-examples.yml`), `buildMultiEndpointCurlExamples`, `renderMultiLangExplorer`, `002_video_ai_summary.sql` / `loadVideoEnrichmentMap('fa')`, multi-verse & `فصل/آیه` `bibleParser.mjs`, ASCII-to-Persian Bible citation autocorrect, `daily_highlights_history.json` pinning, `autocorrect-words.json`, and `languageToolChecker.mjs` (`21/21` site tests passing).
    - Validates all 9 MCP tool registrations, local JSON reads, Vercel/HTTP handler, and Cloudflare Worker `initialize` flow (`npm --prefix mcp test`: `4/4` passing).
 
 ## 3. Local Manual & Browser Testing Checklist

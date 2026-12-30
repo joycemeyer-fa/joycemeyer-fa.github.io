@@ -67,5 +67,7 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
   - Automatically runs `npm run changelog` on `main` pushes and commits `CHANGELOG.md` (`[skip ci]`).
 - **`.github/workflows/ci.yml`**:
   - Runs on pull requests: executes `npm run db:migrate && npm test && npm run build` (plus MCP `npm test`) so the SQLite schema is initialized before the static build check.
+- **`.github/workflows/verify-docs-examples.yml`**:
+  - Runs on changes to `scripts/build/docsExamples.mjs` / `scripts/ops/verifyDocsExamplesReal.mjs` (and `workflow_dispatch`) and executes `scripts/ops/verifyDocsExamplesReal.mjs --strict` against `dist/` across 13 real language runtimes (`curl`/`jq`, JS, TS, Python, Swift, Ruby, PHP, Go, Dart, Java, C#, Kotlin, Rust).
 - **`.github/workflows/cleanup-runs.yml`**:
   - Runs daily (`10 3 * * *`) and via `workflow_dispatch`; deletes completed workflow runs older than 7 days while keeping at least 5 recent runs per workflow (`actions: write`).
