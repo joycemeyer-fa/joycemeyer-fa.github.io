@@ -3582,6 +3582,7 @@ main {
   border: 1px solid var(--border-strong);
   background: var(--bg-page);
   color: var(--text-primary);
+  font-family: inherit;
   font-size: 0.84rem;
 }
 
