@@ -2431,6 +2431,7 @@ export function buildStaticSite(options = {}) {
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> - نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
               ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> - اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
+              ${renderMcpBlock('درخواست با پارامتر URL (سرور MCP HTTP / Vercel / Cloudflare Workers)', 'GET /api/v1/search?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=10&offset=0', 'code', 'curl -s "http://127.0.0.1:8787/api/v1/search?q=%D8%A7%D9%85%DB%8C%D8%AF&from=2026-01-01&to=2026-12-31&limit=10&offset=0" | jq \'.\'\n# Note: *.github.io serves static JSON files; URL query parameters run via the MCP HTTP/Worker host.', 'bash')}
 
               <div id="schemas-caching" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۳. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش و کدهای وضعیت</h2>

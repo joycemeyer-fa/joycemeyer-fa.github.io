@@ -175,11 +175,55 @@
       });
     });
 
+    function getFilterValues() {
+      const fromVal = fromInput?.value?.trim() || '';
+      const toVal = toInput?.value?.trim() || '';
+      const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
+      const limitVal = rawLimit > 0 ? Math.min(100, Math.max(1, rawLimit)) : 0;
+      const offsetVal = offsetInput?.value ? Math.max(0, Number(offsetInput.value)) : 0;
+      return { fromVal, toVal, limitVal, offsetVal };
+    }
+
+    function buildFilteredCurl(ep) {
+      const base = `curl -s "${buildFullUrl(ep)}"`;
+      const { fromVal, toVal, limitVal, offsetVal } = getFilterValues();
+      if (!fromVal && !toVal && !limitVal && !offsetVal) return base;
+      const conds = [];
+      if (fromVal) conds.push(`((.date // .publishedAt // "")[:10] >= "${fromVal}")`);
+      if (toVal) conds.push(`((.date // .publishedAt // "")[:10] <= "${toVal}")`);
+      const sel = conds.length ? ` | map(select(${conds.join(' and ')}))` : '';
+      const sliceExpr = (limitVal || offsetVal)
+        ? `.[${offsetVal}:${limitVal ? offsetVal + limitVal : ''}]`
+        : '.';
+      const arrExpr = `(if type == "object" and has("items") then .items else . end)${sel} | ${sliceExpr}`;
+      return `${base} | jq '${arrExpr}'`;
+    }
+
+    function syncBrowserUrl() {
+      const ep = endpointSelect.value;
+      const { fromVal, toVal, limitVal, offsetVal } = getFilterValues();
+      const params = new URLSearchParams();
+      if (ep && ep !== '/api/v1/meta.json') params.set('endpoint', ep);
+      if (fromVal) params.set('from', fromVal);
+      if (toVal) params.set('to', toVal);
+      if (limitVal) params.set('limit', String(limitVal));
+      if (offsetVal) params.set('offset', String(offsetVal));
+      const qs = params.toString();
+      window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+    }
+
+    function copyTargetUrl() {
+      const ep = endpointSelect.value;
+      const { fromVal, toVal, limitVal, offsetVal } = getFilterValues();
+      if (!fromVal && !toVal && !limitVal && !offsetVal) return buildFullUrl(ep);
+      return window.location.href;
+    }
+
     copyUrlBtn?.addEventListener('click', () =>
-      copyText(buildFullUrl(endpointSelect.value), 'آدرس Endpoint در حافظه کپی شد.', 'کپی آدرس انجام نشد.')
+      copyText(copyTargetUrl(), 'آدرس Endpoint در حافظه کپی شد.', 'کپی آدرس انجام نشد.')
     );
     copyCurlBtn?.addEventListener('click', () =>
-      copyText(`curl -s "${buildFullUrl(endpointSelect.value)}"`, 'دستور cURL در حافظه کپی شد.', 'کپی دستور انجام نشد.')
+      copyText(buildFilteredCurl(endpointSelect.value), 'دستور cURL در حافظه کپی شد.', 'کپی دستور انجام نشد.')
     );
     copyJsonBtn?.addEventListener('click', () =>
       copyText(lastRawJson, 'خروجی JSON در حافظه کپی شد.', 'کپی JSON انجام نشد.')
@@ -189,8 +233,15 @@
     );
 
     [fromInput, toInput, limitInput, offsetInput].forEach((el) => {
-      if (el) el.addEventListener('change', executeRequest);
+      if (el) el.addEventListener('change', () => { syncBrowserUrl(); executeRequest(); });
     });
+
+    const initParams = new URLSearchParams(window.location.search);
+    if (initParams.get('endpoint')) endpointSelect.value = initParams.get('endpoint');
+    if (fromInput && initParams.get('from')) fromInput.value = initParams.get('from');
+    if (toInput && initParams.get('to')) toInput.value = initParams.get('to');
+    if (limitInput && initParams.get('limit')) limitInput.value = initParams.get('limit');
+    if (offsetInput && initParams.get('offset')) offsetInput.value = initParams.get('offset');
 
     (function initApiDatePicker() {
       const drpTrigger = document.getElementById('api-drp-trigger');
@@ -305,6 +356,7 @@
         }
         drpTrigger.classList.toggle('is-filtered', has);
         if (drpClear) drpClear.hidden = !has;
+        syncBrowserUrl();
         executeRequest();
       }
       function clearAll() {

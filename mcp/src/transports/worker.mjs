@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { registerJoyceMeyerTools } from '../core/tools.mjs';
+import { registerJoyceMeyerTools, executeSearchContent } from '../core/tools.mjs';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -34,12 +34,32 @@ export function createWorkerHandler({ serverName, version = '1.0.0' }) {
         return new Response(null, { status: 204, headers: CORS_HEADERS });
       }
 
-      const { pathname } = new URL(request.url);
+      const parsedUrl = new URL(request.url);
+      const { pathname, searchParams: sp } = parsedUrl;
       const isHealthOrRoot = pathname === '/' || pathname === '/health';
       const isMcpRoute = pathname === '/mcp' || pathname === '/api/mcp';
+      const isSearchApiRoute = pathname === '/api/v1/search' || pathname === '/api/v1/search-index.json';
+
+      if (request.method === 'GET' && isSearchApiRoute) {
+        try {
+          const payload = await executeSearchContent({
+            query: sp.get('q') ?? sp.get('query') ?? '',
+            type: sp.get('type') ?? 'all',
+            preset: sp.get('preset') ?? 'allTime',
+            from: sp.get('from') ?? '',
+            to: sp.get('to') ?? '',
+            compare: sp.get('compare') ?? 'none',
+            limit: sp.get('limit') ?? 10,
+            offset: sp.get('offset') ?? 0,
+          });
+          return jsonResponse(payload, 200);
+        } catch (err) {
+          return jsonResponse({ error: err?.message || 'Search failed' }, 500);
+        }
+      }
 
       if (!isHealthOrRoot && !isMcpRoute) {
-        return jsonResponse({ error: 'Not found. Use /mcp' }, 404);
+        return jsonResponse({ error: 'Not found. Use /mcp or /api/v1/search' }, 404);
       }
 
       const acceptsSse = (request.headers.get('accept') || '').includes('text/event-stream');

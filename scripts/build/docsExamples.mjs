@@ -76,17 +76,17 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
       caseLabel: isFa ? '۲. جستجو (search-index.json · بازه تاریخ و Limit)' : '2. Search Index (search-index.json · Date Range & Limit)',
       examples: buildSet(
         searchUrl,
-        `[.[] | select(.date >= "2026-01-01" and .date <= "2026-12-31")][:10] | map({title, date, type})`,
+        `[.[] | select(.date >= "2026-01-01" and .date <= "2026-12-31")][0:10] | map({title, date, type})`,
         `const items = await res.json();\nconst filtered = items.filter((x) => x.date >= '2026-01-01' && x.date <= '2026-12-31');\nconsole.log(filtered.slice(0, 10));`,
         `items = data if isinstance(data, list) else data.get("items", [])\nfiltered = [x for x in items if "2026-01-01" <= x.get("date", "") <= "2026-12-31"]\nprint(f"Matches: {len(filtered[:10])} / {len(filtered)}")`,
-        `print(String(data: data, encoding: .utf8)?.prefix(200) ?? "")`,
-        `println(raw.take(200))`,
-        `print(data is List ? data.length : data['items'].length);`,
-        `println!("{}", data);`,
-        `Console.WriteLine(doc.RootElement);`,
-        `print_r(array_slice($data['items'] ?? $data, 0, 3));`,
-        `puts data.is_a?(Array) ? data.size : data['items'].size`,
-        `std::cout << data.dump(2).substr(0, 200) << std::endl;`
+        `let arr = (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []\nlet filtered = arr.filter { ($0["date"] as? String ?? "") >= "2026-01-01" && ($0["date"] as? String ?? "") <= "2026-12-31" }\nprint(Array(filtered.prefix(10)))`,
+        `val arr = JSONArray(raw)\n    val filtered = (0 until arr.length()).map { arr.getJSONObject(it) }.filter { it.optString("date") in "2026-01-01".."2026-12-31" }\n    println(filtered.take(10))`,
+        `final list = (data is List ? data : data['items']) as List;\n  final filtered = list.where((x) => x['date'].compareTo('2026-01-01') >= 0 && x['date'].compareTo('2026-12-31') <= 0).take(10).toList();\n  print(filtered.length);`,
+        `let filtered: Vec<&Value> = data.as_array().unwrap().iter().filter(|x| { let d = x["date"].as_str().unwrap_or(""); d >= "2026-01-01" && d <= "2026-12-31" }).take(10).collect();\n    println!("Matches: {}", filtered.len());`,
+        `var filtered = doc.RootElement.EnumerateArray().Where(x => string.Compare(x.GetProperty("date").GetString(), "2026-01-01") >= 0 && string.Compare(x.GetProperty("date").GetString(), "2026-12-31") <= 0).Take(10);\nConsole.WriteLine(filtered.Count());`,
+        `$list = $data['items'] ?? $data;\n$filtered = array_filter($list, fn($x) => ($x['date'] ?? '') >= '2026-01-01' && ($x['date'] ?? '') <= '2026-12-31');\nprint_r(array_slice($filtered, 0, 10));`,
+        `list = data.is_a?(Array) ? data : data['items']\nfiltered = list.select { |x| x['date'].to_s.between?('2026-01-01', '2026-12-31') }.first(10)\nputs filtered.size`,
+        `int count = 0; for (auto& x : data) { std::string d = x.value("date", ""); if (d >= "2026-01-01" && d <= "2026-12-31" && count < 10) count++; }\n    std::cout << count << std::endl;`
       ),
     },
     {
