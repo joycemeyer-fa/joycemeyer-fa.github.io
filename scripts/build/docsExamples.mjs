@@ -309,7 +309,7 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
               .map(
                 (ex, lIdx) => `
               <div data-code-panel="${escapeHtml(c.caseId)}:${escapeHtml(ex.id)}" data-raw-code="${escapeHtml(ex.copyCode || ex.code)}"${cIdx === 0 && lIdx === 0 ? '' : ' hidden'}>
-                <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:0.35rem;" dir="ltr">${escapeHtml(ex.target)}</div>
+                <div class="code-panel-meta" dir="ltr"><span class="badge"><bdi dir="ltr">${escapeHtml(ex.label)}</bdi></span><span>${escapeHtml(ex.target)}</span></div>
                 <pre class="api-output-pre" dir="ltr"><code>${highlightCode(ex.code, ex.lang)}</code></pre>
               </div>`
               )

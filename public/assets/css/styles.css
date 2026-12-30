@@ -2837,8 +2837,18 @@ main {
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
+.code-panel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+}
+
 .code-block-wrap--with-target .code-copy-btn {
-  top: 2.05rem;
+  top: 2.35rem;
 }
 
 .code-copy-btn:hover {
