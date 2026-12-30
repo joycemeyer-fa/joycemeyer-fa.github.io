@@ -92,6 +92,14 @@ This repository is deployed automatically to **`https://joycemeyer-fa.github.io/
 
 ---
 
+## SEO & Search Engine Configuration
+
+- **Metadata & Social Previews:** Every generated HTML page outputs localized `<title>`, `<meta name="description">`, `canonical` URLs, Open Graph (`og:*`), Twitter Cards, `favicon.ico` (`48×48`), and Schema.org JSON-LD (`WebSite`, `Article`, `VideoObject`, `BreadcrumbList`). See [`.agent/specs/SEO_AND_PERFORMANCE.md`](./.agent/specs/SEO_AND_PERFORMANCE.md).
+- **Sitemaps & Crawling:** `dist/sitemap.xml` and `dist/robots.txt` are generated automatically on every build (`https://joycemeyer-fa.github.io/sitemap.xml`).
+- **Google Search Console:** Add the property `https://joycemeyer-fa.github.io/`, submit `sitemap.xml`, and use **URL Inspection → Request Indexing** whenever homepage metadata changes so Google refreshes cached snippets promptly.
+
+---
+
 ## Project Documentation (`*.md`, `.agent/` &amp; `mcp/`)
 
 All engineering, architecture, database, copyright, testing, and deployment docs live under [`CHANGELOG.md`](./CHANGELOG.md), [`.agent/`](./.agent/), and [`mcp/`](./mcp/README.md):
