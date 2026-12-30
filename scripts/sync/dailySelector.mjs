@@ -211,26 +211,28 @@ const SHARED_VOTD_FALLBACK_POOL = [
 
 export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', referenceDate = new Date()) {
   const history = readVotdHistory();
-  for (const [histDate, histUsfm] of Object.entries(history)) {
-    upsertVotdEntry(db, histDate, histUsfm, timezone);
+  const histDates = Object.keys(history).sort();
+  if (histDates.length > 0) {
+    const existingRows = db.prepare('SELECT verse_date FROM daily_bible_verses').all();
+    const deleteStale = db.prepare('DELETE FROM daily_bible_verses WHERE verse_date = ?');
+    for (const row of existingRows) {
+      if (!Object.hasOwn(history, row.verse_date)) {
+        deleteStale.run(row.verse_date);
+      }
+    }
+    for (const [histDate, histUsfm] of Object.entries(history)) {
+      upsertVotdEntry(db, histDate, histUsfm, timezone);
+    }
+    return histDates;
   }
 
-  const selectedDates = [];
-  for (let offset = -1; offset <= 5; offset += 1) {
-    const d = new Date(referenceDate.getTime() + offset * 86_400_000);
-    const dateIso = formatDateInTimezone(d, timezone);
-    selectedDates.push(dateIso);
-
-    if (history[dateIso]) continue;
-
-    const fallbackUsfm =
-      SHARED_VOTD_FALLBACK_POOL[
-        deterministicIndex(dateIso, 'shared-votd-fallback-v1', SHARED_VOTD_FALLBACK_POOL.length)
-      ];
-    upsertVotdEntry(db, dateIso, fallbackUsfm, timezone);
-  }
-
-  return selectedDates;
+  const todayIso = formatDateInTimezone(referenceDate, timezone);
+  const fallbackUsfm =
+    SHARED_VOTD_FALLBACK_POOL[
+      deterministicIndex(todayIso, 'shared-votd-fallback-v1', SHARED_VOTD_FALLBACK_POOL.length)
+    ];
+  upsertVotdEntry(db, todayIso, fallbackUsfm, timezone);
+  return [todayIso];
 }
 
 function parseEnglishMonthDate(text) {
