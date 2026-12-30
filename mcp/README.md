@@ -94,7 +94,7 @@ Each project's `mcp/` directory can be deployed independently:
 
 | Tool | Purpose | Key Parameters |
 | :--- | :--- | :--- |
-| `search_content` | Full-text search across devotionals, posts, and videos | `query`, `type?`, `limit?` |
+| `search_content` | Full-text & date-range search across devotionals, posts, and videos | `query?`, `type?`, `preset?`, `from?`, `to?`, `compare?`, `limit?` |
 | `get_daily_verse_and_inspiration` | Today's (`Asia/Tehran`) or specific date's Bible verse & daily devotional | `date?` (`YYYY-MM-DD`) |
 | `get_latest_items` | Latest devotionals, posts, or videos | `kind`, `limit?` |
 | `get_resources` | Books, audiobooks, podcasts, study guides, and airing schedule | `category?` |
