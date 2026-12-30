@@ -50,7 +50,7 @@ jobs:
           curl -sL "https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar" -o /tmp/json.jar
 
       - name: Build static site
-        run: npm run db:migrate && SKIP_LIVE_FETCH=1 npm run sync && npm run build
+        run: npm run db:migrate && npm run build
 
       - name: Run real-language verification (13 runtimes)
         env:
