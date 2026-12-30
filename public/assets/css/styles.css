@@ -1292,6 +1292,14 @@ main {
   text-justify: inter-word;
 }
 
+.text-justify h1,
+.text-justify h2,
+.text-justify h3,
+.text-justify h4,
+.text-justify .card-title {
+  text-align: start;
+}
+
 .prose-body p {
   margin: 0 0 1.1rem;
   line-height: 1.95;
