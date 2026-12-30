@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `f303c2c` – Merge pull request #56 from joycemeyer-fa/fix/lt-bodytext-and-dash-spacing
+- `6e420ff` – fix(fa): fix bodyText/bodyHtml const reassignment and dash spacing
+- `45b826a` – chore(audit): update quarterly LanguageTool cache [skip ci]
 - `0e97ac0` – Merge pull request #54 from joycemeyer-fa/docs/languagetool-audit-badge
 - `d2e6622` – docs(fa): add LanguageTool Audit badge to README.md
 - `e595d26` – Merge pull request #52 from joycemeyer-fa/fix/security-and-code-audit
