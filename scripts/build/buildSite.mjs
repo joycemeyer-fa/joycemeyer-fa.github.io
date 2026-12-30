@@ -1632,18 +1632,18 @@ export function buildStaticSite(options = {}) {
     });
 
     const apiEndpoints = [
-      { path: '/api/v1/meta.json', label: 'اطلاعات نسخه، آمار و فهرست Endpointها' },
-      { path: '/api/v1/daily.json', label: 'الهام روزانه و آیه روز (پنجره ۷ روزه)' },
-      { path: '/api/v1/devotionals.json', label: `فهرست همه تأملات روزانه (${toPersianDigits(devotionals.length)})` },
-      { path: '/api/v1/posts.json', label: `فهرست همه مطالب و پیام‌ها (${toPersianDigits(posts.length)})` },
-      { path: '/api/v1/videos.json', label: `فهرست همه ویدیوها و شورت‌ها (${toPersianDigits(videos.length)})` },
-      { path: '/api/v1/categories.json', label: `موضوعات و دسته‌بندی‌ها (${toPersianDigits(categories.length)})` },
-      { path: '/api/v1/bible/translations.json', label: 'ترجمه‌های فارسی کتاب مقدس و وضعیت مجوز (NMV, PCB, TPV)' },
-      { path: '/api/v1/bible/books.json', label: 'فهرست ۶۶ کتاب کتاب مقدس فارسی و تعداد ارجاعات' },
-      { path: '/api/v1/resources.json', label: 'منابع رسمی فارسی (کتاب صوتی، کتاب الکترونیکی، صوت، جدول پخش)' },
-      { path: '/api/v1/shortlinks.json', label: `فهرست لینک‌های کوتاه (/s/...) (${toPersianDigits(shortLinksAll.length)})` },
-      { path: '/api/v1/search-index.json', label: `فهرست جستجوی نرمال‌سازی‌شده فارسی (${toPersianDigits(searchIndex.length)})` },
-      { path: '/api/v1/openapi.json', label: 'مشخصات استاندارد OpenAPI 3.1' },
+      { path: '/api/v1/meta.json', label: 'اطلاعات نسخه، آمار و فهرست Endpointها', filters: '—' },
+      { path: '/api/v1/daily.json', label: 'الهام روزانه و آیه روز (پنجره ۷ روزه)', filters: '—' },
+      { path: '/api/v1/devotionals.json', label: `فهرست همه تأملات روزانه (${toPersianDigits(devotionals.length)})`, filters: 'تاریخ + تعداد/شروع' },
+      { path: '/api/v1/posts.json', label: `فهرست همه مطالب و پیام‌ها (${toPersianDigits(posts.length)})`, filters: 'تاریخ + تعداد/شروع' },
+      { path: '/api/v1/videos.json', label: `فهرست همه ویدیوها و شورت‌ها (${toPersianDigits(videos.length)})`, filters: 'تاریخ + تعداد/شروع' },
+      { path: '/api/v1/categories.json', label: `موضوعات و دسته‌بندی‌ها (${toPersianDigits(categories.length)})`, filters: 'تعداد/شروع' },
+      { path: '/api/v1/bible/translations.json', label: 'ترجمه‌های فارسی کتاب مقدس و وضعیت مجوز (NMV, PCB, TPV)', filters: '—' },
+      { path: '/api/v1/bible/books.json', label: 'فهرست ۶۶ کتاب کتاب مقدس فارسی و تعداد ارجاعات', filters: 'تعداد/شروع' },
+      { path: '/api/v1/resources.json', label: 'منابع رسمی فارسی (کتاب صوتی، کتاب الکترونیکی، صوت، جدول پخش)', filters: '—' },
+      { path: '/api/v1/shortlinks.json', label: `فهرست لینک‌های کوتاه (/s/...) (${toPersianDigits(shortLinksAll.length)})`, filters: 'تعداد/شروع' },
+      { path: '/api/v1/search-index.json', label: `فهرست جستجوی نرمال‌سازی‌شده فارسی (${toPersianDigits(searchIndex.length)})`, filters: 'تاریخ + تعداد/شروع' },
+      { path: '/api/v1/openapi.json', label: 'مشخصات استاندارد OpenAPI 3.1', filters: '—' },
     ];
 
     writeFileEnsuringDir(
@@ -1931,6 +1931,14 @@ export function buildStaticSite(options = {}) {
             <pre id="api-response-output" class="api-output-pre">Loading...</pre>
           </div>
 
+          <div class="notice-box" style="margin-bottom:1.75rem;">
+            <strong>راهنمای فیلتر تاریخ، تعداد (Limit) و شروع (Offset):</strong>
+            <strong>تاریخ</strong> (<bdi dir="ltr"><code>from</code>–<code>to</code></bdi> با فرمت میلادی <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi> یا بازه‌های آماده؛ با تقویم شمسی در انتخابگر) روی <bdi dir="ltr"><code>search-index.json</code></bdi>، <bdi dir="ltr"><code>devotionals.json</code></bdi>، <bdi dir="ltr"><code>posts.json</code></bdi> و <bdi dir="ltr"><code>videos.json</code></bdi> اعمال می‌شود.
+            <strong>تعداد (<bdi dir="ltr">Limit</bdi>: ۱ تا ۵۰۰)</strong> حداکثر تعداد رکورد در هر پاسخ را مشخص می‌کند و <strong>شروع (<bdi dir="ltr">Offset</bdi>: ۰ به بالا)</strong> تعداد رکوردهایی است که از ابتدا رد می‌شوند (مثلاً صفحه ۱: <bdi dir="ltr"><code>limit=50, offset=0</code></bdi> · صفحه ۲: <bdi dir="ltr"><code>limit=50, offset=50</code></bdi>).
+            فایل‌های روی GitHub Pages استاتیک هستند و تستر زنده آن‌ها را در مرورگر فیلتر و برش می‌زند (و دستور <bdi dir="ltr"><code>jq</code></bdi> معادل را می‌سازد)؛ فیلتر مستقیم با پارامترهای URL مثل <bdi dir="ltr"><code>?from=...&amp;to=...&amp;limit=50&amp;offset=0</code></bdi> در سرور <bdi dir="ltr">MCP HTTP</bdi> (<bdi dir="ltr"><code>GET /api/v1/search</code></bdi>) در دسترس است.
+            <a href="${withBase(basePath, '/docs/#date-limit-offset')}">مشاهده راهنمای کامل در بخش مستندات</a>.
+          </div>
+
           <div class="prose-card" style="margin-bottom:2rem;overflow-x:auto;">
             <h2 style="margin:0 0 1rem;font-size:1.2rem;">فهرست Endpointهای نسخه <bdi dir="ltr">v1</bdi></h2>
             <table class="api-endpoint-table">
@@ -1939,6 +1947,7 @@ export function buildStaticSite(options = {}) {
                   <th>متد</th>
                   <th>مسیر (Endpoint)</th>
                   <th>توضیحات</th>
+                  <th>فیلترها</th>
                   <th>تست</th>
                 </tr>
               </thead>
@@ -1950,6 +1959,7 @@ export function buildStaticSite(options = {}) {
                     <td><span class="api-method-pill">GET</span></td>
                     <td><bdi dir="ltr"><code>${escapeHtml(e.path)}</code></bdi></td>
                     <td>${escapeHtml(e.label)}</td>
+                    <td><span class="badge badge-neutral" style="white-space:nowrap;">${escapeHtml(e.filters)}</span></td>
                     <td><button type="button" class="btn btn-secondary btn-sm" data-api-quick-endpoint="${escapeHtml(e.path)}" aria-label="تست زنده">${renderIcon('play', 13)} <span class="api-quick-label">تست زنده</span></button></td>
                   </tr>
                 `
@@ -2080,6 +2090,17 @@ export function buildStaticSite(options = {}) {
     };
     writeFileEnsuringDir(path.join(outDir, 'mcp/manifest.json'), JSON.stringify(mcpManifest, null, 2));
 
+    const mcpToolParams = {
+      search_content: 'query?, type?, preset?, from?, to?, compare?, limit? (1–500), offset? (0+)',
+      get_daily_verse_and_inspiration: 'date? (YYYY-MM-DD, Asia/Tehran)',
+      get_latest_items: 'kind, limit? (1–500), offset? (0+)',
+      get_resources: 'category?',
+      lookup_shortlink: 'code',
+      list_bible_books: '—',
+      get_archive_stats: '—',
+      list_categories_and_filter: 'category?, limit? (1–500), offset? (0+)',
+      get_share_and_qr_links: 'input',
+    };
     const mcpStdioConfig = JSON.stringify(
       {
         mcpServers: {
@@ -2200,11 +2221,18 @@ export function buildStaticSite(options = {}) {
               <div class="prose-card" style="margin-bottom:1.75rem;overflow-x:auto;">
                 <h2 style="margin:0 0 1rem;font-size:1.15rem;">ابزارهای آماده (<bdi dir="ltr">MCP Tools</bdi>)</h2>
                 <table class="api-endpoint-table">
-                  <thead><tr><th>نام ابزار</th><th>کاربرد</th></tr></thead>
+                  <thead><tr><th>نام ابزار</th><th>پارامترها (<bdi dir="ltr">Parameters</bdi>)</th><th>کاربرد</th></tr></thead>
                   <tbody>
-                    ${mcpManifest.tools.map((t) => `<tr><td><bdi dir="ltr"><code>${escapeHtml(t.name)}</code></bdi></td><td>${escapeHtml(t.description)}</td></tr>`).join('')}
+                    ${mcpManifest.tools.map((t) => `<tr><td><bdi dir="ltr"><code>${escapeHtml(t.name)}</code></bdi></td><td><bdi dir="ltr"><code>${escapeHtml(mcpToolParams[t.name] || '—')}</code></bdi></td><td>${escapeHtml(t.description)}</td></tr>`).join('')}
                   </tbody>
                 </table>
+                <div class="notice-box" style="margin:1rem 0 0;">
+                  <strong>تاریخ، تعداد (<bdi dir="ltr">Limit</bdi>) و شروع (<bdi dir="ltr">Offset</bdi>) در <bdi dir="ltr">MCP</bdi>:</strong>
+                  ابزارهای <bdi dir="ltr"><code>search_content</code></bdi>، <bdi dir="ltr"><code>get_latest_items</code></bdi> و <bdi dir="ltr"><code>list_categories_and_filter</code></bdi> از <bdi dir="ltr"><code>limit</code></bdi> (۱ تا ۵۰۰) و <bdi dir="ltr"><code>offset</code></bdi> (۰ به بالا برای صفحه‌بندی) پشتیبانی می‌کنند.
+                  <bdi dir="ltr"><code>search_content</code></bdi> همچنین بازه‌های آماده (<bdi dir="ltr"><code>today</code>, <code>last_7_days</code>, <code>last_30_days</code>, <code>this_month</code>, ...</bdi>)، تاریخ دلخواه (<bdi dir="ltr"><code>from</code>/<code>to</code></bdi> با فرمت <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi>) و مقایسه (<bdi dir="ltr"><code>compare</code>: <code>previous_period</code> | <code>year_over_year</code></bdi>) را می‌پذیرد.
+                  <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> بدون ارسال <bdi dir="ltr"><code>date</code></bdi> از تاریخ روز منطقه زمانی <bdi dir="ltr"><code>Asia/Tehran</code></bdi> استفاده می‌کند.
+                  در حالت HTTP/Vercel/Worker مسیر <bdi dir="ltr"><code>GET /api/v1/search?q=&amp;from=&amp;to=&amp;limit=1..500&amp;offset=0+</code></bdi> نیز فعال است (<a href="${withBase(basePath, '/docs/#date-limit-offset')}">جزئیات در مستندات</a>).
+                </div>
               </div>
 
               ${renderMcpBlock('<bdi dir="ltr">Antigravity · Claude Code · Cursor · Gemini CLI · T3 Code</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / .gemini/settings.json / settings.json', ['antigravity', 'claude', 'cursor', 'gemini', 't3code'], mcpStdioConfig)}
@@ -2298,12 +2326,13 @@ export function buildStaticSite(options = {}) {
 
               <div class="filter-bar" style="margin-bottom:1.5rem;padding:0.65rem 0.85rem;gap:0.45rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary btn-sm" href="#api-quickstart">۱. شروع سریع API</a>
-                <a class="btn btn-secondary btn-sm" href="#code-examples">۲. ۱۴ زبان برنامه‌نویسی</a>
-                <a class="btn btn-secondary btn-sm" href="#batch-parallel">۳. دریافت موازی</a>
-                <a class="btn btn-secondary btn-sm" href="#mcp-usage">۴. سرور MCP</a>
-                <a class="btn btn-secondary btn-sm" href="#schemas-caching">۵. ساختار و کش</a>
-                <a class="btn btn-secondary btn-sm" href="#mcp-tools-tests">۶. ابزارها و تست‌ها</a>
-                <a class="btn btn-secondary btn-sm" href="#dev-notes">۷. نکات توسعه‌دهندگان</a>
+                <a class="btn btn-secondary btn-sm" href="#date-limit-offset">۲. تاریخ، Limit و Offset</a>
+                <a class="btn btn-secondary btn-sm" href="#code-examples">۳. ۱۴ زبان برنامه‌نویسی</a>
+                <a class="btn btn-secondary btn-sm" href="#batch-parallel">۴. دریافت موازی</a>
+                <a class="btn btn-secondary btn-sm" href="#mcp-usage">۵. سرور MCP</a>
+                <a class="btn btn-secondary btn-sm" href="#schemas-caching">۶. ساختار و کش</a>
+                <a class="btn btn-secondary btn-sm" href="#mcp-tools-tests">۷. ابزارها و تست‌ها</a>
+                <a class="btn btn-secondary btn-sm" href="#dev-notes">۸. نکات توسعه‌دهندگان</a>
               </div>
 
               <div id="api-quickstart" class="prose-card" style="margin-bottom:1.75rem;">
@@ -2336,6 +2365,51 @@ export function buildStaticSite(options = {}) {
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">resources · shortlinks · bible</bdi></span></div>
                     <p class="card-excerpt" style="font-size:0.85rem;margin:0;">منابع رسمی، لینک‌های کوتاه و فهرست ۶۶ کتاب کتاب مقدس.</p>
                   </div>
+                </div>
+              </div>
+
+              <div id="date-limit-offset" class="prose-card" style="margin-bottom:1.75rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. تاریخ، تعداد (<bdi dir="ltr">Limit</bdi>) و شروع (<bdi dir="ltr">Offset</bdi>)</h2>
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Date · from / to / preset</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">فیلتر تاریخ و حالت مقایسه</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong>فرمت:</strong> تاریخ استاندارد <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi> (در UI سایت تقویم شمسی نمایش داده می‌شود و به API تاریخ میلادی ارسال می‌گردد).</li>
+                      <li><strong>۱۱ بازه آماده:</strong> <bdi dir="ltr"><code>today</code>, <code>yesterday</code>, <code>last_7_days</code>, <code>last_30_days</code>, <code>last_90_days</code>, <code>last_month</code>, <code>last_year</code>, <code>this_week</code>, <code>this_month</code>, <code>this_year</code>, <code>all_time</code></bdi>.</li>
+                      <li><strong>مقایسه (<bdi dir="ltr"><code>compare</code></bdi>):</strong> <bdi dir="ltr"><code>previous_period</code></bdi> یا <bdi dir="ltr"><code>year_over_year</code></bdi> (در صفحه <bdi dir="ltr"><code>/search/</code></bdi> و ابزار <bdi dir="ltr"><code>search_content</code></bdi>).</li>
+                      <li><strong>بازه موجود (<bdi dir="ltr"><code>meta.json</code></bdi>):</strong> فیلدهای <bdi dir="ltr"><code>dateRange.earliest</code></bdi> و <bdi dir="ltr"><code>dateRange.latest</code></bdi> قدیمی‌ترین و جدیدترین تاریخ آرشیو را نشان می‌دهند.</li>
+                    </ul>
+                  </div>
+                  <div class="card" style="padding:1rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Pagination · limit &amp; offset</bdi></span></div>
+                    <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;"><bdi dir="ltr">Limit</bdi> (۱–۵۰۰) و <bdi dir="ltr">Offset</bdi> (۰+)</h3>
+                    <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
+                      <li><strong><bdi dir="ltr"><code>limit</code> (1–500)</bdi>:</strong> حداکثر تعداد آیتم در هر پاسخ.</li>
+                      <li><strong><bdi dir="ltr"><code>offset</code> (0+)</bdi>:</strong> تعداد آیتم‌هایی که از ابتدای فهرست رد می‌شوند.</li>
+                      <li><strong>فرمول صفحه‌بندی:</strong> <bdi dir="ltr"><code>offset = (page - 1) × limit</code></bdi> (صفحه ۱: <bdi dir="ltr"><code>limit=50, offset=0</code></bdi> · صفحه ۲: <bdi dir="ltr"><code>limit=50, offset=50</code></bdi>).</li>
+                      <li><strong>فایل استاتیک در برابر REST:</strong> GitHub Pages فایل‌های JSON را استاتیک سرو می‌کند (برش در کلاینت یا <bdi dir="ltr"><code>jq</code></bdi>)؛ سرور MCP HTTP مسیر <bdi dir="ltr"><code>GET /api/v1/search</code></bdi> را با پارامتر مستقیم URL ارائه می‌دهد.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div style="overflow-x:auto;">
+                  <table class="api-endpoint-table">
+                    <thead>
+                      <tr>
+                        <th>بخش / Endpoint</th>
+                        <th>تاریخ (<bdi dir="ltr"><code>preset</code>, <code>from</code>, <code>to</code></bdi>)</th>
+                        <th><bdi dir="ltr"><code>limit</code> (1–500) &amp; <code>offset</code> (0+)</bdi></th>
+                        <th>توضیح</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><bdi dir="ltr"><code>search-index.json</code>, <code>devotionals.json</code>, <code>posts.json</code>, <code>videos.json</code></bdi></td><td>بله</td><td>بله</td><td>فیلتر و صفحه‌بندی در تستر <bdi dir="ltr"><code>/api/</code></bdi> و با <bdi dir="ltr"><code>jq</code></bdi> / کلاینت</td></tr>
+                      <tr><td><bdi dir="ltr"><code>shortlinks.json</code>, <code>categories.json</code>, <code>bible/books.json</code></bdi></td><td>خیر</td><td>بله</td><td>فقط صفحه‌بندی با <bdi dir="ltr"><code>limit</code></bdi> و <bdi dir="ltr"><code>offset</code></bdi> (بدون فیلد تاریخ)</td></tr>
+                      <tr><td><bdi dir="ltr"><code>meta.json</code>, <code>daily.json</code>, <code>resources.json</code>, <code>bible/translations.json</code></bdi></td><td>خیر</td><td>خیر</td><td>اشیای تکی یا متادیتا بدون صفحه‌بندی لیستی</td></tr>
+                      <tr><td><bdi dir="ltr">MCP: <code>search_content</code> &amp; <code>GET /api/v1/search</code></bdi></td><td>بله (+ <bdi dir="ltr"><code>compare</code></bdi>)</td><td>بله</td><td>فیلتر و صفحه‌بندی سمت سرور در MCP / HTTP / Vercel / Worker</td></tr>
+                      <tr><td><bdi dir="ltr">MCP: <code>get_latest_items</code> &amp; <code>list_categories_and_filter</code></bdi></td><td>خیر</td><td>بله</td><td>برش مستقیم با <bdi dir="ltr"><code>limit</code></bdi> و <bdi dir="ltr"><code>offset</code></bdi></td></tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
@@ -2422,7 +2496,7 @@ export function buildStaticSite(options = {}) {
           </div>
 
               <div id="mcp-usage" class="prose-card" style="margin-bottom:1.5rem;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۵. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Local · stdio</bdi></span></div>
@@ -2453,7 +2527,7 @@ export function buildStaticSite(options = {}) {
               ${renderMcpBlock('درخواست با پارامتر URL (سرور MCP HTTP / Vercel / Cloudflare Workers)', 'GET /api/v1/search?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=50&offset=0', 'code', 'curl -s "http://127.0.0.1:8787/api/v1/search?q=%D8%A7%D9%85%DB%8C%D8%AF&from=2026-01-01&to=2026-12-31&limit=50&offset=0" | jq \'.\'\n# Pagination (Page 2: offset=50, limit=50):\ncurl -s "http://127.0.0.1:8787/api/v1/search?from=2026-01-01&to=2026-12-31&limit=50&offset=50" | jq \'.\'\n# Static JSON (GitHub Pages) filter & slice with jq:\ncurl -s "https://joycemeyer-fa.github.io/api/v1/search-index.json" | jq \'[.[] | select(.date >= "2026-01-01" and .date <= "2026-12-31")][0:50]\'', 'bash')}
 
               <div id="schemas-caching" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۳. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش و کدهای وضعیت</h2>
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۶. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش و کدهای وضعیت</h2>
                 <table class="api-endpoint-table" style="margin-bottom:1rem;">
                   <thead>
                     <tr>
@@ -2463,15 +2537,21 @@ export function buildStaticSite(options = {}) {
                     </tr>
                   </thead>
                   <tbody>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/meta.json</code></bdi></td><td>Metadata Object</td><td><bdi dir="ltr"><code>version</code>, <code>language</code>, <code>generatedAt</code>, <code>counts</code>, <code>dateRange</code></bdi></td></tr>
                     <tr><td><bdi dir="ltr"><code>/api/v1/daily.json</code></bdi></td><td><bdi dir="ltr"><code>verses[YYYY-MM-DD]</code>, <code>_fallback</code></bdi></td><td><bdi dir="ltr"><code>refKey</code>, <code>displayLocal</code>, <code>bibleUrl</code></bdi></td></tr>
                     <tr><td><bdi dir="ltr"><code>/api/v1/devotionals.json</code></bdi></td><td>Array of items</td><td><bdi dir="ltr"><code>id</code>, <code>title</code>, <code>date</code>, <code>category</code>, <code>url</code>, <code>shortUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/posts.json</code> &amp; <code>videos.json</code></bdi></td><td>Array of items</td><td><bdi dir="ltr"><code>id</code>, <code>title</code>, <code>date</code>, <code>category</code>, <code>youtubeVideoId</code>, <code>shortUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/search-index.json</code></bdi></td><td><bdi dir="ltr"><code>items[]</code> (FA) · Array (DE/EN)</bdi></td><td><bdi dir="ltr"><code>id</code>, <code>type</code>, <code>title</code>, <code>date</code>, <code>category</code>, <code>url</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/categories.json</code> &amp; <code>resources.json</code></bdi></td><td>Array / Object</td><td><bdi dir="ltr"><code>slug</code>, <code>title</code>, <code>count</code>, <code>url</code></bdi></td></tr>
                     <tr><td><bdi dir="ltr"><code>/api/v1/shortlinks.json</code></bdi></td><td><bdi dir="ltr"><code>items[]</code></bdi></td><td><bdi dir="ltr"><code>code</code>, <code>shortUrl</code>, <code>targetUrl</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>/api/v1/meta.json</code></bdi></td><td>Metadata Object</td><td><bdi dir="ltr"><code>version</code>, <code>generatedAt</code>, <code>counts</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/bible/books.json</code> &amp; <code>translations.json</code></bdi></td><td>Array of items</td><td><bdi dir="ltr"><code>usfm</code>, <code>name</code>, <code>chapters</code>, <code>bibleUrl</code>, <code>licenseStatus</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr">QR PNG Helper (<code>api.qrserver.com</code>)</bdi></td><td>Binary PNG (<bdi dir="ltr"><code>512×512</code></bdi>)</td><td><bdi dir="ltr"><code>qzone=2</code>, <code>color=0b1324</code>, <code>bgcolor=ffffff</code></bdi> (فایل باینری، نه JSON)</td></tr>
                   </tbody>
                 </table>
                 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                   <span class="badge"><bdi dir="ltr">200 OK</bdi> · داده معتبر</span>
-                  <span class="badge badge-neutral"><bdi dir="ltr">304 / ETag</bdi> · کش ۵ تا ۱۵ دقیقه</span>
+                  <span class="badge badge-neutral"><bdi dir="ltr">304 / ETag</bdi> · کش CDN ۵ تا ۱۵ دقیقه</span>
+                  <span class="badge badge-neutral">بدون API Key · رایگان روی CDN</span>
                   <span class="badge badge-neutral"><bdi dir="ltr">404 Not Found</bdi> · مسیر نامعتبر</span>
                   <span class="badge badge-accent"><bdi dir="ltr">401 Unauthorized</bdi> · توکن MCP نامعتبر</span>
                 </div>
@@ -2480,24 +2560,17 @@ export function buildStaticSite(options = {}) {
               ${renderMcpBlock('<bdi dir="ltr">Response Schema</bdi> - نمونه ساختار <bdi dir="ltr">daily.json</bdi>', '/api/v1/daily.json', 'code', '{\n  "verses": {\n    "_fallback": {\n      "refKey": "JHN.3.16",\n      "displayLocal": "یوحنا ۳:۱۶",\n      "bibleUrl": "https://www.bible.com/fa/bible/..."\n    }\n  }\n}', 'json')}
 
               <div id="mcp-tools-tests" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۴. ابزارهای <bdi dir="ltr">MCP</bdi> و اجرای تست‌ها</h2>
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۷. ابزارهای <bdi dir="ltr">MCP</bdi> و اجرای تست‌ها</h2>
                 <table class="api-endpoint-table">
                   <thead>
                     <tr>
                       <th>نام ابزار (<bdi dir="ltr">Tool</bdi>)</th>
+                      <th>پارامترها (<bdi dir="ltr">Parameters</bdi>)</th>
                       <th>کاربرد</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td><bdi dir="ltr"><code>search_content</code></bdi></td><td>جستجو در تأملات، مطالب و ویدیوهای فارسی</td></tr>
-                    <tr><td><bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi></td><td>دریافت آیه روز (Bible.com) و پیام روز</td></tr>
-                    <tr><td><bdi dir="ltr"><code>get_latest_items</code></bdi></td><td>فهرست جدیدترین تأملات، مطالب یا ویدیوها</td></tr>
-                    <tr><td><bdi dir="ltr"><code>get_resources</code></bdi></td><td>فهرست کتاب‌ها، فایل‌های صوتی و برنامه پخش</td></tr>
-                    <tr><td><bdi dir="ltr"><code>lookup_shortlink</code></bdi></td><td>بازیابی لینک مقصد از کد <bdi dir="ltr"><code>/s/&lt;code&gt;/</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>list_bible_books</code></bdi></td><td>فهرست ۶۶ کتاب کتاب مقدس با لینک رسمی</td></tr>
-                    <tr><td><bdi dir="ltr"><code>get_archive_stats</code></bdi></td><td>آمار کل آرشیو (تعداد تأملات، مطالب، ویدیوها و دسته‌بندی‌ها)</td></tr>
-                    <tr><td><bdi dir="ltr"><code>list_categories_and_filter</code></bdi></td><td>فهرست موضوعات و فیلتر محتوا بر اساس دسته‌بندی</td></tr>
-                    <tr><td><bdi dir="ltr"><code>get_share_and_qr_links</code></bdi></td><td>تولید لینک‌های اشتراک‌گذاری شبکه‌های اجتماعی و کد QR</td></tr>
+                    ${mcpManifest.tools.map((t) => `<tr><td><bdi dir="ltr"><code>${escapeHtml(t.name)}</code></bdi></td><td><bdi dir="ltr"><code>${escapeHtml(mcpToolParams[t.name] || '—')}</code></bdi></td><td>${escapeHtml(t.description)}</td></tr>`).join('')}
                   </tbody>
                 </table>
               </div>
@@ -2505,7 +2578,7 @@ export function buildStaticSite(options = {}) {
               ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> - اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test', 'code', '# Run full test suite including 126 code examples (14 languages x 9 scenarios)\nnpm test\n\n# Run only the docs examples test\nnode --test tests/docsExamples.test.mjs\n\n# Test MCP server and rebuild static site\ncd mcp && npm test && cd .. && npm run build', 'bash')}
 
               <div id="dev-notes" class="prose-card" style="margin-bottom:1.25rem;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۸. نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
                   <div class="card" style="padding:1rem;">
                     <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi></h3>
