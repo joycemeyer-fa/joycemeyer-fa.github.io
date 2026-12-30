@@ -1845,19 +1845,36 @@ export function buildStaticSite(options = {}) {
       )
     );
 
+    const renderDevPortalNav = (activeKey, crumbLabel) => `
+      <nav class="dev-breadcrumbs" aria-label="مسیر صفحه">
+        <ol>
+          <li><a href="${withBase(basePath, '/')}">خانه</a></li>
+          <li><a href="${withBase(basePath, '/docs/')}">پورتال توسعه‌دهندگان</a></li>
+          <li aria-current="page">${escapeHtml(crumbLabel)}</li>
+        </ol>
+      </nav>
+      <div class="dev-portal-tabs" role="navigation" aria-label="پورتال توسعه‌دهندگان">
+        <div class="dev-portal-tab-group">
+          <a class="dev-portal-tab${activeKey === 'api' ? ' is-active' : ''}" href="${withBase(basePath, '/api/')}"${activeKey === 'api' ? ' aria-current="page"' : ''}>${renderIcon('code', 15)} <bdi dir="ltr">API v1</bdi></a>
+          <a class="dev-portal-tab${activeKey === 'mcp' ? ' is-active' : ''}" href="${withBase(basePath, '/mcp/')}"${activeKey === 'mcp' ? ' aria-current="page"' : ''}>${renderIcon('mcp', 15)} <bdi dir="ltr">MCP</bdi></a>
+          <a class="dev-portal-tab${activeKey === 'docs' ? ' is-active' : ''}" href="${withBase(basePath, '/docs/')}"${activeKey === 'docs' ? ' aria-current="page"' : ''}>${renderIcon('book-open', 15)} <bdi dir="ltr">Docs</bdi></a>
+        </div>
+        <div class="dev-portal-tab-group">
+          <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">OpenAPI 3.1 JSON</bdi></a>
+          <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">MCP Manifest JSON</bdi></a>
+        </div>
+      </div>
+    `;
+
     const apiPageBody = `
       <section class="section">
         <div class="container">
+          ${renderDevPortalNav('api', 'API v1')}
           <div class="section-header">
             <div>
               <span class="badge"><bdi dir="ltr">REST JSON API · v${escapeHtml(apiVersion)}</bdi></span>
               <h1 class="section-title" style="margin-top:0.5rem;">رابط برنامه‌نویسی عمومی (Public API) و تست زنده</h1>
               <p class="section-subtitle">دسترسی رایگان، فقط-خواندنی (Read-Only) و بدون نیاز به API Key برای توسعه‌دهندگان روی GitHub Pages CDN</p>
-            </div>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} OpenAPI 3.1 JSON</a>
-              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/')}">${renderIcon('mcp', 14)} <bdi dir="ltr">MCP</bdi></a>
-              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/docs/')}">${renderIcon('book-open', 14)} <bdi dir="ltr">Docs</bdi></a>
             </div>
           </div>
 
@@ -1922,7 +1939,7 @@ export function buildStaticSite(options = {}) {
 
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
-                <span id="api-status-badge" class="badge badge-neutral">Ready</span>
+                <span id="api-status-badge" class="badge badge-neutral" aria-live="polite">Ready</span>
                 <span id="api-response-meta" style="font-size:0.82rem;color:var(--text-muted);"></span>
               </div>
 
@@ -1967,6 +1984,28 @@ export function buildStaticSite(options = {}) {
                   .join('')}
               </tbody>
             </table>
+          </div>
+
+          <div class="prose-card" style="margin-bottom:2rem;">
+            <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">احراز هویت، کش و نسخه‌بندی</h2>
+            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+              <div class="card" style="padding:0.95rem;">
+                <div class="card-meta"><span class="badge">دسترسی و مجوز</span></div>
+                <p class="card-excerpt" style="font-size:0.85rem;margin:0;"><strong>فقط-خواندنی بدون API Key:</strong> همه مسیرهای <bdi dir="ltr"><code>/api/v1/*.json</code></bdi> با متد <bdi dir="ltr"><code>GET</code></bdi> در دسترس هستند (<bdi dir="ltr"><code>CORS: *</code></bdi>).</p>
+              </div>
+              <div class="card" style="padding:0.95rem;">
+                <div class="card-meta"><span class="badge">محدودیت و کش</span></div>
+                <p class="card-excerpt" style="font-size:0.85rem;margin:0;">ارائه روی CDN گیت‌هاب‌پیجز با کش <bdi dir="ltr"><code>ETag</code>/<code>304</code></bdi>. فایل‌های بزرگ را در کلاینت کش کنید.</p>
+              </div>
+              <div class="card" style="padding:0.95rem;">
+                <div class="card-meta"><span class="badge">نسخه‌بندی</span></div>
+                <p class="card-excerpt" style="font-size:0.85rem;margin:0;">نسخه پایدار <bdi dir="ltr"><code>v1</code> (<code>1.0.0</code>)</bdi> مطابق <bdi dir="ltr">OpenAPI 3.1.0</bdi>؛ فیلدهای جدید سازگار با قبل اضافه می‌شوند.</p>
+              </div>
+              <div class="card" style="padding:0.95rem;">
+                <div class="card-meta"><span class="badge">کدهای وضعیت</span></div>
+                <p class="card-excerpt" style="font-size:0.85rem;margin:0;"><bdi dir="ltr"><code>200 OK</code></bdi> برای JSON معتبر، <bdi dir="ltr"><code>404</code></bdi> برای مسیر نامعتبر؛ خطای شبکه به صورت <bdi dir="ltr"><code>Connection error</code></bdi> نمایش داده می‌شود.</p>
+              </div>
+            </div>
           </div>
 
           ${renderMultiLangExplorer({
@@ -2192,16 +2231,12 @@ export function buildStaticSite(options = {}) {
         bodyHtml: `
           <section class="section">
             <div class="container">
+              ${renderDevPortalNav('mcp', 'MCP')}
               <div class="section-header">
                 <div>
                   <span class="badge"><bdi dir="ltr">MCP · Model Context Protocol</bdi></span>
                   <h1 class="section-title" style="margin-top:0.5rem;">اتصال هوش مصنوعی از طریق <bdi dir="ltr">MCP</bdi></h1>
                   <p class="section-subtitle">تنظیمات استاندارد برای اتصال <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">VS Code / Copilot</bdi>، <bdi dir="ltr">Cursor</bdi>، <bdi dir="ltr">Gemini CLI</bdi> و <bdi dir="ltr">Codex CLI</bdi></p>
-                </div>
-                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">MCP Manifest JSON</bdi></a>
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/')}">${renderIcon('code', 14)} <bdi dir="ltr">API v1</bdi></a>
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/docs/')}">${renderIcon('book-open', 14)} <bdi dir="ltr">Docs</bdi></a>
                 </div>
               </div>
 
@@ -2229,9 +2264,19 @@ export function buildStaticSite(options = {}) {
                 <div class="notice-box" style="margin:1rem 0 0;">
                   <strong>تاریخ، تعداد (<bdi dir="ltr">Limit</bdi>) و شروع (<bdi dir="ltr">Offset</bdi>) در <bdi dir="ltr">MCP</bdi>:</strong>
                   ابزارهای <bdi dir="ltr"><code>search_content</code></bdi>، <bdi dir="ltr"><code>get_latest_items</code></bdi> و <bdi dir="ltr"><code>list_categories_and_filter</code></bdi> از <bdi dir="ltr"><code>limit</code></bdi> (۱ تا ۵۰۰) و <bdi dir="ltr"><code>offset</code></bdi> (۰ به بالا برای صفحه‌بندی) پشتیبانی می‌کنند.
-                  <bdi dir="ltr"><code>search_content</code></bdi> همچنین بازه‌های آماده (<bdi dir="ltr"><code>today</code>, <code>last_7_days</code>, <code>last_30_days</code>, <code>this_month</code>, ...</bdi>)، تاریخ دلخواه (<bdi dir="ltr"><code>from</code>/<code>to</code></bdi> با فرمت <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi>) و مقایسه (<bdi dir="ltr"><code>compare</code>: <code>previous_period</code> | <code>year_over_year</code></bdi>) را می‌پذیرد.
+                  <bdi dir="ltr"><code>search_content</code></bdi> همچنین بازه‌های آماده (<bdi dir="ltr"><code>today</code>, <code>yesterday</code>, <code>last7</code>, <code>last30</code>, <code>last90</code>, <code>lastMonth</code>, <code>lastYear</code>, <code>weekToDate</code>, <code>monthToDate</code>, <code>yearToDate</code>, <code>allTime</code></bdi>)، تاریخ دلخواه (<bdi dir="ltr"><code>from</code>/<code>to</code></bdi> با فرمت <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi>) و مقایسه (<bdi dir="ltr"><code>compare</code>: <code>none</code> | <code>prev</code> | <code>yoy</code></bdi>) را می‌پذیرد.
                   <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> بدون ارسال <bdi dir="ltr"><code>date</code></bdi> از تاریخ روز منطقه زمانی <bdi dir="ltr"><code>Asia/Tehran</code></bdi> استفاده می‌کند.
                   در حالت HTTP/Vercel/Worker مسیر <bdi dir="ltr"><code>GET /api/v1/search?q=&amp;from=&amp;to=&amp;limit=1..500&amp;offset=0+</code></bdi> نیز فعال است (<a href="${withBase(basePath, '/docs/#date-limit-offset')}">جزئیات در مستندات</a>).
+                </div>
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:1rem;">
+                  <div class="card" style="padding:0.95rem;">
+                    <div class="card-meta"><span class="badge">پروتکل و محدوده</span></div>
+                    <p class="card-excerpt" style="font-size:0.84rem;margin:0;">شامل <strong>۹ ابزار فقط-خواندنی (Tools)</strong> با اعتبارسنجی Zod است (بدون Resources یا Prompts). بر پایه <bdi dir="ltr"><code>@modelcontextprotocol/sdk</code></bdi> روی <bdi dir="ltr"><code>stdio</code></bdi> و <bdi dir="ltr"><code>Streamable HTTP</code></bdi>.</p>
+                  </div>
+                  <div class="card" style="padding:0.95rem;">
+                    <div class="card-meta"><span class="badge">امنیت و خطاها</span></div>
+                    <p class="card-excerpt" style="font-size:0.84rem;margin:0;">توکن اختیاری <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> در HTTP (<bdi dir="ltr"><code>401 Unauthorized</code></bdi> در صورت خطا). پارامتر نامعتبر <bdi dir="ltr"><code>isError: true</code></bdi> برمی‌گرداند؛ در <bdi dir="ltr"><code>stdio</code></bdi> هرگز روی <bdi dir="ltr"><code>stdout</code></bdi> لاگ ننویسید.</p>
+                  </div>
                 </div>
               </div>
 
@@ -2310,32 +2355,38 @@ export function buildStaticSite(options = {}) {
         bodyHtml: `
           <section class="section">
             <div class="container">
+              ${renderDevPortalNav('docs', 'Docs')}
               <div class="section-header">
                 <div>
                   <span class="badge"><bdi dir="ltr">Docs · API v1 &amp; MCP</bdi></span>
                   <h1 class="section-title" style="margin-top:0.5rem;">مستندات جامع <bdi dir="ltr">API</bdi> و <bdi dir="ltr">MCP</bdi></h1>
                   <p class="section-subtitle">راهنمای گام‌به‌گام، مثال‌های کدنویسی در ۱۴ زبان (وب، موبایل <bdi dir="ltr">iOS/Android</bdi> و دسکتاپ) و سناریوهای استفاده برای دستیارهای هوش مصنوعی</p>
                 </div>
-                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/')}">${renderIcon('code', 14)} <bdi dir="ltr">API v1</bdi></a>
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/')}">${renderIcon('mcp', 14)} <bdi dir="ltr">MCP</bdi></a>
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">OpenAPI 3.1 JSON</bdi></a>
-                  <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/mcp/manifest.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">MCP Manifest JSON</bdi></a>
-                </div>
               </div>
 
-              <div class="filter-bar" style="margin-bottom:1.5rem;padding:0.65rem 0.85rem;gap:0.45rem;flex-wrap:wrap;">
-                <a class="btn btn-secondary btn-sm" href="#api-quickstart">۱. شروع سریع API</a>
-                <a class="btn btn-secondary btn-sm" href="#date-limit-offset">۲. تاریخ، Limit و Offset</a>
-                <a class="btn btn-secondary btn-sm" href="#code-examples">۳. ۱۴ زبان برنامه‌نویسی</a>
-                <a class="btn btn-secondary btn-sm" href="#batch-parallel">۴. دریافت موازی</a>
-                <a class="btn btn-secondary btn-sm" href="#mcp-usage">۵. سرور MCP</a>
-                <a class="btn btn-secondary btn-sm" href="#schemas-caching">۶. ساختار و کش</a>
-                <a class="btn btn-secondary btn-sm" href="#mcp-tools-tests">۷. ابزارها و تست‌ها</a>
-                <a class="btn btn-secondary btn-sm" href="#dev-notes">۸. نکات توسعه‌دهندگان</a>
-              </div>
+              <div class="docs-layout" data-docs-portal>
+                <aside class="docs-sidebar" aria-label="ناوبری مستندات">
+                  <div class="docs-search-box">
+                    <label class="sr-only" for="docs-search-input">جستجو در مستندات</label>
+                    <input id="docs-search-input" type="search" placeholder="جستجو در مستندات..." data-count-label="{n} از {total} بخش">
+                    <div id="docs-search-status" class="docs-search-status" aria-live="polite"></div>
+                  </div>
+                  <nav aria-label="فهرست مطالب">
+                    <ul class="docs-toc-list">
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#api-quickstart">۱. شروع سریع API</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#date-limit-offset">۲. تاریخ، Limit و Offset</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#code-examples">۳. ۱۴ زبان برنامه‌نویسی</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#batch-parallel">۴. دریافت موازی</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-usage">۵. سرور MCP</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#schemas-caching">۶. ساختار و کش</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-tools-tests">۷. ابزارها و تست‌ها</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#dev-notes">۸. معماری، امنیت و سوالات متداول</a></li>
+                    </ul>
+                  </nav>
+                </aside>
+                <div class="docs-main">
 
-              <div id="api-quickstart" class="prose-card" style="margin-bottom:1.75rem;">
+              <div id="api-quickstart" data-docs-section data-docs-title="۱. شروع سریع با REST JSON API v1" class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۱. شروع سریع با <bdi dir="ltr">REST JSON API v1</bdi></h2>
                 <div class="api-url-bar" dir="ltr" style="margin-bottom:0.85rem;justify-content:space-between;">
                   <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
@@ -2368,7 +2419,7 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-              <div id="date-limit-offset" class="prose-card" style="margin-bottom:1.75rem;">
+              <div id="date-limit-offset" data-docs-section data-docs-title="۲. تاریخ، تعداد (Limit) و شروع (Offset)" class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. تاریخ، تعداد (<bdi dir="ltr">Limit</bdi>) و شروع (<bdi dir="ltr">Offset</bdi>)</h2>
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
@@ -2376,8 +2427,8 @@ export function buildStaticSite(options = {}) {
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">فیلتر تاریخ و حالت مقایسه</h3>
                     <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
                       <li><strong>فرمت:</strong> تاریخ استاندارد <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi> (در UI سایت تقویم شمسی نمایش داده می‌شود و به API تاریخ میلادی ارسال می‌گردد).</li>
-                      <li><strong>۱۱ بازه آماده:</strong> <bdi dir="ltr"><code>today</code>, <code>yesterday</code>, <code>last_7_days</code>, <code>last_30_days</code>, <code>last_90_days</code>, <code>last_month</code>, <code>last_year</code>, <code>this_week</code>, <code>this_month</code>, <code>this_year</code>, <code>all_time</code></bdi>.</li>
-                      <li><strong>مقایسه (<bdi dir="ltr"><code>compare</code></bdi>):</strong> <bdi dir="ltr"><code>previous_period</code></bdi> یا <bdi dir="ltr"><code>year_over_year</code></bdi> (در صفحه <bdi dir="ltr"><code>/search/</code></bdi> و ابزار <bdi dir="ltr"><code>search_content</code></bdi>).</li>
+                      <li><strong>۱۱ بازه آماده (<bdi dir="ltr">MCP &amp; REST</bdi>):</strong> <bdi dir="ltr"><code>today</code>, <code>yesterday</code>, <code>last7</code>, <code>last30</code>, <code>last90</code>, <code>lastMonth</code>, <code>lastYear</code>, <code>weekToDate</code>, <code>monthToDate</code>, <code>yearToDate</code>, <code>allTime</code></bdi>.</li>
+                      <li><strong>مقایسه (<bdi dir="ltr"><code>compare</code></bdi>):</strong> <bdi dir="ltr"><code>none</code></bdi>، <bdi dir="ltr"><code>prev</code></bdi> (دوره قبل) یا <bdi dir="ltr"><code>yoy</code></bdi> (سال گذشته) در صفحه <bdi dir="ltr"><code>/search/</code></bdi> و ابزار <bdi dir="ltr"><code>search_content</code></bdi>.</li>
                       <li><strong>بازه موجود (<bdi dir="ltr"><code>meta.json</code></bdi>):</strong> فیلدهای <bdi dir="ltr"><code>dateRange.earliest</code></bdi> و <bdi dir="ltr"><code>dateRange.latest</code></bdi> قدیمی‌ترین و جدیدترین تاریخ آرشیو را نشان می‌دهند.</li>
                     </ul>
                   </div>
@@ -2413,20 +2464,19 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-              <div id="code-examples">
+              <div id="code-examples" data-docs-section data-docs-title="۳. نمونه‌کدها به ۱۴ زبان برنامه‌نویسی">
               ${renderMultiLangExplorer({
-                title: 'نمونه‌کدها به ۱۴ زبان برنامه‌نویسی (وب، موبایل iOS/Android و دسکتاپ)',
+                title: '۳. نمونه‌کدها به ۱۴ زبان برنامه‌نویسی (وب، موبایل iOS/Android و دسکتاپ)',
                 subtitle: 'زبان مورد نظر را انتخاب کنید و کد آماده را با یک کلیک کپی نمایید',
                 copyLabel: 'کپی کد',
                 copyMsg: 'کد نمونه در حافظه کپی شد.',
                 copyErr: 'کپی کد انجام نشد.',
                 examples: docExamples,
               })}
+              ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> - نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">cURL</bdi> - نمونه دستور برای همه Endpointها', 'meta · daily · devotionals · posts · videos · search · resources · shortlinks · bible', 'code', buildMultiEndpointCurlExamples('https://joycemeyer-fa.github.io'), 'bash')}
-
-              <div id="batch-parallel" class="prose-card" style="margin-bottom:1.5rem;">
+              <div id="batch-parallel" data-docs-section data-docs-title="۴. دریافت چند آیتم یا چند Endpoint همزمان" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
@@ -2495,7 +2545,7 @@ export function buildStaticSite(options = {}) {
             </div>
           </div>
 
-              <div id="mcp-usage" class="prose-card" style="margin-bottom:1.5rem;">
+              <div id="mcp-usage" data-docs-section data-docs-title="۵. استفاده از سرور MCP (joycemeyer-fa-mcp)" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۵. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
@@ -2511,22 +2561,21 @@ export function buildStaticSite(options = {}) {
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">اجرای ریموت با احراز هویت</h3>
                     <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
                       <li><strong>امنیت:</strong> تنظیم <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> پشت HTTPS.</li>
-                      <li><strong>آدرس:</strong> مسیر <bdi dir="ltr"><code>/mcp</code></bdi> برای سرور یا کانتینر.</li>
+                      <li><strong>آدرس:</strong> مسیر <bdi dir="ltr"><code>/mcp</code></bdi> و <bdi dir="ltr"><code>/health</code></bdi> (۹ ابزار، بدون Resources/Prompts).</li>
                     </ul>
                   </div>
                 </div>
-                <div class="notice-box" style="margin:0;"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</div>
-              </div>
-
+                <div class="notice-box" style="margin:0 0 1rem;"><strong>نمونه پرامپت برای هوش مصنوعی:</strong> «با ابزار <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> آیه امروز جویس مایر فارسی را بگیر و با <bdi dir="ltr"><code>search_content</code></bdi> سه تعالیم مرتبط با آرامش پیدا کن.»</div>
               ${renderMcpBlock('<bdi dir="ltr">MCP Quickstart</bdi> - نصب و تست محلی سرور', 'cd mcp && npm install && npm test', ['antigravity', 'claude', 'cursor', 'gemini'], '# Clone repository, install MCP dependencies, run tests, and start server\ngit clone https://github.com/joycemeyer-fa/joycemeyer-fa.github.io.git\ncd joycemeyer-fa.github.io/mcp\nnpm install\nnpm test\nnpm start', 'bash')}
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · Antigravity · Claude Code · Cursor · Gemini CLI · T3 Code</bdi>', 'mcp_config.json / .mcp.json / .cursor/mcp.json / settings.json', ['antigravity', 'claude', 'cursor', 'gemini', 't3code'], mcpStdioConfig)}
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · OpenCode (opencode.ai)</bdi>', 'opencode.json', 'opencode', mcpOpenCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">Client Setup · VS Code &amp; GitHub Copilot</bdi>', '.vscode/mcp.json', 'vscode', mcpVsCodeConfig)}
               ${renderMcpBlock('<bdi dir="ltr">MCP Tool Payload</bdi> - نمونه فراخوانی ابزار', 'search_content', ['antigravity', 'claude', 'cursor', 'gemini'], docMcpToolExample, 'json')}
               ${renderMcpBlock('<bdi dir="ltr">Streamable HTTP</bdi> - اجرای ریموت با توکن امنیتی', 'mcp/src/transports/http.mjs', 'openai', docMcpHttpExample, 'bash')}
-              ${renderMcpBlock('درخواست با پارامتر URL (سرور MCP HTTP / Vercel / Cloudflare Workers)', 'GET /api/v1/search?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=50&offset=0', 'code', 'curl -s "http://127.0.0.1:8787/api/v1/search?q=%D8%A7%D9%85%DB%8C%D8%AF&from=2026-01-01&to=2026-12-31&limit=50&offset=0" | jq \'.\'\n# Pagination (Page 2: offset=50, limit=50):\ncurl -s "http://127.0.0.1:8787/api/v1/search?from=2026-01-01&to=2026-12-31&limit=50&offset=50" | jq \'.\'\n# Static JSON (GitHub Pages) filter & slice with jq:\ncurl -s "https://joycemeyer-fa.github.io/api/v1/search-index.json" | jq \'[.[] | select(.date >= "2026-01-01" and .date <= "2026-12-31")][0:50]\'', 'bash')}
+              ${renderMcpBlock('درخواست با پارامتر URL (سرور MCP HTTP / Vercel / Cloudflare Workers)', 'GET /api/v1/search?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=50&offset=0', 'code', 'curl -s "http://127.0.0.1:8787/api/v1/search?q=%D8%A7%D9%85%DB%8C%D8%AF&from=2026-01-01&to=2026-12-31&limit=50&offset=0" | jq \'.\'\n# Pagination (Page 2: offset=50, limit=50):\ncurl -s "http://127.0.0.1:8787/api/v1/search?from=2026-01-01&to=2026-12-31&limit=50&offset=50" | jq \'.\'\n# Static JSON (GitHub Pages) filter & slice with jq:\ncurl -s "https://joycemeyer-fa.github.io/api/v1/search-index.json" | jq \'[(.items // .)[] | select(.date >= "2026-01-01" and .date <= "2026-12-31")][0:50]\'', 'bash')}
+              </div>
 
-              <div id="schemas-caching" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
+              <div id="schemas-caching" data-docs-section data-docs-title="۶. ساختار داده‌ها، کش و کدهای وضعیت" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۶. ساختار داده‌ها (<bdi dir="ltr">Schemas</bdi>)، کش و کدهای وضعیت</h2>
                 <table class="api-endpoint-table" style="margin-bottom:1rem;">
                   <thead>
@@ -2559,7 +2608,7 @@ export function buildStaticSite(options = {}) {
 
               ${renderMcpBlock('<bdi dir="ltr">Response Schema</bdi> - نمونه ساختار <bdi dir="ltr">daily.json</bdi>', '/api/v1/daily.json', 'code', '{\n  "verses": {\n    "_fallback": {\n      "refKey": "JHN.3.16",\n      "displayLocal": "یوحنا ۳:۱۶",\n      "bibleUrl": "https://www.bible.com/fa/bible/..."\n    }\n  }\n}', 'json')}
 
-              <div id="mcp-tools-tests" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
+              <div id="mcp-tools-tests" data-docs-section data-docs-title="۷. ابزارهای MCP و اجرای تست‌ها" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۷. ابزارهای <bdi dir="ltr">MCP</bdi> و اجرای تست‌ها</h2>
                 <table class="api-endpoint-table">
                   <thead>
@@ -2573,35 +2622,47 @@ export function buildStaticSite(options = {}) {
                     ${mcpManifest.tools.map((t) => `<tr><td><bdi dir="ltr"><code>${escapeHtml(t.name)}</code></bdi></td><td><bdi dir="ltr"><code>${escapeHtml(mcpToolParams[t.name] || '—')}</code></bdi></td><td>${escapeHtml(t.description)}</td></tr>`).join('')}
                   </tbody>
                 </table>
+              ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> - اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test && npm run test:docs-real', 'code', '# Run full test suite including 126 code examples (14 languages x 9 scenarios)\nnpm test\n\n# Execute docs examples in real locally installed runtimes\nnpm run test:docs-real\n\n# Test MCP server and rebuild static site\ncd mcp && npm test && cd .. && npm run build', 'bash')}
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Tests &amp; Build</bdi> - اجرای تست‌های ۱۴ زبان و سرور MCP', 'npm test', 'code', '# Run full test suite including 126 code examples (14 languages x 9 scenarios)\nnpm test\n\n# Run only the docs examples test\nnode --test tests/docsExamples.test.mjs\n\n# Test MCP server and rebuild static site\ncd mcp && npm test && cd .. && npm run build', 'bash')}
-
-              <div id="dev-notes" class="prose-card" style="margin-bottom:1.25rem;">
-                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۸. نکات مهم برای توسعه‌دهندگان (<bdi dir="ltr">Developer Notes</bdi>)</h2>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+              <div id="dev-notes" data-docs-section data-docs-title="۸. معماری، امنیت، رفع خطا و مشارکت" class="prose-card" style="margin-bottom:1.25rem;">
+                <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۸. معماری، امنیت، رفع خطا و سوالات متداول (<bdi dir="ltr">FAQ</bdi>)</h2>
+                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
-                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">پیش از اجرای سرور در پوشه <bdi dir="ltr"><code>mcp/</code></bdi> حتماً <bdi dir="ltr"><code>npm install &amp;&amp; npm test</code></bdi> را اجرا کنید.</p>
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">معماری و پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi></h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">سایت‌ساز استاتیک بدون وابستگی با SQLite در زمان بیلد (<bdi dir="ltr"><code>node:sqlite</code> + FTS5</bdi>) برای FA، EN و DE. پیش از اجرای MCP در پوشه <bdi dir="ltr"><code>mcp/</code></bdi> دستور <bdi dir="ltr"><code>npm install &amp;&amp; npm test</code></bdi> را اجرا کنید.</p>
                   </div>
                   <div class="card" style="padding:1rem;">
-                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">منبع داده <bdi dir="ltr">Local-First</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">ابتدا فایل‌های <bdi dir="ltr"><code>dist/api/v1/*.json</code></bdi> خوانده می‌شوند و در صورت نبودن، از CDN با کش ۵ دقیقه‌ای دریافت می‌گردند.</p>
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">منبع داده <bdi dir="ltr">Local-First</bdi> و دیپلوی</h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">ابتدا فایل‌های <bdi dir="ltr"><code>dist/api/v1/*.json</code></bdi> خوانده می‌شوند و در صورت نبودن، از CDN گیت‌هاب‌پیجز (کش ۵ دقیقه‌ای) دریافت می‌گردند. سرور MCP روی Vercel، Cloudflare Workers و PaaS قابل اجراست.</p>
                   </div>
                   <div class="card" style="padding:1rem;">
                     <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">قوانین <bdi dir="ltr">stdio</bdi> و امنیت <bdi dir="ltr">HTTP</bdi></h3>
-                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">در حالت <bdi dir="ltr"><code>stdio</code></bdi> روی <bdi dir="ltr"><code>stdout</code></bdi> لاگ ننویسید (<bdi dir="ltr"><code>console.error</code></bdi>). در حالت HTTP همیشه <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> تنظیم کنید.</p>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">در حالت <bdi dir="ltr"><code>stdio</code></bdi> روی <bdi dir="ltr"><code>stdout</code></bdi> لاگ ننویسید (<bdi dir="ltr"><code>console.error</code></bdi>). در حالت HTTP همیشه <bdi dir="ltr"><code>MCP_BEARER_TOKEN</code></bdi> تنظیم کنید (<bdi dir="ltr"><code>401</code></bdi> در صورت خطا).</p>
                   </div>
                   <div class="card" style="padding:1rem;">
-                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">فقط-خواندنی و کپی‌رایت</h3>
-                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">متن کامل کتاب مقدس میزبانی نمی‌شود (لینک به <bdi dir="ltr">Bible.com</bdi>) و حقوق محتوا متعلق به Joyce Meyer Ministries است.</p>
+                    <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">کپی‌رایت، تغییرات و مشارکت</h3>
+                    <p class="card-excerpt" style="font-size:0.85rem;margin:0;">متن کامل کتاب مقدس میزبانی نمی‌شود (لینک به <bdi dir="ltr">Bible.com</bdi>) و حقوق محتوا متعلق به Joyce Meyer Ministries است. تغییرات را با شاخه مجزا، <bdi dir="ltr"><code>npm test</code></bdi> و Pull Request ارسال کنید.</p>
                   </div>
                 </div>
               </div>
 
-              <div class="notice-box">
-                <strong>حقوق نشر و نکات فنی:</strong>
-                این پروژه مستقل است و متن کامل کتاب مقدس را میزبانی نمی‌کند (ارجاعات به <bdi dir="ltr">Bible.com</bdi> متصل می‌شوند). حقوق محتوای اصلی متعلق به Joyce Meyer Ministries است.
+              <div id="docs-search-empty" class="notice-box" hidden>
+                بخشی مطابق با جستجوی شما یافت نشد. برای پاک کردن کلید <bdi dir="ltr"><code>Escape</code></bdi> را بزنید.
+              </div>
+
+              <nav class="docs-prev-next" aria-label="ناوبری بخش‌ها">
+                <a id="docs-prev-link" href="#api-quickstart" hidden>
+                  <span class="docs-prev-next-label">→ بخش قبلی</span>
+                  <span class="docs-prev-next-title"></span>
+                </a>
+                <a id="docs-next-link" href="#date-limit-offset" hidden>
+                  <span class="docs-prev-next-label">بخش بعدی ←</span>
+                  <span class="docs-prev-next-title"></span>
+                </a>
+              </nav>
+
+                </div>
               </div>
             </div>
           </section>

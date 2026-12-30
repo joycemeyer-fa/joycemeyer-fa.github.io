@@ -38,7 +38,7 @@ GitHub Pages (`*.github.io`) serves **purely static files** and cannot execute s
 
 ## 3. Shared MCP Tools (9)
 
-1. `search_content(query?, type?, preset?, from?, to?, compare?, limit?, offset?)` — searches normalized `/api/v1/search-index.json` with date-range presets, custom `from`/`to` dates, compare mode (`previous_period` | `year_over_year`), `limit` (`1–500`), and `offset` (`>= 0`).
+1. `search_content(query?, type?, preset?, from?, to?, compare?, limit?, offset?)` — searches normalized `/api/v1/search-index.json` with date-range presets (`today`, `yesterday`, `last7`, `last30`, `last90`, `lastMonth`, `lastYear`, `weekToDate`, `monthToDate`, `yearToDate`, `allTime`), custom `from`/`to` dates, compare mode (`none` | `prev` | `yoy`), `limit` (`1–500`), and `offset` (`>= 0`). Implements 9 read-only Tools (no MCP Resources or Prompts).
 2. `get_daily_verse_and_inspiration(date?)` — returns Verse of the Day & Daily Inspiration from `/api/v1/daily.json` (defaults to `Asia/Tehran` date when `date` is omitted).
 3. `get_latest_items(kind, limit?, offset?)` — returns devotionals, posts, or videos (`/api/v1/*.json`, `limit`: `1–500`, `offset >= 0`).
 4. `get_resources(category?)` — returns books, audiobooks, podcasts, study guides, or schedules (`/api/v1/resources.json`).
