@@ -1,28 +1,31 @@
 /**
- * Client-side Persian global search controller for /search/.
- * Uses normalized Persian matching (Arabic/Persian variants, diacritics, ZWNJ, digits)
- * over the build-generated static JSON index (/data/search-index.json).
+ * Client-side Persian global search controller for /search/ with Jalali Date Range Picker.
+ * Supports 11 Quick Select presets, dual side-by-side Jalali calendars, custom range selection,
+ * and optional Compare Mode (Previous period / Year over year).
  */
 
 (function () {
   const BASE_PATH = document.documentElement.dataset.basePath || '';
   const PAGE_SIZE = 12;
+  const TIMEZONE = 'Asia/Tehran';
   const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
   const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  const MONTHS_FA = [
+    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+  ];
+  const DOW_FA = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
 
-  /** Converts Persian/Arabic-Indic numerals to ASCII digits (0-9). */
   function toAsciiDigits(str) {
     return String(str || '')
       .replace(/[۰-۹]/g, (c) => String(PERSIAN_DIGITS.indexOf(c)))
       .replace(/[٠-٩]/g, (c) => String(ARABIC_DIGITS.indexOf(c)));
   }
 
-  /** Converts ASCII digits (0-9) to Persian numerals for UI labels. */
   function toPersianDigits(val) {
     return String(val).replace(/[0-9]/g, (d) => PERSIAN_DIGITS[Number(d)]);
   }
 
-  /** Normalizes Persian/Arabic characters, diacritics, and ZWNJ for tolerant matching. */
   function normalizePersian(input) {
     return toAsciiDigits(input)
       .normalize('NFC')
@@ -38,7 +41,6 @@
       .toLowerCase();
   }
 
-  /** Escapes HTML entities to prevent XSS when rendering search results. */
   function sanitizeUrl(url) {
     const raw = String(url || '').trim();
     if (!raw) return '#';
@@ -61,6 +63,227 @@
       .replace(/'/g, '&#39;');
   }
 
+  function div(a, b) {
+    return Math.trunc(a / b);
+  }
+
+  function isJalaliLeap(jy) {
+    const r = ((((jy - (jy > 0 ? 474 : 473)) % 2820) + 2820) % 2820) + 474;
+    return (((r + 38) * 682) % 2816) < 682;
+  }
+
+  function jalaliMonthDays(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    return isJalaliLeap(jy) ? 30 : 29;
+  }
+
+  function gregorianToJalali(gy, gm, gd) {
+    const gDaysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const gy2 = gm > 2 ? gy + 1 : gy;
+    let days =
+      355666 +
+      365 * gy +
+      div(gy2 + 3, 4) -
+      div(gy2 + 99, 100) +
+      div(gy2 + 399, 400) +
+      gd;
+    for (let i = 0; i < gm - 1; i += 1) days += gDaysInMonth[i];
+    let jy = -1595 + 33 * div(days, 12053);
+    days %= 12053;
+    jy += 4 * div(days, 1461);
+    days %= 1461;
+    if (days > 365) {
+      jy += div(days - 1, 365);
+      days = (days - 1) % 365;
+    }
+    const jm = days < 186 ? 1 + div(days, 31) : 7 + div(days - 186, 30);
+    const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    return { y: jy, m: jm, d: jd };
+  }
+
+  function jalaliToGregorian(jy, jm, jd) {
+    const jy1 = jy + 1595;
+    let days =
+      -355668 +
+      365 * jy1 +
+      div(jy1, 33) * 8 +
+      div((jy1 % 33) + 3, 4) +
+      jd +
+      (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+    let gy = 400 * div(days, 146097);
+    days %= 146097;
+    if (days > 36524) {
+      gy += 100 * div(days - 1, 36524);
+      days = (days - 1) % 36524;
+      if (days >= 365) days += 1;
+    }
+    gy += 4 * div(days, 1461);
+    days %= 1461;
+    if (days > 365) {
+      gy += div(days - 1, 365);
+      days = (days - 1) % 365;
+    }
+    let gd = days + 1;
+    const salA = [
+      0,
+      31,
+      (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28,
+      31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+    ];
+    let gm = 1;
+    while (gm <= 12 && gd > salA[gm]) {
+      gd -= salA[gm];
+      gm += 1;
+    }
+    return { y: gy, m: gm, d: gd };
+  }
+
+  function getTodayIso() {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  }
+
+  function parseIso(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return null;
+    return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+  }
+
+  function toIso(y, m, d) {
+    return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function jalaliToIso(jy, jm, jd) {
+    const g = jalaliToGregorian(jy, jm, jd);
+    return toIso(g.y, g.m, g.d);
+  }
+
+  function isoToJalali(iso) {
+    const g = parseIso(iso);
+    if (!g) return null;
+    return gregorianToJalali(g.y, g.m, g.d);
+  }
+
+  function addDays(iso, delta) {
+    const p = parseIso(iso);
+    if (!p) return iso;
+    const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + delta));
+    return toIso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+  }
+
+  function diffDays(fromIso, toIsoStr) {
+    const a = parseIso(fromIso);
+    const b = parseIso(toIsoStr);
+    if (!a || !b) return 0;
+    const msA = Date.UTC(a.y, a.m - 1, a.d);
+    const msB = Date.UTC(b.y, b.m - 1, b.d);
+    return Math.round((msB - msA) / 86_400_000);
+  }
+
+  function shiftJalaliYear(iso, deltaYears) {
+    const j = isoToJalali(iso);
+    if (!j) return iso;
+    const targetY = j.y + deltaYears;
+    const maxD = jalaliMonthDays(targetY, j.m);
+    return jalaliToIso(targetY, j.m, Math.min(j.d, maxD));
+  }
+
+  function formatDisplayDate(iso) {
+    const j = isoToJalali(iso);
+    if (!j) return '—';
+    return `${toPersianDigits(j.d)} ${MONTHS_FA[j.m - 1]} ${toPersianDigits(j.y)}`;
+  }
+
+  function formatShortRange(fromIso, toIsoStr) {
+    if (!fromIso || !toIsoStr) return 'کل بازه';
+    if (fromIso === toIsoStr) return formatDisplayDate(fromIso);
+    const a = isoToJalali(fromIso);
+    const b = isoToJalali(toIsoStr);
+    if (a && b && a.y === b.y) {
+      return `${toPersianDigits(a.d)} ${MONTHS_FA[a.m - 1]} تا ${toPersianDigits(b.d)} ${MONTHS_FA[b.m - 1]} ${toPersianDigits(b.y)}`;
+    }
+    return `${formatDisplayDate(fromIso)} تا ${formatDisplayDate(toIsoStr)}`;
+  }
+
+  const PRESETS = [
+    { id: 'today', label: 'امروز' },
+    { id: 'yesterday', label: 'دیروز' },
+    { id: 'last7', label: '۷ روز گذشته' },
+    { id: 'last30', label: '۳۰ روز گذشته' },
+    { id: 'last90', label: '۹۰ روز گذشته' },
+    { id: 'lastMonth', label: 'ماه گذشته' },
+    { id: 'lastYear', label: 'سال گذشته' },
+    { id: 'weekToDate', label: 'هفته جاری' },
+    { id: 'monthToDate', label: 'ماه جاری' },
+    { id: 'yearToDate', label: 'امسال' },
+    { id: 'allTime', label: 'همه زمان‌ها' },
+  ];
+
+  function resolvePresetRange(presetId, todayIso) {
+    const g = parseIso(todayIso);
+    const j = isoToJalali(todayIso);
+    if (!g || !j) return { from: '', to: '' };
+    switch (presetId) {
+      case 'today':
+        return { from: todayIso, to: todayIso };
+      case 'yesterday': {
+        const y = addDays(todayIso, -1);
+        return { from: y, to: y };
+      }
+      case 'last7':
+        return { from: addDays(todayIso, -6), to: todayIso };
+      case 'last30':
+        return { from: addDays(todayIso, -29), to: todayIso };
+      case 'last90':
+        return { from: addDays(todayIso, -89), to: todayIso };
+      case 'lastMonth': {
+        const prevM = j.m === 1 ? 12 : j.m - 1;
+        const prevY = j.m === 1 ? j.y - 1 : j.y;
+        return {
+          from: jalaliToIso(prevY, prevM, 1),
+          to: jalaliToIso(prevY, prevM, jalaliMonthDays(prevY, prevM)),
+        };
+      }
+      case 'lastYear': {
+        const prevY = j.y - 1;
+        return {
+          from: jalaliToIso(prevY, 1, 1),
+          to: jalaliToIso(prevY, 12, jalaliMonthDays(prevY, 12)),
+        };
+      }
+      case 'weekToDate': {
+        const dow = (new Date(Date.UTC(g.y, g.m - 1, g.d)).getUTCDay() + 1) % 7;
+        return { from: addDays(todayIso, -dow), to: todayIso };
+      }
+      case 'monthToDate':
+        return { from: jalaliToIso(j.y, j.m, 1), to: todayIso };
+      case 'yearToDate':
+        return { from: jalaliToIso(j.y, 1, 1), to: todayIso };
+      case 'allTime':
+      default:
+        return { from: '', to: '' };
+    }
+  }
+
+  function resolveCompareRange(fromIso, toIsoStr, mode) {
+    if (!fromIso || !toIsoStr || !mode || mode === 'none') return null;
+    if (mode === 'prev') {
+      const span = diffDays(fromIso, toIsoStr) + 1;
+      const compTo = addDays(fromIso, -1);
+      const compFrom = addDays(compTo, -(span - 1));
+      return { from: compFrom, to: compTo };
+    }
+    if (mode === 'yoy') {
+      return { from: shiftJalaliYear(fromIso, -1), to: shiftJalaliYear(toIsoStr, -1) };
+    }
+    return null;
+  }
+
   const TYPE_LABELS = {
     devotional: 'تأمل روزانه',
     post: 'مطلب',
@@ -68,18 +291,23 @@
     short: 'ویدیو کوتاه',
   };
 
-  /** Initializes the /search/ page controls, loads search-index.json, and binds filter events. */
   async function initSearchPage() {
     const form = document.getElementById('global-search-form');
     const resultsEl = document.getElementById('search-results');
     const summaryEl = document.getElementById('search-summary');
     const paginationEl = document.getElementById('search-pagination');
+    const compareBannerEl = document.getElementById('search-compare-banner');
     if (!form || !resultsEl) return;
 
     const queryInput = document.getElementById('search-q');
     const typeSelect = document.getElementById('search-type');
     const categorySelect = document.getElementById('search-category');
     const sortSelect = document.getElementById('search-sort');
+
+    const drpTrigger = document.getElementById('drp-trigger');
+    const drpPopover = document.getElementById('drp-popover');
+    const drpPresetLabel = document.getElementById('drp-preset-label');
+    const drpRangeLabel = document.getElementById('drp-range-label');
 
     let index = [];
     try {
@@ -92,41 +320,70 @@
       return;
     }
 
-    /** Reads active query, type, category, sort, and page parameters from the URL query string. */
+    const contentDates = new Set(index.map((it) => it.date).filter(Boolean));
+    const jalaliYears = index
+      .map((it) => (it.date ? isoToJalali(it.date)?.y : null))
+      .filter(Boolean);
+    const minJYear = Math.min(...jalaliYears, 1395);
+    const todayIso = getTodayIso();
+    const todayJalali = isoToJalali(todayIso);
+
     function readParams() {
       const params = new URLSearchParams(window.location.search);
       const parsedPage = Number.parseInt(params.get('page') || '1', 10);
+      const preset = params.get('preset') || (params.get('from') || params.get('to') ? 'custom' : 'allTime');
+      let from = params.get('from') || '';
+      let to = params.get('to') || '';
+      if (preset !== 'custom' && preset !== 'allTime' && (!from || !to)) {
+        const resolved = resolvePresetRange(preset, todayIso);
+        from = resolved.from;
+        to = resolved.to;
+      }
+      const compare = params.get('compare') || 'none';
       return {
         q: params.get('q') || '',
         type: params.get('type') || 'all',
         category: params.get('category') || 'all',
         sort: params.get('sort') || 'relevance',
+        preset,
+        from,
+        to,
+        compare: compare === 'prev' || compare === 'yoy' ? compare : 'none',
+        showCompareResults: false,
         page: Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1,
       };
     }
 
-    /** Updates browser URL query parameters without reloading so search states are shareable. */
     function writeParams(state) {
       const params = new URLSearchParams();
       if (state.q) params.set('q', state.q);
       if (state.type !== 'all') params.set('type', state.type);
       if (state.category !== 'all') params.set('category', state.category);
       if (state.sort !== 'relevance') params.set('sort', state.sort);
+      if (state.preset && state.preset !== 'allTime') params.set('preset', state.preset);
+      if (state.from) params.set('from', state.from);
+      if (state.to) params.set('to', state.to);
+      if (state.compare && state.compare !== 'none' && state.from && state.to) {
+        params.set('compare', state.compare);
+      }
       if (state.page > 1) params.set('page', String(state.page));
       const qs = params.toString();
       const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
       window.history.replaceState({}, '', nextUrl);
     }
 
-    /** Executes normalized Persian search, applies filters/sorting, and renders paginated cards. */
-    function runSearch(state) {
+    function filterItems(state, rangeOverride = null) {
       const normQuery = normalizePersian(state.q);
       const terms = normQuery ? normQuery.split(' ').filter(Boolean) : [];
+      const from = rangeOverride ? rangeOverride.from : state.from;
+      const to = rangeOverride ? rangeOverride.to : state.to;
 
       const matched = [];
       for (const item of index) {
         if (state.type !== 'all' && item.type !== state.type) continue;
         if (state.category !== 'all' && !(item.categories || []).includes(state.category)) continue;
+        if (from && item.date < from) continue;
+        if (to && item.date > to) continue;
 
         let score = 1;
         if (terms.length > 0) {
@@ -146,7 +403,6 @@
           }
           if (!allMatched) continue;
         }
-
         matched.push({ item, score });
       }
 
@@ -157,21 +413,307 @@
       } else {
         matched.sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date));
       }
+      return matched;
+    }
 
-      const total = matched.length;
+    let currentState = readParams();
+    const initJ = (currentState.from ? isoToJalali(currentState.from) : null) || todayJalali;
+    let viewJYear = initJ.y;
+    let viewJMonth = initJ.m;
+    let activeEndpoint = 'from';
+
+    function updateTriggerDisplay(state) {
+      if (!drpTrigger || !drpPresetLabel || !drpRangeLabel) return;
+      const presetObj = PRESETS.find((pr) => pr.id === state.preset);
+      drpPresetLabel.textContent = presetObj ? presetObj.label : 'بازه دلخواه';
+      drpRangeLabel.textContent = formatShortRange(state.from, state.to);
+      drpTrigger.classList.toggle('is-filtered', Boolean(state.from || state.to));
+    }
+
+    function renderCalendarMonth(jy, jm, state) {
+      const firstIso = jalaliToIso(jy, jm, 1);
+      const firstG = parseIso(firstIso);
+      const firstDow = (new Date(Date.UTC(firstG.y, firstG.m - 1, firstG.d)).getUTCDay() + 1) % 7;
+      const totalDays = jalaliMonthDays(jy, jm);
+      const prevM = jm === 1 ? 12 : jm - 1;
+      const prevY = jm === 1 ? jy - 1 : jy;
+      const prevTotal = jalaliMonthDays(prevY, prevM);
+
+      const cells = [];
+      for (let i = firstDow - 1; i >= 0; i -= 1) {
+        const d = prevTotal - i;
+        cells.push({ iso: jalaliToIso(prevY, prevM, d), day: d, outside: true });
+      }
+      for (let d = 1; d <= totalDays; d += 1) {
+        cells.push({ iso: jalaliToIso(jy, jm, d), day: d, outside: false });
+      }
+      let nextD = 1;
+      const nextM = jm === 12 ? 1 : jm + 1;
+      const nextY = jm === 12 ? jy + 1 : jy;
+      while (cells.length % 7 !== 0) {
+        cells.push({ iso: jalaliToIso(nextY, nextM, nextD), day: nextD, outside: true });
+        nextD += 1;
+      }
+
+      return `
+        <div class="drp-cal">
+          <div class="drp-cal-title">${MONTHS_FA[jm - 1]} ${toPersianDigits(jy)}</div>
+          <div class="drp-cal-grid">
+            ${DOW_FA.map((d) => `<span class="drp-dow">${d}</span>`).join('')}
+            ${cells
+              .map((c) => {
+                const isStart = state.from && c.iso === state.from;
+                const isEnd = state.to && c.iso === state.to;
+                const inRange = state.from && state.to && c.iso > state.from && c.iso < state.to;
+                const isToday = c.iso === todayIso;
+                const hasContent = contentDates.has(c.iso);
+                const cls = [
+                  'drp-day',
+                  c.outside ? 'is-outside' : '',
+                  isStart ? 'is-start' : '',
+                  isEnd ? 'is-end' : '',
+                  inRange ? 'is-in-range' : '',
+                  isToday ? 'is-today' : '',
+                  hasContent ? 'has-content' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+                return `<button type="button" class="${cls}" data-drp-day="${c.iso}">${toPersianDigits(c.day)}</button>`;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPopover() {
+      if (!drpPopover) return;
+      const nextM = viewJMonth === 12 ? 1 : viewJMonth + 1;
+      const nextY = viewJMonth === 12 ? viewJYear + 1 : viewJYear;
+      const hasRange = Boolean(currentState.from && currentState.to);
+      const yearOptions = [];
+      for (let y = todayJalali.y; y >= minJYear; y -= 1) {
+        yearOptions.push(`<option value="${y}" ${y === viewJYear ? 'selected' : ''}>${toPersianDigits(y)}</option>`);
+      }
+
+      drpPopover.innerHTML = `
+        <div class="drp-sidebar">
+          <div class="drp-sidebar-title">انتخاب سریع</div>
+          ${PRESETS.map(
+            (pr) =>
+              `<button type="button" class="drp-preset-btn ${currentState.preset === pr.id ? 'is-active' : ''}" data-drp-preset="${pr.id}">${escapeHtml(pr.label)}</button>`
+          ).join('')}
+        </div>
+        <div class="drp-main">
+          <div class="drp-section-title">بازه دلخواه (تقویم شمسی)</div>
+          <div class="drp-range-inputs">
+            <button type="button" class="drp-date-pill ${activeEndpoint === 'from' ? 'is-active' : ''}" data-drp-endpoint="from">${escapeHtml(currentState.from ? formatDisplayDate(currentState.from) : 'تاریخ شروع')}</button>
+            <button type="button" class="drp-date-pill ${activeEndpoint === 'to' ? 'is-active' : ''}" data-drp-endpoint="to">${escapeHtml(currentState.to ? formatDisplayDate(currentState.to) : 'تاریخ پایان')}</button>
+          </div>
+          <div class="drp-cal-nav">
+            <button type="button" class="drp-nav-btn" data-drp-nav="-1" aria-label="ماه قبل">▶</button>
+            <div class="drp-nav-selects">
+              <select data-drp-month aria-label="ماه">
+                ${MONTHS_FA.map((mn, idx) => `<option value="${idx + 1}" ${idx + 1 === viewJMonth ? 'selected' : ''}>${mn}</option>`).join('')}
+              </select>
+              <select data-drp-year aria-label="سال">
+                ${yearOptions.join('')}
+              </select>
+            </div>
+            <button type="button" class="drp-nav-btn" data-drp-nav="1" aria-label="ماه بعد">◀</button>
+          </div>
+          <div class="drp-calendars">
+            ${renderCalendarMonth(viewJYear, viewJMonth, currentState)}
+            ${renderCalendarMonth(nextY, nextM, currentState)}
+          </div>
+          <div class="drp-compare">
+            <div class="drp-section-title">حالت مقایسه</div>
+            <p class="drp-compare-desc">تعداد نتایج این بازه را با دوره قبل یا مدت مشابه سال گذشته مقایسه کنید.</p>
+            <div class="drp-compare-btns">
+              <button type="button" class="drp-compare-btn ${currentState.compare === 'prev' ? 'is-active' : ''}" data-drp-compare="prev" ${!hasRange ? 'disabled' : ''}>دوره قبل</button>
+              <button type="button" class="drp-compare-btn ${currentState.compare === 'yoy' ? 'is-active' : ''}" data-drp-compare="yoy" ${!hasRange ? 'disabled' : ''}>سال گذشته (مشابه)</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      drpPopover.querySelectorAll('[data-drp-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.drpPreset;
+          const { from, to } = resolvePresetRange(id, todayIso);
+          currentState = {
+            ...currentState,
+            preset: id,
+            from,
+            to,
+            compare: id === 'allTime' ? 'none' : currentState.compare,
+            showCompareResults: false,
+            page: 1,
+          };
+          if (from) {
+            const j = isoToJalali(from);
+            viewJYear = j.y;
+            viewJMonth = j.m;
+          }
+          writeParams(currentState);
+          runSearch(currentState);
+          renderPopover();
+        });
+      });
+
+      drpPopover.querySelectorAll('[data-drp-endpoint]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeEndpoint = btn.dataset.drpEndpoint;
+          renderPopover();
+        });
+      });
+
+      drpPopover.querySelectorAll('[data-drp-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.drpNav);
+          let m = viewJMonth + delta;
+          let y = viewJYear;
+          if (m < 1) {
+            m = 12;
+            y -= 1;
+          } else if (m > 12) {
+            m = 1;
+            y += 1;
+          }
+          viewJYear = y;
+          viewJMonth = m;
+          renderPopover();
+        });
+      });
+
+      const monthSel = drpPopover.querySelector('[data-drp-month]');
+      const yearSel = drpPopover.querySelector('[data-drp-year]');
+      if (monthSel) {
+        monthSel.addEventListener('change', () => {
+          viewJMonth = Number(monthSel.value);
+          renderPopover();
+        });
+      }
+      if (yearSel) {
+        yearSel.addEventListener('change', () => {
+          viewJYear = Number(yearSel.value);
+          renderPopover();
+        });
+      }
+
+      drpPopover.querySelectorAll('[data-drp-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.dataset.drpDay;
+          let from = currentState.from;
+          let to = currentState.to;
+          if (activeEndpoint === 'from' || !from || (from && to && clicked < from)) {
+            from = clicked;
+            to = clicked;
+            activeEndpoint = 'to';
+          } else {
+            to = clicked;
+            if (to < from) {
+              const tmp = from;
+              from = to;
+              to = tmp;
+            }
+            activeEndpoint = 'from';
+          }
+          currentState = {
+            ...currentState,
+            preset: 'custom',
+            from,
+            to,
+            showCompareResults: false,
+            page: 1,
+          };
+          writeParams(currentState);
+          runSearch(currentState);
+          renderPopover();
+        });
+      });
+
+      drpPopover.querySelectorAll('[data-drp-compare]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.drpCompare;
+          currentState = {
+            ...currentState,
+            compare: currentState.compare === mode ? 'none' : mode,
+            showCompareResults: false,
+            page: 1,
+          };
+          writeParams(currentState);
+          runSearch(currentState);
+          renderPopover();
+        });
+      });
+    }
+
+    function runSearch(state) {
+      updateTriggerDisplay(state);
+      const primaryMatched = filterItems(state);
+      const compRange = resolveCompareRange(state.from, state.to, state.compare);
+      const compMatched = compRange ? filterItems(state, compRange) : null;
+
+      if (compareBannerEl) {
+        if (compRange && compMatched) {
+          const pCount = primaryMatched.length;
+          const cCount = compMatched.length;
+          const diff = pCount - cCount;
+          const sign = diff > 0 ? '+' : diff < 0 ? '-' : '';
+          const absDiff = toPersianDigits(Math.abs(diff));
+          const pct = cCount > 0 ? ` (${sign}${toPersianDigits(Math.abs(Math.round((diff / cCount) * 100)))}٪)` : '';
+          const modeLabel = state.compare === 'yoy' ? 'سال گذشته (مشابه)' : 'دوره قبل';
+          compareBannerEl.hidden = false;
+          compareBannerEl.innerHTML = `
+            <div class="search-compare-stats">
+              <strong>${escapeHtml(modeLabel)}:</strong>
+              <span>${escapeHtml(formatShortRange(compRange.from, compRange.to))} ← <strong>${toPersianDigits(cCount)}</strong> نتیجه</span>
+              <span class="search-compare-delta"><bdi dir="ltr">${sign}${absDiff}${pct}</bdi></span>
+            </div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-compare-view">
+                ${state.showCompareResults ? 'نمایش بازه اصلی' : 'نمایش نتایج دوره مقایسه'}
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="clear-compare-view">خاموش کردن مقایسه</button>
+            </div>
+          `;
+          compareBannerEl.querySelector('#toggle-compare-view')?.addEventListener('click', () => {
+            currentState = { ...currentState, showCompareResults: !currentState.showCompareResults, page: 1 };
+            runSearch(currentState);
+          });
+          compareBannerEl.querySelector('#clear-compare-view')?.addEventListener('click', () => {
+            currentState = { ...currentState, compare: 'none', showCompareResults: false, page: 1 };
+            writeParams(currentState);
+            runSearch(currentState);
+            if (!drpPopover?.hidden) renderPopover();
+          });
+        } else {
+          compareBannerEl.hidden = true;
+          compareBannerEl.innerHTML = '';
+        }
+      }
+
+      const activeMatched = state.showCompareResults && compMatched ? compMatched : primaryMatched;
+      const total = activeMatched.length;
       const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
       const page = Math.min(state.page, totalPages);
-      const slice = matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      const slice = activeMatched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
       if (summaryEl) {
-        summaryEl.textContent = `${toPersianDigits(total)} نتیجه یافت شد${state.q ? ` برای «${state.q}»` : ''}`;
+        const rangeHint = state.showCompareResults && compRange
+          ? ` (${formatShortRange(compRange.from, compRange.to)})`
+          : state.from && state.to
+            ? ` (${formatShortRange(state.from, state.to)})`
+            : '';
+        summaryEl.textContent = `${toPersianDigits(total)} نتیجه یافت شد${state.q ? ` برای «${state.q}»` : ''}${rangeHint}`;
       }
 
       if (slice.length === 0) {
         resultsEl.innerHTML = `
           <div class="empty-state">
             <p style="margin:0 0 0.5rem;font-weight:700;">موردی مطابق با جستجوی شما پیدا نشد.</p>
-            <p style="margin:0;font-size:0.9rem;">عبارت دیگری امتحان کنید یا فیلترهای نوع محتوا و موضوع را تغییر دهید.</p>
+            <p style="margin:0;font-size:0.9rem;">عبارت دیگری امتحان کنید یا فیلترهای نوع محتوا، موضوع و بازه زمانی را تغییر دهید.</p>
           </div>
         `;
       } else {
@@ -218,9 +760,9 @@
           paginationEl.innerHTML = buttons.join('');
           paginationEl.querySelectorAll('[data-page]').forEach((btn) => {
             btn.addEventListener('click', () => {
-              const nextState = { ...state, page: Number(btn.dataset.page) };
-              writeParams(nextState);
-              runSearch(nextState);
+              currentState = { ...currentState, page: Number(btn.dataset.page) };
+              writeParams(currentState);
+              runSearch(currentState);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             });
           });
@@ -228,23 +770,47 @@
       }
     }
 
-    const initial = readParams();
-    queryInput.value = initial.q;
-    typeSelect.value = initial.type;
-    categorySelect.value = initial.category;
-    sortSelect.value = initial.sort;
-    runSearch(initial);
+    queryInput.value = currentState.q;
+    typeSelect.value = currentState.type;
+    categorySelect.value = currentState.category;
+    sortSelect.value = currentState.sort;
+    runSearch(currentState);
+
+    if (drpTrigger && drpPopover) {
+      drpTrigger.addEventListener('click', () => {
+        const opening = drpPopover.hidden;
+        drpPopover.hidden = !opening;
+        drpTrigger.setAttribute('aria-expanded', String(opening));
+        if (opening) renderPopover();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!drpPopover.hidden && !e.target.closest('#date-range-picker')) {
+          drpPopover.hidden = true;
+          drpTrigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !drpPopover.hidden) {
+          drpPopover.hidden = true;
+          drpTrigger.setAttribute('aria-expanded', 'false');
+          drpTrigger.focus();
+        }
+      });
+    }
 
     const triggerUpdate = () => {
-      const nextState = {
+      currentState = {
+        ...currentState,
         q: queryInput.value.trim(),
         type: typeSelect.value,
         category: categorySelect.value,
         sort: sortSelect.value,
         page: 1,
       };
-      writeParams(nextState);
-      runSearch(nextState);
+      writeParams(currentState);
+      runSearch(currentState);
     };
 
     form.addEventListener('submit', (e) => {

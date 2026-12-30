@@ -1070,10 +1070,22 @@ export function buildStaticSite(options = {}) {
               <option value="date_desc">جدیدترین</option>
               <option value="date_asc">قدیمی‌ترین</option>
             </select>
+            <div id="date-range-picker" class="drp-wrap">
+              <button type="button" id="drp-trigger" class="drp-trigger" aria-haspopup="dialog" aria-expanded="false">
+                ${renderIcon('calendar', 16)}
+                <span class="drp-trigger-text">
+                  <span class="drp-trigger-preset" id="drp-preset-label">همه زمان‌ها</span>
+                  <span class="drp-trigger-range" id="drp-range-label">کل بازه</span>
+                </span>
+                ${renderIcon('chevron-down', 14)}
+              </button>
+              <div id="drp-popover" class="drp-popover" role="dialog" aria-label="انتخاب بازه زمانی" hidden></div>
+            </div>
             <button type="submit" class="btn btn-primary">${renderIcon('search', 16)} جستجو</button>
           </form>
 
           <p id="search-summary" style="color:var(--text-secondary);margin-bottom:1rem;font-weight:600;"></p>
+          <div id="search-compare-banner" class="search-compare-banner" hidden></div>
           <div id="search-results"></div>
           <div id="search-pagination" class="pagination"></div>
         </div>
