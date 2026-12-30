@@ -113,3 +113,10 @@ test('autoCorrectPersianText separates joined بی+اندیش/انداز/افت/
   assert.equal(autoCorrectPersianText('باید بیاندیشیم و بیاندازم.'), 'باید بی اندیشیم و بی اندازم.');
   assert.equal(autoCorrectPersianText('بیابان و بیانگر و بیابیم.'), 'بیابان و بیانگر و بیابیم.');
 });
+
+import { applyPersianWordDictionary } from '../scripts/sync/persianNormalizer.mjs';
+
+test('applyPersianWordDictionary applies whole-word fixes from config/autocorrect-words.json', () => {
+  assert.equal(applyPersianWordDictionary('تست آزمایشی', { آزمایشی: 'درست' }), 'تست درست');
+  assert.equal(autoCorrectPersianText('بیاندیشیم'), 'بی اندیشیم');
+});
