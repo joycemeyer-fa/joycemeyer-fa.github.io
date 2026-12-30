@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { registerJoyceMeyerTools } from '../core/tools.mjs';
+import { registerJoyceMeyerTools, executeSearchContent } from '../core/tools.mjs';
 
 function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -30,13 +30,37 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
       return;
     }
 
-    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+    const parsedUrl = new URL(req.url || '/', 'http://localhost');
+    const pathname = parsedUrl.pathname;
     const isHealthOrRoot = pathname === '/' || pathname === '/health';
     const isMcpRoute = pathname === '/mcp' || pathname === '/api/mcp';
+    const isSearchApiRoute = pathname === '/api/v1/search' || pathname === '/api/v1/search-index.json';
+
+    if (req.method === 'GET' && isSearchApiRoute) {
+      try {
+        const sp = parsedUrl.searchParams;
+        const payload = await executeSearchContent({
+          query: sp.get('q') ?? sp.get('query') ?? '',
+          type: sp.get('type') ?? 'all',
+          preset: sp.get('preset') ?? 'allTime',
+          from: sp.get('from') ?? '',
+          to: sp.get('to') ?? '',
+          compare: sp.get('compare') ?? 'none',
+          limit: sp.get('limit') ?? 10,
+          offset: sp.get('offset') ?? 0,
+        });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(payload));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err?.message || 'Search failed' }));
+      }
+      return;
+    }
 
     if (!isHealthOrRoot && !isMcpRoute) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Not found. Use /mcp' }));
+      res.end(JSON.stringify({ error: 'Not found. Use /mcp or /api/v1/search' }));
       return;
     }
 

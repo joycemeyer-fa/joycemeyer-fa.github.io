@@ -89,6 +89,71 @@ function resolveMcpCompareRange(from, to, mode) {
   return null;
 }
 
+export async function executeSearchContent({
+  query = '',
+  type = 'all',
+  preset = 'allTime',
+  from = '',
+  to = '',
+  compare = 'none',
+  limit = 10,
+  offset = 0,
+} = {}) {
+  const safeLimit = Math.min(100, Math.max(1, Number.isFinite(Number(limit)) ? Math.trunc(Number(limit)) : 10));
+  const safeOffset = Math.max(0, Number.isFinite(Number(offset)) ? Math.trunc(Number(offset)) : 0);
+  const safeType = ['all', 'devotional', 'post', 'video', 'short'].includes(type) ? type : 'all';
+  const safeCompare = ['none', 'prev', 'yoy'].includes(compare) ? compare : 'none';
+  const index = await fetchSiteJson('search-index.json');
+  const items = Array.isArray(index?.items) ? index.items : Array.isArray(index) ? index : [];
+  const q = String(query || '').trim().toLowerCase();
+  const range = resolveMcpDateRange({ preset, from, to }, 'Asia/Tehran');
+  const filterBy = (f, t) =>
+    items.filter((item) => {
+      if (safeType !== 'all' && item.type !== safeType && item.contentType !== safeType) return false;
+      const d = String(item.publishedAt || item.date || '').slice(0, 10);
+      if (f && d < f) return false;
+      if (t && d > t) return false;
+      if (!q) return true;
+      const haystack = [item.title, item.description, item.searchText, item.playlistTitle, item.dNorm, item.tNorm]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  const allMatches = filterBy(range.from, range.to);
+  const matches = allMatches
+    .slice(safeOffset, safeOffset + safeLimit)
+    .map((item) => ({
+      title: item.title,
+      type: item.type || item.contentType,
+      date: item.publishedAt || item.date,
+      url: `${SITE_URL}${item.url || item.path || ''}`,
+      description: item.description,
+    }));
+  const compRange = resolveMcpCompareRange(range.from, range.to, safeCompare);
+  const comparison = compRange
+    ? {
+        mode: safeCompare,
+        from: compRange.from,
+        to: compRange.to,
+        totalCount: filterBy(compRange.from, compRange.to).length,
+      }
+    : undefined;
+  return {
+    lang: 'fa',
+    query: q,
+    from: range.from || null,
+    to: range.to || null,
+    totalCount: allMatches.length,
+    count: matches.length,
+    offset: safeOffset,
+    limit: safeLimit,
+    limits: { min: 1, max: 100, default: 10 },
+    comparison,
+    results: matches,
+  };
+}
+
 export function registerJoyceMeyerTools(server) {
   server.tool(
     'search_content',
@@ -108,55 +173,7 @@ export function registerJoyceMeyerTools(server) {
     },
     async ({ query, type, preset, from, to, compare, limit, offset }) => {
       try {
-        const index = await fetchSiteJson('search-index.json');
-        const items = Array.isArray(index?.items) ? index.items : Array.isArray(index) ? index : [];
-        const q = String(query || '').trim().toLowerCase();
-        const range = resolveMcpDateRange({ preset, from, to }, 'Asia/Tehran');
-        const filterBy = (f, t) =>
-          items.filter((item) => {
-            if (type !== 'all' && item.type !== type && item.contentType !== type) return false;
-            const d = String(item.publishedAt || item.date || '').slice(0, 10);
-            if (f && d < f) return false;
-            if (t && d > t) return false;
-            if (!q) return true;
-            const haystack = [item.title, item.description, item.searchText, item.playlistTitle, item.dNorm, item.tNorm]
-              .filter(Boolean)
-              .join(' ')
-              .toLowerCase();
-            return haystack.includes(q);
-          });
-        const allMatches = filterBy(range.from, range.to);
-        const matches = allMatches
-          .slice(offset, offset + limit)
-          .map((item) => ({
-            title: item.title,
-            type: item.type || item.contentType,
-            date: item.publishedAt || item.date,
-            url: `${SITE_URL}${item.url || item.path || ''}`,
-            description: item.description,
-          }));
-        const compRange = resolveMcpCompareRange(range.from, range.to, compare);
-        const comparison = compRange
-          ? {
-              mode: compare,
-              from: compRange.from,
-              to: compRange.to,
-              totalCount: filterBy(compRange.from, compRange.to).length,
-            }
-          : undefined;
-        return okJson({
-          lang: 'fa',
-          query: q,
-          from: range.from || null,
-          to: range.to || null,
-          totalCount: allMatches.length,
-          count: matches.length,
-          offset,
-          limit,
-          limits: { min: 1, max: 100, default: 10 },
-          comparison,
-          results: matches,
-        });
+        return okJson(await executeSearchContent({ query, type, preset, from, to, compare, limit, offset }));
       } catch (err) {
         return errText(`search_content failed: ${err.message}`);
       }
