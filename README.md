@@ -98,7 +98,7 @@ This repository is deployed automatically to **`https://joycemeyer-fa.github.io/
 - **Metadata & Social Previews:** Every generated HTML page outputs localized `<title>`, `<meta name="description">`, `canonical` URLs, Open Graph (`og:*`), Twitter Cards, `favicon.ico` (`48×48`), and Schema.org JSON-LD (`WebSite`, `Article`, `VideoObject`, `BreadcrumbList`). See [`.agent/specs/SEO_AND_PERFORMANCE.md`](./.agent/specs/SEO_AND_PERFORMANCE.md).
 - **Sitemaps & Crawling:** `dist/sitemap.xml` and `dist/robots.txt` are generated automatically on every build (`https://joycemeyer-fa.github.io/sitemap.xml`).
 - **Google Search Console:** Property `https://joycemeyer-fa.github.io/` is configured with `sitemap.xml` submitted and homepage indexing requested. After major metadata updates, check **URL Inspection → View Crawled Page** and click **Request Indexing / Request Again** if Google still caches an older crawl.
-- **LanguageTool Free-Tier API (Manual Opt-In Only):** When explicitly enabled via `ENABLE_LANGUATOOL_CHECK=1`, up to 5 new texts per run (SHA-256 cached in `data/archive/languagetool_cache.json`) are checked via `https://api.languagetool.org/v2/check` (no API key; free-tier limits: 20 req/min, 20 KB/req, 75,000 chars/min) with `config/languagetool-ignore.json` protecting Bible translations and proper names. Disabled by default in scheduled cron runs to comply with `dev.languagetool.org/public-http-api` (*no automated background scripts*); no unlicensed Bible full texts are stored or transmitted.
+- **LanguageTool Quality Audit (Quarterly Self-Hosted Docker + Manual Opt-In):** `.github/workflows/quarterly-languagetool.yml` runs every 3 months (`30 4 1 */3 *`) using a self-hosted `erikvl87/languagetool` Docker container (`http://127.0.0.1:8010/v2/check`, zero public API rate-limit issues) via `scripts/ops/quarterlyLanguageToolAudit.mjs` to audit the last 95 days of content and persist safe fixes in `data/archive/languagetool_cache.json`. Manual `https://api.languagetool.org/v2/check` checks remain opt-in (`ENABLE_LANGUATOOL_CHECK=1`, disabled in scheduled syncs); `config/languagetool-ignore.json` protects Bible translations and proper names.
 
 ---
 
@@ -122,7 +122,7 @@ All engineering, architecture, database, copyright, testing, and deployment docs
 | [`mcp/README.md`](./mcp/README.md) | Standalone 9-tool MCP server (`stdio`, Vercel, Cloudflare Workers &amp; Cloud PaaS) |
 | [`mcp/CHANGELOG.md`](./mcp/CHANGELOG.md) | Standalone MCP server release/commit history |
 | [`.agent/ops/AUTOMATION.md`](./.agent/ops/AUTOMATION.md) | Sync pipeline &amp; GitHub Actions workflows |
-| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`19/19` site + `4/4` MCP) &amp; manual QA guide |
+| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`20/20` site + `4/4` MCP) &amp; manual QA guide |
 | [`.agent/ops/DEPLOYMENT.md`](./.agent/ops/DEPLOYMENT.md) | GitHub Pages &amp; standalone MCP cloud deployment |
 | [`.agent/rules/content-locale-and-autocorrect.md`](./.agent/rules/content-locale-and-autocorrect.md) | Persian locale &amp; autocorrect rules |
 | [`.agent/rules/security-and-code-quality.md`](./.agent/rules/security-and-code-quality.md) | Security, privacy &amp; code quality rules |
