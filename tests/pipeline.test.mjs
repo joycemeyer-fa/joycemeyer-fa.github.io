@@ -258,7 +258,7 @@ test('Persian auto-correction fixes به‌روز while preserving بهروز an
   );
   assert.equal(
     autoCorrectPersianText('زندگی شاد روزانه- همراه با جویس مایر ـ فصل دوم'),
-    'زندگی شاد روزانه - همراه با جویس مایر ـ فصل دوم'
+    'زندگی شاد روزانه - همراه با جویس مایر - فصل دوم'
   );
 });
 
