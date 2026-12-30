@@ -3127,6 +3127,10 @@ main {
   font-size: 0.88rem;
 }
 
+.search-compare-banner[hidden] {
+  display: none;
+}
+
 .search-compare-stats {
   display: flex;
   flex-wrap: wrap;
