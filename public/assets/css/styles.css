@@ -2837,7 +2837,20 @@ main {
   border-radius: var(--radius-sm);
   background-color: var(--bg-page);
   overflow: hidden;
-  min-height: 44px;
+  height: 36px;
+}
+
+.api-stepper-label {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-inline-end: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-surface) 45%, transparent);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .api-stepper:focus-within {
@@ -2849,9 +2862,19 @@ main {
   border: 0;
   border-radius: 0;
   background: transparent;
-  padding: 0.35rem 0.45rem;
-  font-size: 0.85rem;
-  min-height: 42px;
+  padding: 0 0.35rem;
+  font-size: 0.82rem;
+  min-height: 34px;
+  height: 34px;
+}
+
+.api-actions-bar .drp-trigger,
+.api-actions-bar .drp-clear,
+.api-actions-bar .btn-sm {
+  height: 36px;
+  min-height: 36px;
+  padding-block: 0;
+  font-size: 0.82rem;
 }
 
 .api-stepper input[type="number"]:focus {
