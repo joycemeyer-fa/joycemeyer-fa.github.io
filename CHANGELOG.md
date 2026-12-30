@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `b91c8d8` – Merge pull request #82 from joycemeyer-fa/fix/compare-banner-hidden
+- `41670db` – fix(fa): hide .search-compare-banner when [hidden] is set
 - `d349afd` – Merge pull request #80 from joycemeyer-fa/feat/mcp-search-date-range
 - `b984265` – feat(fa): add date range, preset, and compare mode to MCP search_content
 - `256216e` – Merge pull request #78 from joycemeyer-fa/feat/search-date-range-picker
