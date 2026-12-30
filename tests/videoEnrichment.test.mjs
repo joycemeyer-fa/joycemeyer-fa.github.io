@@ -108,3 +108,8 @@ test('updateDailyHighlights pins selection in daily_highlights_history.json even
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('autoCorrectPersianText separates joined بی+اندیش/انداز/افت/افزا verb forms while preserving regular words', () => {
+  assert.equal(autoCorrectPersianText('باید بیاندیشیم و بیاندازم.'), 'باید بی اندیشیم و بی اندازم.');
+  assert.equal(autoCorrectPersianText('بیابان و بیانگر و بیابیم.'), 'بیابان و بیانگر و بیابیم.');
+});

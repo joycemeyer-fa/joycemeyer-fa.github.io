@@ -232,7 +232,7 @@ export function autoCorrectPersianText(input) {
     .replace(/(?<![\p{L}\u200C])ب[ \t]+هنفس(?![\p{L}\u200C])/gu, 'به نفس')
     .replace(/(?<![\p{L}\u200C])به[ \t]+(?:واسطه\u0654|واسطۀ)(?![\p{L}\u200C])/gu, 'به واسطه')
     .replace(/(?<![\p{L}\u200C])خو[ \t]+د(باوری|آگاهی|سازی|ش|تان|شان)(?![\p{L}\u200C])/gu, 'خود$1')
-    .replace(/(?<![\p{L}\u200C])بی\u200C?انداز((?:م|ی|د|یم|ید|ند)?)(?![\p{L}\u200C])/gu, 'بی انداز$1');
+    .replace(/(?<![\p{L}\u200C])بی\u200C?(انداز|اندیش|افزا|افزای|افکن|افت)((?:م|ی|د|یم|ید|ند)?)(?![\p{L}\u200C])/gu, 'بی $1$2');
   return fixReversedParentheses(normalized)
     .replace(/«[ \t]+/g, '«')
     .replace(/[ \t]+»/g, '»')
