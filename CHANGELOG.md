@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `b07fa3d` – Merge pull request #150 from joycemeyer-fa/fix/verify-docs-swift-dart
+- `7349e62` – fix(ci): use FoundationNetworking dataTask on Linux Swift, close Dart HttpClient, and sync FA content in verify-docs-examples
 - `b010db4` – Merge pull request #148 from joycemeyer-fa/fix/verify-docs-linux-swift
 - `3bf3bbc` – fix(ci): fix Swift Linux runner and FA build step in verify-docs-examples
 - `098bfe8` – Merge pull request #146 from joycemeyer-fa/fix/csp-script-src-strict
