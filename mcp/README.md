@@ -104,6 +104,8 @@ Each project's `mcp/` directory can be deployed independently:
 | `list_categories_and_filter` | List categories or filter content by category slug | `category?`, `limit?` (`1–500`), `offset?` |
 | `get_share_and_qr_links` | Canonical/short URLs, Telegram/WhatsApp/X share links, and QR PNG URL | `input` |
 
+> **REST Query Endpoint (`GET /api/v1/search`):** In HTTP/Vercel/Worker mode, `/api/v1/search` supports URL params (`?q=&type=&preset=&from=&to=&compare=&limit=1..500&offset=0+`). In `/api/`, date range + `limit`/`offset` apply to `search-index.json`, `devotionals.json`, `posts.json`, `videos.json`, and `limit`/`offset` only to `shortlinks.json`, `categories.json`, `bible/books.json`.
+
 ---
 
 ## Developer Notes
