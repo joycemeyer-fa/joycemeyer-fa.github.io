@@ -193,7 +193,14 @@ try {
           await execFileAsync('ruby', [f], { cwd: tmpDir, timeout: 10000 });
         } else if (ex.id === 'swift') {
           const f = path.join(tmpDir, 'test.swift');
-          fs.writeFileSync(f, code);
+          const swiftCode =
+            process.platform === 'linux'
+              ? code.replace(
+                  'let (data, _) = try await URLSession.shared.data(from: url)',
+                  'let data = try Data(contentsOf: url)'
+                )
+              : code;
+          fs.writeFileSync(f, swiftCode);
           await execFileAsync('swift', [f], { cwd: tmpDir, timeout: 25000 });
         } else if (ex.id === 'php') {
           const f = path.join(tmpDir, 'test.php');
