@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `8eac156` – Merge pull request #62 from joycemeyer-fa/docs/agent-lt-updates
+- `c8b52a1` – docs(fa): document Bible-book LT protection, dash spacing, and audit log
 - `114869d` – Merge pull request #60 from joycemeyer-fa/chore/lt-ignore-bible-names
 - `290dd13` – chore(fa): add biblical name سیلاس to LT ignore list
 - `4816f97` – Merge pull request #58 from joycemeyer-fa/feat/lt-bible-ignore-and-audit-log
