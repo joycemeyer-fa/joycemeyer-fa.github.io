@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `d0f0db5` – Merge pull request #128 from joycemeyer-fa/docs/sync-design-system-portal-ui
+- `cc5b6d9` – docs: document unified developer portal and custom-select date picker in DESIGN_SYSTEM
 - `8a6d836` – Merge pull request #126 from joycemeyer-fa/style/custom-drp-select-dropdowns
 - `1523f45` – style: use custom-select dropdowns for month and year in Date Range Picker
 - `fb1147a` – Merge pull request #124 from joycemeyer-fa/style/full-width-portal-cards
