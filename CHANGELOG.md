@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `692b223` – Merge pull request #134 from joycemeyer-fa/feat/icon-only-copy-buttons
+- `81b9717` – feat(ui): place icon-only copy button inside code blocks
 - `d749485` – Merge pull request #132 from joycemeyer-fa/feat/icon-only-lang-tabs
 - `90e62c9` – feat(ui): switch language tabs to compact icon-only buttons with tooltips
 - `992c42b` – Merge pull request #130 from joycemeyer-fa/feat/flat-lang-tab-icons
