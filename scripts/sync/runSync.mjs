@@ -32,7 +32,7 @@ const sourceDir = process.env.CONTENT_SOURCE_DIR
   ? path.resolve(process.env.CONTENT_SOURCE_DIR)
   : DEFAULT_SOURCE_DIR;
 
-if (!process.env.SKIP_LIVE_FETCH) {
+if (!process.env.SKIP_LIVE_FETCH && process.env.ENABLE_LANGUATOOL_CHECK === '1') {
   try {
     const posts = JSON.parse(fs.readFileSync(path.join(sourceDir, 'data', 'posts_archive.json'), 'utf8')) || [];
     for (const entry of posts.slice(0, 5)) {
