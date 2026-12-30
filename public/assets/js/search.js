@@ -638,6 +638,7 @@
           renderPopover();
         });
       }
+      if (typeof window.initCustomSelects === 'function') window.initCustomSelects(drpPopover);
 
       drpPopover.querySelectorAll('[data-drp-day]').forEach((btn) => {
         btn.addEventListener('click', () => {

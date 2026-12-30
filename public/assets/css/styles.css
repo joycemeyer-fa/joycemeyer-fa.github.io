@@ -3671,3 +3671,24 @@ main {
   font-weight: 700;
   color: var(--brand-primary);
 }
+
+/* Custom dropdowns inside Date Range Picker */
+.drp-nav-selects .custom-select {
+  min-width: 0;
+}
+
+.drp-nav-selects .custom-select-trigger {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 0.65rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  gap: 0.45rem;
+}
+
+.drp-nav-selects .custom-select-menu {
+  min-width: max(100%, 130px);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 60;
+}
