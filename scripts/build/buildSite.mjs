@@ -1948,7 +1948,7 @@ export function buildStaticSite(options = {}) {
             <pre id="api-response-output" class="api-output-pre">Loading...</pre>
           </div>
 
-          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:1.75rem;">
+          <div class="cards-grid" style="grid-template-columns:1fr;margin-bottom:1.75rem;">
             <div class="card" style="padding:0.95rem;">
               <div class="card-meta"><span class="badge">تاریخ · <bdi dir="ltr">from / to</bdi></span></div>
               <p class="card-excerpt" style="font-size:0.84rem;margin:0;">فیلتر <bdi dir="ltr"><code>search-index.json</code></bdi>، <bdi dir="ltr"><code>devotionals.json</code></bdi>، <bdi dir="ltr"><code>posts.json</code></bdi> و <bdi dir="ltr"><code>videos.json</code></bdi> بر اساس <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi> (انتخابگر شمسی).</p>
@@ -1995,7 +1995,7 @@ export function buildStaticSite(options = {}) {
 
           <div class="prose-card" style="margin-bottom:2rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">احراز هویت، کش و نسخه‌بندی</h2>
-            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+            <div class="cards-grid" style="grid-template-columns:1fr;">
               <div class="card" style="padding:0.95rem;">
                 <div class="card-meta"><span class="badge">دسترسی و مجوز</span></div>
                 <p class="card-excerpt" style="font-size:0.85rem;margin:0;"><strong>فقط-خواندنی بدون API Key:</strong> همه مسیرهای <bdi dir="ltr"><code>/api/v1/*.json</code></bdi> با متد <bdi dir="ltr"><code>GET</code></bdi> در دسترس هستند (<bdi dir="ltr"><code>CORS: *</code></bdi>).</p>
@@ -2028,7 +2028,7 @@ export function buildStaticSite(options = {}) {
 
               <div class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:1fr;margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
@@ -2075,7 +2075,7 @@ export function buildStaticSite(options = {}) {
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
-            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+            <div class="cards-grid" style="grid-template-columns:1fr;">
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
@@ -2268,7 +2268,7 @@ export function buildStaticSite(options = {}) {
                     ${mcpManifest.tools.map((t) => `<tr><td><bdi dir="ltr"><code>${escapeHtml(t.name)}</code></bdi></td><td><bdi dir="ltr"><code>${escapeHtml(mcpToolParams[t.name] || '—')}</code></bdi></td><td>${escapeHtml(t.description)}</td></tr>`).join('')}
                   </tbody>
                 </table>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:1rem;">
+                <div class="cards-grid" style="grid-template-columns:1fr;margin-top:1rem;">
                   <div class="card" style="padding:0.95rem;">
                     <div class="card-meta"><span class="badge">تاریخ و مقایسه</span></div>
                     <p class="card-excerpt" style="font-size:0.84rem;margin:0;"><bdi dir="ltr"><code>search_content</code></bdi> از <bdi dir="ltr"><code>from</code>/<code>to</code></bdi> (<bdi dir="ltr"><code>YYYY-MM-DD</code></bdi>)، بازه‌های آماده (<bdi dir="ltr"><code>today</code>, <code>last7</code>, <code>last30</code>, ...</bdi>) و <bdi dir="ltr"><code>compare</code></bdi> (<bdi dir="ltr"><code>none</code> | <code>prev</code> | <code>yoy</code></bdi>) پشتیبانی می‌کند. پیش‌فرض آیه روز: <bdi dir="ltr"><code>Asia/Tehran</code></bdi>.</p>
@@ -2301,7 +2301,7 @@ export function buildStaticSite(options = {}) {
 
               <div class="prose-card" style="margin-bottom:1.25rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.1rem;">راهنمای سیستم‌عامل‌ها (<bdi dir="ltr">macOS · Linux · Windows</bdi>)</h2>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+                <div class="cards-grid" style="grid-template-columns:1fr;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">macOS &amp; Linux</bdi></span></div>
                     <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.45rem;">ترمینال (<bdi dir="ltr">bash / zsh</bdi>)</h3>
@@ -2407,7 +2407,7 @@ export function buildStaticSite(options = {}) {
                     <span class="badge badge-neutral">CORS: *</span>
                   </div>
                 </div>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+                <div class="cards-grid" style="grid-template-columns:1fr;">
                   <div class="card" style="padding:0.9rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json</bdi></span></div>
                     <p class="card-excerpt" style="font-size:0.85rem;margin:0;">آیه روز (<bdi dir="ltr">Bible.com</bdi>) و پیام برگزیده روز.</p>
@@ -2429,7 +2429,7 @@ export function buildStaticSite(options = {}) {
 
               <div id="date-limit-offset" data-docs-section data-docs-title="۲. تاریخ، تعداد (Limit) و شروع (Offset)" class="prose-card" style="margin-bottom:1.75rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۲. تاریخ، تعداد (<bdi dir="ltr">Limit</bdi>) و شروع (<bdi dir="ltr">Offset</bdi>)</h2>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:1fr;margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Date · from / to / preset</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">فیلتر تاریخ و حالت مقایسه</h3>
@@ -2486,7 +2486,7 @@ export function buildStaticSite(options = {}) {
 
               <div id="batch-parallel" data-docs-section data-docs-title="۴. دریافت چند آیتم یا چند Endpoint همزمان" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">دریافت چند آیتم یا چند <bdi dir="ltr">Endpoint</bdi> همزمان</h2>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:1fr;margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Slice &amp; Filter</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">چند آیتم از یک <bdi dir="ltr">Endpoint</bdi></h3>
@@ -2533,7 +2533,7 @@ export function buildStaticSite(options = {}) {
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
-            <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+            <div class="cards-grid" style="grid-template-columns:1fr;">
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">search-index.json</bdi></span></div>
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
@@ -2555,7 +2555,7 @@ export function buildStaticSite(options = {}) {
 
               <div id="mcp-usage" data-docs-section data-docs-title="۵. استفاده از سرور MCP (joycemeyer-fa-mcp)" class="prose-card" style="margin-bottom:1.5rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۵. استفاده از سرور <bdi dir="ltr">MCP (joycemeyer-fa-mcp)</bdi></h2>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:1fr;margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <div class="card-meta"><span class="badge"><bdi dir="ltr">Local · stdio</bdi></span></div>
                     <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">اجرای محلی در IDE و CLI</h3>
@@ -2635,7 +2635,7 @@ export function buildStaticSite(options = {}) {
 
               <div id="dev-notes" data-docs-section data-docs-title="۸. معماری، امنیت، رفع خطا و مشارکت" class="prose-card" style="margin-bottom:1.25rem;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۸. معماری، امنیت، رفع خطا و سوالات متداول (<bdi dir="ltr">FAQ</bdi>)</h2>
-                <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:1rem;">
+                <div class="cards-grid" style="grid-template-columns:1fr;margin-bottom:1rem;">
                   <div class="card" style="padding:1rem;">
                     <h3 class="card-title" style="font-size:0.98rem;margin-bottom:0.3rem;">معماری و پیش‌نیاز <bdi dir="ltr">Node.js &gt;= 22</bdi></h3>
                     <p class="card-excerpt" style="font-size:0.85rem;margin:0;">سایت‌ساز استاتیک بدون وابستگی با SQLite در زمان بیلد (<bdi dir="ltr"><code>node:sqlite</code> + FTS5</bdi>) برای FA، EN و DE. پیش از اجرای MCP در پوشه <bdi dir="ltr"><code>mcp/</code></bdi> دستور <bdi dir="ltr"><code>npm install &amp;&amp; npm test</code></bdi> را اجرا کنید.</p>
