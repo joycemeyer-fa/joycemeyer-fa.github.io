@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `74ab510` – Merge pull request #118 from joycemeyer-fa/feat/unified-developer-portal
+- `f222e96` – feat: unify /api/, /mcp/, and /docs/ developer portal with sidebar search, TOC, breadcrumbs, and exact MCP specs
 - `5be7d3d` – Merge pull request #116 from joycemeyer-fa/docs/sync-automation-testing-real-langs
 - `fa9f55c` – docs: document test:docs-real and verify-docs-examples.yml in AUTOMATION.md and TESTING.md
 - `3871eff` – Merge pull request #114 from joycemeyer-fa/ci/verify-docs-examples-real-languages
