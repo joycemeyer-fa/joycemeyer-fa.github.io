@@ -231,23 +231,11 @@
     }
 
     function syncBrowserUrl() {
-      const ep = endpointSelect.value;
-      const { fromVal, toVal, limitVal, offsetVal } = getFilterValues();
-      const params = new URLSearchParams();
-      if (ep && ep !== '/api/v1/meta.json') params.set('endpoint', ep);
-      if (fromVal) params.set('from', fromVal);
-      if (toVal) params.set('to', toVal);
-      if (limitVal) params.set('limit', String(limitVal));
-      if (offsetVal) params.set('offset', String(offsetVal));
-      const qs = params.toString();
-      window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+      // Keep the browser address bar clean on /api/
     }
 
     function copyTargetUrl() {
-      const ep = endpointSelect.value;
-      const { fromVal, toVal, limitVal, offsetVal } = getFilterValues();
-      if (!fromVal && !toVal && !limitVal && !offsetVal) return buildFullUrl(ep);
-      return window.location.href;
+      return buildFullUrl(endpointSelect.value);
     }
 
     copyUrlBtn?.addEventListener('click', () =>
