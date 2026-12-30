@@ -44,21 +44,21 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
   const devJq = isFa ? `.items[:3] | map({title, publishedAt, url})` : `.[:3] | map({title, date, url})`;
   const booksJq = isFa ? `.items[:5] | map({usfm, nameFa})` : `.[:5] | map({usfm, nameLocal})`;
 
-  const buildSet = (epUrl, jqFilter, jsBody, pyBody, swiftBody, ktBody, dartBody, rustBody, csBody, phpBody, rubyBody, cppBody, customCurl) => [
+  const buildSet = (epUrl, jqFilter, jsBody, pyBody, swiftBody, ktBody, dartBody, rustBody, csBody, phpBody, rubyBody, cppBody, customCurl, isBinary = false) => [
     { id: 'curl', label: 'cURL', lang: 'bash', target: 'Terminal / Shell', code: customCurl || `curl -s "${epUrl}" | jq '${jqFilter}'`, copyCode: customCurl || `curl -s "${epUrl}" | jq '${jqFilter}'` },
     { id: 'js', label: 'JavaScript', lang: 'js', target: 'Web / Node.js (ESM)', code: `const res = await fetch('${epUrl}');\n${jsBody}` },
     { id: 'ts', label: 'TypeScript', lang: 'ts', target: 'Web / Deno / Bun', code: `const res: Response = await fetch('${epUrl}');\n${jsBody}` },
-    { id: 'py', label: 'Python 3', lang: 'py', target: 'Backend / AI / Scripts', code: `import urllib.request, json\n\nwith urllib.request.urlopen('${epUrl}') as r:\n    data = json.loads(r.read().decode('utf-8'))\n${pyBody}` },
+    { id: 'py', label: 'Python 3', lang: 'py', target: 'Backend / AI / Scripts', code: isBinary ? pyBody : `import urllib.request, json\n\nwith urllib.request.urlopen('${epUrl}') as r:\n    data = json.loads(r.read().decode('utf-8'))\n${pyBody}` },
     { id: 'swift', label: 'Swift', lang: 'swift', target: 'iOS / macOS / visionOS', code: `import Foundation\n\nlet url = URL(string: "${epUrl}")!\nlet (data, _) = try await URLSession.shared.data(from: url)\n${swiftBody}` },
     { id: 'kotlin', label: 'Kotlin', lang: 'kotlin', target: 'Android / JVM / KMP', code: `import java.net.URL\nimport org.json.*\n\nfun main() {\n    val raw = URL("${epUrl}").readText()\n    ${ktBody}\n}` },
-    { id: 'dart', label: 'Dart', lang: 'dart', target: 'iOS / Android / Desktop', code: `import 'dart:convert';\nimport 'dart:io';\n\nFuture<void> main() async {\n  final req = await HttpClient().getUrl(Uri.parse('${epUrl}'));\n  final body = await (await req.close()).transform(utf8.decoder).join();\n  final data = jsonDecode(body);\n  ${dartBody}\n}` },
-    { id: 'rust', label: 'Rust', lang: 'rust', target: 'Desktop / CLI / Backend', code: `use serde_json::Value;\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let data: Value = reqwest::get("${epUrl}").await?.json().await?;\n    ${rustBody}\n    Ok(())\n}` },
-    { id: 'go', label: 'Go', lang: 'go', target: 'CLI / Backend / Desktop', code: `package main\n\nimport ("encoding/json"; "fmt"; "net/http")\n\nfunc main() {\n    resp, _ := http.Get("${epUrl}")\n    defer resp.Body.Close()\n    var data any\n    json.NewDecoder(resp.Body).Decode(&data)\n    fmt.Println(data)\n}` },
-    { id: 'csharp', label: 'C#', lang: 'csharp', target: 'Windows / MAUI / Desktop', code: `using System.Net.Http;\nusing System.Text.Json;\n\nusing var http = new HttpClient();\nvar json = await http.GetStringAsync("${epUrl}");\nusing var doc = JsonDocument.Parse(json);\n${csBody}` },
+    { id: 'dart', label: 'Dart', lang: 'dart', target: 'iOS / Android / Desktop', code: isBinary ? `import 'dart:io';\n\nFuture<void> main() async {\n  final req = await HttpClient().getUrl(Uri.parse('${epUrl}'));\n  final res = await req.close();\n  ${dartBody}\n}` : `import 'dart:convert';\nimport 'dart:io';\n\nFuture<void> main() async {\n  final req = await HttpClient().getUrl(Uri.parse('${epUrl}'));\n  final body = await (await req.close()).transform(utf8.decoder).join();\n  final data = jsonDecode(body);\n  ${dartBody}\n}` },
+    { id: 'rust', label: 'Rust', lang: 'rust', target: 'Desktop / CLI / Backend', code: isBinary ? `#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let bytes = reqwest::get("${epUrl}").await?.bytes().await?;\n    ${rustBody}\n    Ok(())\n}` : `use serde_json::Value;\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let data: Value = reqwest::get("${epUrl}").await?.json().await?;\n    ${rustBody}\n    Ok(())\n}` },
+    { id: 'go', label: 'Go', lang: 'go', target: 'CLI / Backend / Desktop', code: isBinary ? `package main\n\nimport ("fmt"; "net/http")\n\nfunc main() {\n    resp, _ := http.Get("${epUrl}")\n    defer resp.Body.Close()\n    fmt.Println("Status:", resp.StatusCode)\n}` : `package main\n\nimport ("encoding/json"; "fmt"; "net/http")\n\nfunc main() {\n    resp, _ := http.Get("${epUrl}")\n    defer resp.Body.Close()\n    var data any\n    json.NewDecoder(resp.Body).Decode(&data)\n    fmt.Println(data)\n}` },
+    { id: 'csharp', label: 'C#', lang: 'csharp', target: 'Windows / MAUI / Desktop', code: isBinary ? `using System.Net.Http;\n\nusing var http = new HttpClient();\nvar bytes = await http.GetByteArrayAsync("${epUrl}");\n${csBody}` : `using System.Net.Http;\nusing System.Text.Json;\n\nusing var http = new HttpClient();\nvar json = await http.GetStringAsync("${epUrl}");\nusing var doc = JsonDocument.Parse(json);\n${csBody}` },
     { id: 'java', label: 'Java', lang: 'java', target: 'Android / Desktop / Spring', code: `import java.net.URI;\nimport java.net.http.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        var client = HttpClient.newHttpClient();\n        var req = HttpRequest.newBuilder(URI.create("${epUrl}")).build();\n        System.out.println(client.send(req, HttpResponse.BodyHandlers.ofString()).body());\n    }\n}` },
-    { id: 'php', label: 'PHP', lang: 'php', target: 'Web / Laravel / WordPress', code: `<?php\n$data = json_decode(file_get_contents("${epUrl}"), true);\n${phpBody}` },
-    { id: 'ruby', label: 'Ruby', lang: 'ruby', target: 'Scripts / Rails', code: `require 'net/http'\nrequire 'json'\n\ndata = JSON.parse(Net::HTTP.get(URI('${epUrl}')))\n${rubyBody}` },
-    { id: 'cpp', label: 'C++', lang: 'cpp', target: 'Desktop / Qt / Native', code: `#include <cpr/cpr.h>\n#include <nlohmann/json.hpp>\n#include <iostream>\n\nint main() {\n    auto data = nlohmann::json::parse(cpr::Get(cpr::Url{"${epUrl}"}).text);\n    ${cppBody}\n}` },
+    { id: 'php', label: 'PHP', lang: 'php', target: 'Web / Laravel / WordPress', code: isBinary ? `<?php\n${phpBody}` : `<?php\n$data = json_decode(file_get_contents("${epUrl}"), true);\n${phpBody}` },
+    { id: 'ruby', label: 'Ruby', lang: 'ruby', target: 'Scripts / Rails', code: isBinary ? `require 'net/http'\n\n${rubyBody}` : `require 'net/http'\nrequire 'json'\n\ndata = JSON.parse(Net::HTTP.get(URI('${epUrl}')))\n${rubyBody}` },
+    { id: 'cpp', label: 'C++', lang: 'cpp', target: 'Desktop / Qt / Native', code: isBinary ? `#include <cpr/cpr.h>\n#include <iostream>\n\nint main() {\n    auto res = cpr::Get(cpr::Url{"${epUrl}"});\n    ${cppBody}\n}` : `#include <cpr/cpr.h>\n#include <nlohmann/json.hpp>\n#include <iostream>\n\nint main() {\n    auto data = nlohmann::json::parse(cpr::Get(cpr::Url{"${epUrl}"}).text);\n    ${cppBody}\n}` },
   ];
 
   const shortUrl = `${siteUrl}/api/v1/shortlinks.json`;
@@ -76,17 +76,17 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
       caseLabel: isFa ? '۲. جستجو (search-index.json · بازه تاریخ و Limit)' : '2. Search Index (search-index.json · Date Range & Limit)',
       examples: buildSet(
         searchUrl,
-        `[.[] | select(.date >= "2026-01-01" and .date <= "2026-12-31")][0:10] | map({title, date, type})`,
-        `const items = await res.json();\nconst filtered = items.filter((x) => x.date >= '2026-01-01' && x.date <= '2026-12-31');\nconsole.log(filtered.slice(0, 10));`,
+        `[(.items // .)[] | select(.date >= "2026-01-01" and .date <= "2026-12-31")][0:10] | map({title, date, type})`,
+        `const raw = await res.json();\nconst items = Array.isArray(raw) ? raw : raw.items;\nconst filtered = items.filter((x) => x.date >= '2026-01-01' && x.date <= '2026-12-31');\nconsole.log(filtered.slice(0, 10));`,
         `items = data if isinstance(data, list) else data.get("items", [])\nfiltered = [x for x in items if "2026-01-01" <= x.get("date", "") <= "2026-12-31"]\nprint(f"Matches: {len(filtered[:10])} / {len(filtered)}")`,
-        `let arr = (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []\nlet filtered = arr.filter { ($0["date"] as? String ?? "") >= "2026-01-01" && ($0["date"] as? String ?? "") <= "2026-12-31" }\nprint(Array(filtered.prefix(10)))`,
-        `val arr = JSONArray(raw)\n    val filtered = (0 until arr.length()).map { arr.getJSONObject(it) }.filter { it.optString("date") in "2026-01-01".."2026-12-31" }\n    println(filtered.take(10))`,
+        `let obj = try? JSONSerialization.jsonObject(with: data)\nlet arr = (obj as? [[String: Any]]) ?? ((obj as? [String: Any])?["items"] as? [[String: Any]]) ?? []\nlet filtered = arr.filter { ($0["date"] as? String ?? "") >= "2026-01-01" && ($0["date"] as? String ?? "") <= "2026-12-31" }\nprint(Array(filtered.prefix(10)))`,
+        `val arr = if (raw.trimStart().startsWith("[")) JSONArray(raw) else JSONObject(raw).getJSONArray("items")\n    val filtered = (0 until arr.length()).map { arr.getJSONObject(it) }.filter { it.optString("date") in "2026-01-01".."2026-12-31" }\n    println(filtered.take(10))`,
         `final list = (data is List ? data : data['items']) as List;\n  final filtered = list.where((x) => x['date'].compareTo('2026-01-01') >= 0 && x['date'].compareTo('2026-12-31') <= 0).take(10).toList();\n  print(filtered.length);`,
-        `let filtered: Vec<&Value> = data.as_array().unwrap().iter().filter(|x| { let d = x["date"].as_str().unwrap_or(""); d >= "2026-01-01" && d <= "2026-12-31" }).take(10).collect();\n    println!("Matches: {}", filtered.len());`,
-        `var filtered = doc.RootElement.EnumerateArray().Where(x => string.Compare(x.GetProperty("date").GetString(), "2026-01-01") >= 0 && string.Compare(x.GetProperty("date").GetString(), "2026-12-31") <= 0).Take(10);\nConsole.WriteLine(filtered.Count());`,
+        `let list = data["items"].as_array().or_else(|| data.as_array()).unwrap();\n    let filtered: Vec<&Value> = list.iter().filter(|x| { let d = x["date"].as_str().unwrap_or(""); d >= "2026-01-01" && d <= "2026-12-31" }).take(10).collect();\n    println!("Matches: {}", filtered.len());`,
+        `var arr = doc.RootElement.ValueKind == JsonValueKind.Array ? doc.RootElement : doc.RootElement.GetProperty("items");\nvar filtered = arr.EnumerateArray().Where(x => string.Compare(x.GetProperty("date").GetString(), "2026-01-01") >= 0 && string.Compare(x.GetProperty("date").GetString(), "2026-12-31") <= 0).Take(10);\nConsole.WriteLine(filtered.Count());`,
         `$list = $data['items'] ?? $data;\n$filtered = array_filter($list, fn($x) => ($x['date'] ?? '') >= '2026-01-01' && ($x['date'] ?? '') <= '2026-12-31');\nprint_r(array_slice($filtered, 0, 10));`,
         `list = data.is_a?(Array) ? data : data['items']\nfiltered = list.select { |x| x['date'].to_s.between?('2026-01-01', '2026-12-31') }.first(10)\nputs filtered.size`,
-        `int count = 0; for (auto& x : data) { std::string d = x.value("date", ""); if (d >= "2026-01-01" && d <= "2026-12-31" && count < 10) count++; }\n    std::cout << count << std::endl;`
+        `auto& list = data.is_array() ? data : data["items"];\n    int count = 0; for (auto& x : list) { std::string d = x.value("date", ""); if (d >= "2026-01-01" && d <= "2026-12-31" && count < 10) count++; }\n    std::cout << count << std::endl;`
       ),
     },
     {
@@ -171,13 +171,14 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
         `import urllib.request\nurllib.request.urlretrieve("${qrLibUrl}", "qr.png")`,
         `print("QR bytes:", data.count)`,
         `println("QR URL: ${qrLibUrl}")`,
-        `print('QR ready: ${qrLibUrl}');`,
-        `println!("QR URL: ${qrLibUrl}");`,
-        `Console.WriteLine("QR URL: ${qrLibUrl}");`,
+        `print('QR status: ${'$'}{res.statusCode}');`,
+        `println!("QR bytes: {}", bytes.len());`,
+        `Console.WriteLine($"QR bytes: {bytes.Length}");`,
         `file_put_contents('qr.png', file_get_contents("${qrLibUrl}"));`,
-        `puts "QR URL: ${qrLibUrl}"`,
-        `std::cout << "QR URL: ${qrLibUrl}" << std::endl;`,
-        `curl -s "${qrLibUrl}" -o qr.png`
+        `bytes = Net::HTTP.get(URI('${qrLibUrl}')).bytesize\nputs "QR bytes: #{bytes}"`,
+        `std::cout << "QR bytes: " << res.text.size() << std::endl;`,
+        `curl -s "${qrLibUrl}" -o qr.png`,
+        true
       ),
     },
     {
@@ -204,8 +205,8 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
       examples: buildSet(
         shortUrl,
         ``,
-        `const base = '${siteUrl}/api/v1';\nconst [meta, daily, links] = await Promise.all([\n  fetch(\`\${base}/meta.json\`).then((r) => r.json()),\n  fetch(\`\${base}/daily.json\`).then((r) => r.json()),\n  fetch(\`\${base}/shortlinks.json\`).then((r) => r.json()),\n]);\nconsole.log({ counts: meta.counts, today: daily.verses._fallback.displayLocal, items: links.items.slice(0, 5) });`,
-        `from concurrent.futures import ThreadPoolExecutor\nbase = '${siteUrl}/api/v1'\nurls = [f'{base}/meta.json', f'{base}/daily.json', f'{base}/shortlinks.json']\ndef load(u):\n    with urllib.request.urlopen(u) as resp:\n        return json.loads(resp.read().decode('utf-8'))\nwith ThreadPoolExecutor(max_workers=3) as pool:\n    meta, daily, links = list(pool.map(load, urls))\nprint(meta['counts'], daily['verses']['_fallback']['displayLocal'], len(links['items'][:5]))`,
+        `const base = '${siteUrl}/api/v1';\nconst [meta, daily, links] = await Promise.all([\n  fetch(\`\${base}/meta.json\`).then((r) => r.json()),\n  fetch(\`\${base}/daily.json\`).then((r) => r.json()),\n  fetch(\`\${base}/shortlinks.json\`).then((r) => r.json()),\n]);\nconsole.log({ counts: meta.counts, today: daily.dailyBibleVerses[0].displayFa, items: links.items.slice(0, 5) });`,
+        `from concurrent.futures import ThreadPoolExecutor\nbase = '${siteUrl}/api/v1'\nurls = [f'{base}/meta.json', f'{base}/daily.json', f'{base}/shortlinks.json']\ndef load(u):\n    with urllib.request.urlopen(u) as resp:\n        return json.loads(resp.read().decode('utf-8'))\nwith ThreadPoolExecutor(max_workers=3) as pool:\n    meta, daily, links = list(pool.map(load, urls))\nprint(meta['counts'], daily['dailyBibleVerses'][0]['displayFa'], len(links['items'][:5]))`,
         `print(String(data: data, encoding: .utf8)?.prefix(300) ?? "")`,
         `println(JSONObject(raw).getJSONArray("items").length())`,
         `print((data['items'] as List).take(5).toList());`,
@@ -214,7 +215,7 @@ function makeLangExamples({ siteUrl, dailyUrl, searchUrl, devUrl, booksUrl, isFa
         `print_r(array_slice($data['items'], 0, 5));`,
         `puts data['items'].first(5).map { |i| i['shortUrl'] }`,
         `for (int i = 0; i < std::min<size_t>(5, data["items"].size()); ++i) std::cout << data["items"][i]["shortUrl"] << std::endl;`,
-        `curl -s "${siteUrl}/api/v1/meta.json" "${siteUrl}/api/v1/daily.json" "${siteUrl}/api/v1/shortlinks.json" | jq -s '{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, items: (.[2].items[:5] | map({code, shortUrl}))}'`
+        `curl -s "${siteUrl}/api/v1/meta.json" "${siteUrl}/api/v1/daily.json" "${siteUrl}/api/v1/shortlinks.json" | jq -s '{counts: .[0].counts, today: .[1].dailyBibleVerses[0].displayFa, items: (.[2].items[:5] | map({code, shortUrl}))}'`
       ),
     },
   ];
