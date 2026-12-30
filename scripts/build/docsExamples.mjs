@@ -297,7 +297,7 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
         ${firstCase.examples
           .map(
             (ex, idx) =>
-              `<button type="button" dir="ltr" class="code-tab${idx === 0 ? ' is-active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-code-tab="${escapeHtml(ex.id)}">${renderIcon(`lang-${ex.id}`, 14, 'code-tab-icon')}<bdi dir="ltr">${escapeHtml(ex.label)}</bdi></button>`
+              `<button type="button" dir="ltr" class="code-tab${idx === 0 ? ' is-active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" aria-label="${escapeHtml(ex.label)}" title="${escapeHtml(ex.label)}" data-code-tab="${escapeHtml(ex.id)}">${renderIcon(`lang-${ex.id}`, 18, 'code-tab-icon')}<span class="sr-only"><bdi dir="ltr">${escapeHtml(ex.label)}</bdi></span></button>`
           )
           .join('')}
       </div>
