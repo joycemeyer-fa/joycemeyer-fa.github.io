@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `a923f17` – Merge pull request #84 from joycemeyer-fa/fix/drp-popover-clear-ui
+- `8b4b809` – fix(fa): keep date picker open while selecting range, add clear button, align trigger UI
 - `569a8f7` – docs(fa): document Date Range Picker in README and MCP search_content params
 - `b91c8d8` – Merge pull request #82 from joycemeyer-fa/fix/compare-banner-hidden
 - `41670db` – fix(fa): hide .search-compare-banner when [hidden] is set
