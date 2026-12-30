@@ -58,8 +58,9 @@
       const fromVal = supportsDate ? (fromInput?.value?.trim() || '') : '';
       const toVal = supportsDate ? (toInput?.value?.trim() || '') : '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
-      const limitVal = rawLimit > 0 ? Math.min(500, Math.max(1, rawLimit)) : 0;
-      const offsetVal = offsetInput?.value ? Math.max(0, Number(offsetInput.value)) : 0;
+      const limitVal = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(500, Math.max(1, Math.trunc(rawLimit))) : 0;
+      const rawOffset = offsetInput?.value ? Number(offsetInput.value) : 0;
+      const offsetVal = Number.isFinite(rawOffset) && rawOffset >= 0 ? Math.trunc(rawOffset) : 0;
       const filterArr = (arr) => {
         const total = arr.length;
         const filtered = (fromVal || toVal)
@@ -210,8 +211,9 @@
       const fromVal = supportsDate ? (fromInput?.value?.trim() || '') : '';
       const toVal = supportsDate ? (toInput?.value?.trim() || '') : '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
-      const limitVal = rawLimit > 0 ? Math.min(500, Math.max(1, rawLimit)) : 0;
-      const offsetVal = offsetInput?.value ? Math.max(0, Number(offsetInput.value)) : 0;
+      const limitVal = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(500, Math.max(1, Math.trunc(rawLimit))) : 0;
+      const rawOffset = offsetInput?.value ? Number(offsetInput.value) : 0;
+      const offsetVal = Number.isFinite(rawOffset) && rawOffset >= 0 ? Math.trunc(rawOffset) : 0;
       return { fromVal, toVal, limitVal, offsetVal };
     }
 

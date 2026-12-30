@@ -101,7 +101,7 @@ export async function executeSearchContent({
 } = {}) {
   const safeLimit = Math.min(500, Math.max(1, Number.isFinite(Number(limit)) ? Math.trunc(Number(limit)) : 10));
   const safeOffset = Math.max(0, Number.isFinite(Number(offset)) ? Math.trunc(Number(offset)) : 0);
-  const safeType = ['all', 'devotional', 'post', 'video', 'short'].includes(type) ? type : 'all';
+  const safeType = ['all', 'devotional', 'article', 'post', 'video', 'short'].includes(type) ? type : 'all';
   const safeCompare = ['none', 'prev', 'yoy'].includes(compare) ? compare : 'none';
   const index = await fetchSiteJson('search-index.json');
   const items = Array.isArray(index?.items) ? index.items : Array.isArray(index) ? index : [];
@@ -302,7 +302,7 @@ export function registerJoyceMeyerTools(server) {
     async () => {
       try {
         const meta = await fetchSiteJson('meta.json');
-        return okJson({ lang: 'fa', version: meta?.version, generatedAt: meta?.generatedAt, counts: meta?.counts });
+        return okJson({ lang: 'fa', version: meta?.version, generatedAt: meta?.generatedAt, counts: meta?.counts, dateRange: meta?.dateRange || null });
       } catch (err) {
         return errText(`get_archive_stats failed: ${err.message}`);
       }
