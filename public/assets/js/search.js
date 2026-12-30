@@ -527,7 +527,10 @@
         <div class="drp-main">
           <div class="drp-main-head">
             <div class="drp-section-title">بازه دلخواه (تقویم شمسی)</div>
-            <button type="button" class="drp-clear-inline" data-drp-clear ${!hasRange ? 'hidden' : ''}>پاک کردن تاریخ</button>
+            <div class="drp-main-actions">
+              <button type="button" class="drp-clear-inline" data-drp-clear ${!hasRange ? 'hidden' : ''}>پاک کردن تاریخ</button>
+              <button type="button" class="drp-close-btn" data-drp-close aria-label="بستن" title="بستن">✕</button>
+            </div>
           </div>
           <div class="drp-range-inputs">
             <button type="button" class="drp-date-pill ${activeEndpoint === 'from' ? 'is-active' : ''}" data-drp-endpoint="from">${escapeHtml(currentState.from ? formatDisplayDate(currentState.from) : 'تاریخ شروع')}</button>
@@ -586,6 +589,14 @@
 
       drpPopover.querySelectorAll('[data-drp-clear]').forEach((btn) => {
         btn.addEventListener('click', clearDateFilter);
+      });
+
+      drpPopover.querySelectorAll('[data-drp-close]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          drpPopover.hidden = true;
+          drpTrigger.setAttribute('aria-expanded', 'false');
+          drpTrigger.focus();
+        });
       });
 
       drpPopover.querySelectorAll('[data-drp-endpoint]').forEach((btn) => {
