@@ -337,7 +337,7 @@ export function buildStaticSite(options = {}) {
             <p class="hero-lead">${escapeHtml(siteConfig.siteDescriptionFa)}</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="${withBase(basePath, '/devotionals/')}">${renderIcon('devotional', 16)} مطالعه تأملات روزانه</a>
-              <a class="btn btn-secondary" href="${withBase(basePath, '/videos/')}">${renderIcon('video', 16)} مشاهده ویدیوها (${toPersianDigits(videos.length)})</a>
+              <a class="btn btn-secondary" href="${withBase(basePath, '/videos/')}">${renderIcon('video', 16)} مشاهده ویدیوها</a>
               <a class="btn btn-ghost" href="${withBase(basePath, '/bible/')}">${renderIcon('bible', 16)} کتاب مقدس فارسی</a>
             </div>
             <div class="hero-kpis" aria-label="آمار محتوای وب‌سایت">
