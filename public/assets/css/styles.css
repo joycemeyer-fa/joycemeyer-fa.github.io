@@ -2874,7 +2874,22 @@ main {
   height: 36px;
   min-height: 36px;
   padding-block: 0;
-  font-size: 0.82rem;
+  padding-inline: 0.6rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.api-actions-bar .drp-trigger-preset {
+  font-size: 0.8rem;
+}
+
+@media (min-width: 960px) {
+  .api-actions-bar,
+  .api-filter-controls,
+  .api-action-btns {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
 }
 
 .api-stepper input[type="number"]:focus {
