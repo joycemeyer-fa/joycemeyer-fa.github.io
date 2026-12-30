@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `098bfe8` – Merge pull request #146 from joycemeyer-fa/fix/csp-script-src-strict
+- `d9179ff` – security(csp): remove unsafe-inline from script-src using theme-init.js
 - `e7d2a80` – Merge pull request #144 from joycemeyer-fa/fix/full-audit-and-docs-sync
 - `15d3054` – fix: resolve code/security audit findings and sync *.md docs
 - `3e7b1b1` – Merge pull request #142 from joycemeyer-fa/feat/lang-name-badge
