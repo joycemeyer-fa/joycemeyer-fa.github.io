@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `992c42b` – Merge pull request #130 from joycemeyer-fa/feat/flat-lang-tab-icons
+- `2e2fc5a` – feat(ui): add flat monochrome SVG logos to the 14 language tabs
 - `d0f0db5` – Merge pull request #128 from joycemeyer-fa/docs/sync-design-system-portal-ui
 - `cc5b6d9` – docs: document unified developer portal and custom-select date picker in DESIGN_SYSTEM
 - `8a6d836` – Merge pull request #126 from joycemeyer-fa/style/custom-drp-select-dropdowns
