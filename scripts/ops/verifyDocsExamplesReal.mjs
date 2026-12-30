@@ -14,7 +14,9 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-const execFileAsync = promisify(execFile);
+const rawExecFileAsync = promisify(execFile);
+const execFileAsync = (cmd, cmdArgs, opts = {}) =>
+  rawExecFileAsync(cmd, cmdArgs, { maxBuffer: 32 * 1024 * 1024, ...opts });
 
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
