@@ -133,9 +133,16 @@ test('applyLanguageToolMatches fixes safe FA_SIMPLE_REPLACE hits while protectin
   assert.equal(applyLanguageToolMatches(sample, matches), 'این سؤال اپفرودیتوس است');
 });
 
-import { resolveLanguageToolApiUrl } from '../scripts/sync/languageToolChecker.mjs';
+import { resolveLanguageToolApiUrl, loadLanguageToolIgnoreSet } from '../scripts/sync/languageToolChecker.mjs';
 
 test('resolveLanguageToolApiUrl allows only official public API or local Docker endpoint', () => {
   assert.equal(resolveLanguageToolApiUrl('http://127.0.0.1:8010/v2/check'), 'http://127.0.0.1:8010/v2/check');
   assert.equal(resolveLanguageToolApiUrl('https://evil.example.com/v2/check'), 'https://api.languagetool.org/v2/check');
+});
+
+test('loadLanguageToolIgnoreSet automatically includes Bible book names from bible-books.json', () => {
+  const ignoreSet = loadLanguageToolIgnoreSet();
+  assert.equal(ignoreSet.has('تیموتاوس'), true);
+  assert.equal(ignoreSet.has('افسسیان'), true);
+  assert.equal(ignoreSet.has('حبقوق'), true);
 });

@@ -19,6 +19,8 @@ try {
 
   let checked = 0;
   let updated = 0;
+  const properNameCandidates = new Set();
+  const appliedFixes = new Set();
   for (const row of rows) {
     const text = String(row.body_markdown || '').trim();
     if (!text) continue;
@@ -26,11 +28,25 @@ try {
       lang: 'fa',
       apiUrl,
       skipLiveFetch: false,
+      onMatchAudit: ({ word, replacement, applied }) => {
+        if (applied && appliedFixes.size < 30) appliedFixes.add(`${word} -> ${replacement}`);
+        else if (!applied && properNameCandidates.size < 50) properNameCandidates.add(word);
+      },
     });
     checked += 1;
     if (fixed && fixed !== text) updated += 1;
   }
-  console.log(JSON.stringify({ lang: 'fa', cutoffIso, checked, updated, apiUrl }));
+  console.log(
+    JSON.stringify({
+      lang: 'fa',
+      cutoffIso,
+      checked,
+      updated,
+      appliedFixes: Array.from(appliedFixes),
+      properNameCandidates: Array.from(properNameCandidates),
+      apiUrl,
+    })
+  );
 } finally {
   db.close();
 }

@@ -33,6 +33,32 @@ const REFERENCE_REGEX = new RegExp(
 
 const ALIAS_MAP = new Map(ALIAS_ENTRIES.map((e) => [e.alias, e.book]));
 
+const COMMON_NON_BOOK_WORDS = new Set([
+  'first', 'second', 'third', 'song', 'kings', 'acts', 'book', 'gospel',
+  'اول', 'دوم', 'سوم', 'کتاب', 'انجیل', 'نامه', 'اعمال', 'غزل', 'داوران', 'پادشاهان', 'تواریخ',
+]);
+
+/**
+ * Returns lowercase Bible book tokens (>= 4 chars) from `bible-books.json`
+ * for automatic protection in LanguageTool spellchecking.
+ * @returns {Set<string>}
+ */
+export function getBibleIgnoreWords() {
+  const words = new Set();
+  for (const book of BIBLE_BOOKS) {
+    const candidates = [book.name_local, book.name_en, ...(Array.isArray(book.aliases) ? book.aliases : [])];
+    for (const raw of candidates) {
+      for (const part of String(raw || '').split(/[\s\u200C]+/)) {
+        const token = part.replace(/^\d+\.?/, '').trim().toLowerCase();
+        if (token.length >= 4 && !COMMON_NON_BOOK_WORDS.has(token)) {
+          words.add(token);
+        }
+      }
+    }
+  }
+  return words;
+}
+
 /**
  * Builds a Bible.com deep link for a given USFM reference and YouVersion version ID.
  * @param {string} versionId
