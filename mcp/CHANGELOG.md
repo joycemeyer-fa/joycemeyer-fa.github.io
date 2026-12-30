@@ -4,6 +4,7 @@
 
 ## 2026-12-30
 
+- fix: resolve code/security audit findings and sync *.md docs (`15d3054`)
 - fix: resolve full code/security audit findings and sync all markdown docs (`e276ab2`)
 - fix(fa): scope /api/ date and limit/offset filters to supporting endpoints, update docs & MCP (`6c2ea48`)
 - fix(fa): fix jq slice on object endpoints, add stepper arrows, raise limit to 1-500, update docs (`81f64e7`)
