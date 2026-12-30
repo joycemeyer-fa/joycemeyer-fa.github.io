@@ -1,0 +1,59 @@
+name: Verify Docs Examples (14 Languages)
+
+on:
+  push:
+    branches: ['main']
+    paths:
+      - 'scripts/build/docsExamples.mjs'
+      - 'scripts/ops/verifyDocsExamplesReal.mjs'
+      - '.github/workflows/verify-docs-examples.yml'
+  pull_request:
+    branches: ['main']
+    paths:
+      - 'scripts/build/docsExamples.mjs'
+      - 'scripts/ops/verifyDocsExamplesReal.mjs'
+      - '.github/workflows/verify-docs-examples.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-docs-examples:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+
+      - name: Setup Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: '6.0'
+
+      - name: Install system runtimes (PHP, Kotlin, org.json, nlohmann-json)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq php-cli kotlin nlohmann-json3-dev
+          curl -sL "https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar" -o /tmp/json.jar
+
+      - name: Build static site
+        run: npm run db:migrate && SKIP_LIVE_FETCH=1 npm run sync && npm run build
+
+      - name: Run real-language verification (13 runtimes)
+        env:
+          CI: 'true'
+          ORG_JSON_JAR: /tmp/json.jar
+        run: node scripts/ops/verifyDocsExamplesReal.mjs --strict --langs=curl,js,ts,py,swift,ruby,php,go,dart,java,csharp,kotlin,rust
