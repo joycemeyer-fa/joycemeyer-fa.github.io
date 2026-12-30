@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `5c6fd51` – Merge pull request #72 from joycemeyer-fa/fix/fa-atiyeh-ezafe
+- `cbe5d06` – fix(fa): normalize عطیهٔ/عطیۀ to عطیه
 - `740b18d` – Merge pull request #70 from joycemeyer-fa/fix/fa-tatweel-separator
 - `70564c6` – fix(fa): normalize standalone tatweel separator (ـ) to hyphen (-)
 - `3997dab` – Merge pull request #68 from joycemeyer-fa/style/justify-card-excerpt
