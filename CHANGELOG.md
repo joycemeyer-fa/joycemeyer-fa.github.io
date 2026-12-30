@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `7008f68` – Merge pull request #156 from joycemeyer-fa/fix/verify-docs-max-buffer
+- `90fd41c` – fix(ci): raise execFileAsync maxBuffer to 32MB for large search-index output
 - `5a89abf` – Merge pull request #154 from joycemeyer-fa/fix/swift-tuple-return
 - `f464bb1` – fix(ci): return (Data, Int) from Linux Swift syncFetch instead of URLResponse()
 - `c20c399` – Merge pull request #152 from joycemeyer-fa/fix/swift-sendable-box
