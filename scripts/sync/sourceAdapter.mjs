@@ -370,9 +370,9 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
         ? cachedFullDevotionals[String(entry.devotionalUrl).trim()]?.fullText
         : '';
       const rawBodyText = cachedFull || String(entry.contentText || '').trim();
-      const bodyText = autoCorrectPersianText(rawBodyText);
+      let bodyText = autoCorrectPersianText(rawBodyText);
       const description = buildExcerpt(bodyText, 190);
-      const bodyHtml = sanitizeTextToHtml(bodyText);
+      let bodyHtml = sanitizeTextToHtml(bodyText);
       const publishedAt = String(entry.date || '2026-01-01').trim();
       const slug = buildSafeSlug(contentType === 'devotional' ? 'd' : 'p', publishedAt, entry.postId);
       const isFeatured = idx < 6 && contentType === 'devotional' ? 1 : 0;
@@ -483,8 +483,9 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       const title = autoCorrectPersianText(String(video.title).trim());
       const publishedAt = String(video.publishDate || '2026-01-01').trim();
       const slug = buildSafeSlug(isShort ? 's' : 'v', publishedAt, video.videoId);
-      const playlistTitle = Array.isArray(video.playlists) && video.playlists.length > 0 ? video.playlists[0] : '';
-      const playlistId = playlistIdByTitle.get(playlistTitle) || '';
+      const rawPlaylistTitle = Array.isArray(video.playlists) && video.playlists.length > 0 ? video.playlists[0] : '';
+      const playlistId = playlistIdByTitle.get(rawPlaylistTitle) || '';
+      const playlistTitle = rawPlaylistTitle ? autoCorrectPersianText(rawPlaylistTitle) : '';
       const durationSeconds = resolveDurationSeconds(video.lengthSeconds, video.lengthText);
       const durationText = video.lengthText || (durationSeconds > 0 ? `${Math.floor(durationSeconds / 60)}:${String(durationSeconds % 60).padStart(2, '0')}` : '');
       const preCat = categorizeContent({
@@ -496,7 +497,7 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       const primaryCategoryName = preCat.categories[0]
         ? catBySlug.get(preCat.categories[0].slug)?.name_fa || ''
         : '';
-      const bodyText = autoCorrectPersianText(
+      let bodyText = autoCorrectPersianText(
         cleanFarsiVideoDescription(String(video.shortDescription || '').trim(), title, {
           rawTitle: video.title,
           isShort,
@@ -506,7 +507,7 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
         })
       );
       const description = buildExcerpt(bodyText || title, 190);
-      const bodyHtml = sanitizeTextToHtml(bodyText);
+      let bodyHtml = sanitizeTextToHtml(bodyText);
       const viewCount = Number(video.viewCount || 0);
       const isFeatured = !isShort && idx < 4 ? 1 : 0;
 
