@@ -38,15 +38,17 @@ GitHub Pages (`*.github.io`) serves **purely static files** and cannot execute s
 
 ## 3. Shared MCP Tools (9)
 
-1. `search_content(query, category?, type?, limit?)` — searches normalized `/api/v1/search-index.json`.
+1. `search_content(query?, type?, preset?, from?, to?, compare?, limit?, offset?)` — searches normalized `/api/v1/search-index.json` with date-range presets, custom `from`/`to` dates, compare mode (`previous_period` | `year_over_year`), `limit` (`1–500`), and `offset` (`>= 0`).
 2. `get_daily_verse_and_inspiration(date?)` — returns Verse of the Day & Daily Inspiration from `/api/v1/daily.json` (defaults to `Asia/Tehran` date when `date` is omitted).
-3. `get_latest_items(type, limit)` — returns devotionals, posts, or videos (`/api/v1/*.json`).
-4. `get_resources(category)` — returns books, audiobooks, podcasts, study guides, or schedules (`/api/v1/resources.json`).
+3. `get_latest_items(kind, limit?, offset?)` — returns devotionals, posts, or videos (`/api/v1/*.json`, `limit`: `1–500`, `offset >= 0`).
+4. `get_resources(category?)` — returns books, audiobooks, podcasts, study guides, or schedules (`/api/v1/resources.json`).
 5. `lookup_shortlink(code)` — resolves `/s/<code>/` via `/api/v1/shortlinks.json`.
 6. `list_bible_books()` — returns 66 Bible books & Bible.com links (`/api/v1/bible/books.json`).
-7. `get_archive_stats()` — returns archive counts, API version, and last sync timestamp (`/api/v1/meta.json`).
-8. `list_categories_and_filter(category?, limit?)` — lists categories or filters content by category slug (`/api/v1/categories.json`).
-9. `get_share_and_qr_links(idOrCode)` — generates canonical/short URLs, Telegram/WhatsApp/X share links, and QR PNG URL.
+7. `get_archive_stats()` — returns archive counts, API version, `dateRange`, and last sync timestamp (`/api/v1/meta.json`).
+8. `list_categories_and_filter(category?, limit?, offset?)` — lists categories or filters content by category slug (`/api/v1/categories.json`, `limit`: `1–500`, `offset >= 0`).
+9. `get_share_and_qr_links(input)` — generates canonical/short URLs, Telegram/WhatsApp/X share links, and `512×512` QR PNG URL.
+
+> **REST Query Endpoint (`GET /api/v1/search`):** In HTTP/Vercel/Worker mode, `/api/v1/search` supports URL query parameters (`?q=&type=&preset=&from=&to=&compare=&limit=1..500&offset=0+`).
 
 ---
 

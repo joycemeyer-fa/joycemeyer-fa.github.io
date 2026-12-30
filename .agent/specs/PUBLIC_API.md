@@ -31,3 +31,9 @@ Every automated sync and build generates versioned, read-only JSON endpoints und
 - **No Unlicensed Bible Text:** Bible endpoints only expose metadata, USFM references, and official `Bible.com` paths unless a translation's `bible_permissions.status === 'approved'`.
 - **Attribution Required:** Consumers must attribute original teachings to Joyce Meyer Ministries Farsi, official YouTube videos to the official channel, and Bible translations to their respective publishers.
 - **Standardized Live Tester & QR Exports:** `/api/` uses uniform English HTTP status badges (`Ready`, `Loading...`, `HTTP 200 OK` / `ERROR`, `Connection error`) and `/docs/` + MCP share tools generate `512×512` QR PNG URLs (`qzone=2`, `color=0b1324`, `bgcolor=ffffff`).
+
+## 4. Interactive Explorer (`/api/`) & Developer Docs (`/docs/`)
+- **Endpoint-Scoped Filters:** On `/api/`, Date Range (`preset`, `from`, `to`) + `limit` (`1–500`) + `offset` (`>= 0`) are active for `search-index.json`, `devotionals.json`, `posts.json`, and `videos.json`; `limit` + `offset` only are active for `shortlinks.json`, `categories.json`, and `bible/books.json`; metadata/singleton endpoints (`meta.json`, `daily.json`, `resources.json`, `bible/translations.json`, `openapi.json`, `/mcp/manifest.json`) hide filter controls.
+- **Clean Browser URL:** Changing endpoint or filter controls on `/api/` updates the live request preview and generated `cURL`/URL copy targets without mutating the browser address bar query string.
+- **`meta.json` Date Bounds & `search-index.json` Wrapper:** `meta.json` exposes `dateRange` (`earliest`, `latest`); `search-index.json` wraps entries in `{ items }` (clients handle both `{ items }` and array responses).
+- **14-Language Docs (`/docs/`):** Covers 9 scenarios × 14 languages, including binary PNG handling (`isBinary`) for QR code examples and `daily.dailyBibleVerses[0].displayFa` in batch examples.
