@@ -2888,6 +2888,11 @@ main {
   color: var(--brand-primary);
 }
 
+#api-filter-bar[hidden],
+#api-drp[hidden] {
+  display: none;
+}
+
 .drp-wrap {
   position: relative;
   display: inline-flex;

@@ -1878,7 +1878,7 @@ export function buildStaticSite(options = {}) {
               <button id="api-copy-json-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی JSON</button>
             </div>
 
-            <div class="filter-bar" style="margin:0.5rem 0 0;padding:0.6rem 0.75rem;gap:0.5rem;align-items:center;">
+            <div id="api-filter-bar" class="filter-bar" style="margin:0.5rem 0 0;padding:0.6rem 0.75rem;gap:0.5rem;align-items:center;">
               <input id="api-filter-from" type="hidden">
               <input id="api-filter-to" type="hidden">
               <div id="api-drp" class="drp-wrap">
@@ -2023,7 +2023,7 @@ export function buildStaticSite(options = {}) {
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
                 <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
                   <li><strong>دریافت یک‌باره:</strong> فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را در کلاینت بارگذاری کنید.</li>
-                  <li><strong>بازه تاریخ و محدودیت:</strong> با <bdi dir="ltr"><code>x.date &gt;= from &amp;&amp; x.date &lt;= to</code></bdi> فیلتر و با <bdi dir="ltr"><code>slice(offset, offset + limit)</code></bdi> (مثلاً ۱ تا ۵۰۰) محدود کنید.</li>
+                  <li><strong>پشتیبانی Endpointها:</strong> بازه تاریخ (<bdi dir="ltr"><code>from</code>–<code>to</code></bdi>) و <bdi dir="ltr"><code>limit</code>/<code>offset</code></bdi> برای <bdi dir="ltr"><code>search-index</code>, <code>devotionals</code>, <code>posts</code>, <code>videos</code></bdi>؛ و فقط <bdi dir="ltr"><code>limit</code>/<code>offset</code></bdi> برای <bdi dir="ltr"><code>shortlinks</code>, <code>categories</code>, <code>bible/books</code></bdi>.</li>
                 </ul>
               </div>
               <div class="card" style="padding:1rem;">
@@ -2405,7 +2405,7 @@ export function buildStaticSite(options = {}) {
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
                 <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
                   <li><strong>دریافت یک‌باره:</strong> فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را در کلاینت بارگذاری کنید.</li>
-                  <li><strong>بازه تاریخ و محدودیت:</strong> با <bdi dir="ltr"><code>x.date &gt;= from &amp;&amp; x.date &lt;= to</code></bdi> فیلتر و با <bdi dir="ltr"><code>slice(offset, offset + limit)</code></bdi> (مثلاً ۱ تا ۵۰۰) محدود کنید.</li>
+                  <li><strong>پشتیبانی Endpointها:</strong> بازه تاریخ (<bdi dir="ltr"><code>from</code>–<code>to</code></bdi>) و <bdi dir="ltr"><code>limit</code>/<code>offset</code></bdi> برای <bdi dir="ltr"><code>search-index</code>, <code>devotionals</code>, <code>posts</code>, <code>videos</code></bdi>؛ و فقط <bdi dir="ltr"><code>limit</code>/<code>offset</code></bdi> برای <bdi dir="ltr"><code>shortlinks</code>, <code>categories</code>, <code>bible/books</code></bdi>.</li>
                 </ul>
               </div>
               <div class="card" style="padding:1rem;">

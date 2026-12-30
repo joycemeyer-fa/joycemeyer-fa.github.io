@@ -19,18 +19,44 @@
     const statusBadge = document.getElementById('api-status-badge');
     const metaEl = document.getElementById('api-response-meta');
     const outputEl = document.getElementById('api-response-output');
+    const filterBarEl = document.getElementById('api-filter-bar');
+    const drpWrapEl = document.getElementById('api-drp');
     const fromInput = document.getElementById('api-filter-from');
     const toInput = document.getElementById('api-filter-to');
     const limitInput = document.getElementById('api-filter-limit');
     const offsetInput = document.getElementById('api-filter-offset');
+
+    const DATE_ENDPOINTS = new Set([
+      '/api/v1/search-index.json',
+      '/api/v1/devotionals.json',
+      '/api/v1/posts.json',
+      '/api/v1/videos.json',
+    ]);
+    const LIST_ENDPOINTS = new Set([
+      ...DATE_ENDPOINTS,
+      '/api/v1/shortlinks.json',
+      '/api/v1/categories.json',
+      '/api/v1/bible/books.json',
+    ]);
+
+    function updateFilterVisibility() {
+      const ep = endpointSelect.value;
+      const supportsList = LIST_ENDPOINTS.has(ep);
+      const supportsDate = DATE_ENDPOINTS.has(ep);
+      if (filterBarEl) filterBarEl.hidden = !supportsList;
+      if (drpWrapEl) drpWrapEl.hidden = !supportsDate;
+    }
 
     if (!endpointSelect || !runBtn || !outputEl) return;
 
     let lastRawJson = '';
 
     function applyClientFilters(parsed) {
-      const fromVal = fromInput?.value?.trim() || '';
-      const toVal = toInput?.value?.trim() || '';
+      const ep = endpointSelect.value;
+      if (!LIST_ENDPOINTS.has(ep)) return { data: parsed, countInfo: '' };
+      const supportsDate = DATE_ENDPOINTS.has(ep);
+      const fromVal = supportsDate ? (fromInput?.value?.trim() || '') : '';
+      const toVal = supportsDate ? (toInput?.value?.trim() || '') : '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
       const limitVal = rawLimit > 0 ? Math.min(500, Math.max(1, rawLimit)) : 0;
       const offsetVal = offsetInput?.value ? Math.max(0, Number(offsetInput.value)) : 0;
@@ -161,7 +187,9 @@
     }
 
     endpointSelect.addEventListener('change', () => {
+      updateFilterVisibility();
       updatePreview();
+      syncBrowserUrl();
       executeRequest();
     });
 
@@ -176,8 +204,11 @@
     });
 
     function getFilterValues() {
-      const fromVal = fromInput?.value?.trim() || '';
-      const toVal = toInput?.value?.trim() || '';
+      const ep = endpointSelect.value;
+      if (!LIST_ENDPOINTS.has(ep)) return { fromVal: '', toVal: '', limitVal: 0, offsetVal: 0 };
+      const supportsDate = DATE_ENDPOINTS.has(ep);
+      const fromVal = supportsDate ? (fromInput?.value?.trim() || '') : '';
+      const toVal = supportsDate ? (toInput?.value?.trim() || '') : '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
       const limitVal = rawLimit > 0 ? Math.min(500, Math.max(1, rawLimit)) : 0;
       const offsetVal = offsetInput?.value ? Math.max(0, Number(offsetInput.value)) : 0;
@@ -485,6 +516,7 @@
       });
     })();
 
+    updateFilterVisibility();
     updatePreview();
     executeRequest();
   }
