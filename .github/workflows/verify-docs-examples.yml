@@ -25,6 +25,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Checkout upstream content repository (amirargani/JoyceMeyer)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: amirargani/JoyceMeyer
+          path: .content-source
+          token: ${{ secrets.CONTENT_REPO_TOKEN }}
+          fetch-depth: 1
+
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
@@ -50,7 +59,12 @@ jobs:
           curl -sL "https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar" -o /tmp/json.jar
 
       - name: Build static site
-        run: npm run db:migrate && npm run build
+        run: |
+          npm run db:migrate
+          if [ -d .content-source/data ]; then
+            CONTENT_SOURCE_DIR="${{ github.workspace }}/.content-source" SKIP_LIVE_FETCH=1 npm run sync
+          fi
+          npm run build
 
       - name: Run real-language verification (13 runtimes)
         env:

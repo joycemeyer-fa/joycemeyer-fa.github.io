@@ -195,10 +195,12 @@ try {
           const f = path.join(tmpDir, 'test.swift');
           const swiftCode =
             process.platform === 'linux'
-              ? code.replace(
-                  'let (data, _) = try await URLSession.shared.data(from: url)',
-                  'let data = try Data(contentsOf: url)'
-                )
+              ? code
+                  .replace(
+                    'import Foundation',
+                    `import Foundation\nimport Dispatch\n#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\nfunc syncFetch(_ url: URL) throws -> (Data, URLResponse) {\n    var out: Data?; var resp: URLResponse?; var err: Error?; let sem = DispatchSemaphore(value: 0)\n    URLSession.shared.dataTask(with: url) { d, r, e in out = d; resp = r; err = e; sem.signal() }.resume()\n    sem.wait()\n    if let err = err { throw err }\n    return (out ?? Data(), resp ?? URLResponse())\n}`
+                  )
+                  .replace('try await URLSession.shared.data(from: url)', 'try syncFetch(url)')
               : code;
           fs.writeFileSync(f, swiftCode);
           await execFileAsync('swift', [f], { cwd: tmpDir, timeout: 25000 });
