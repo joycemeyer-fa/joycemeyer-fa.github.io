@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDatabase, runMigrations } from '../../db/database.mjs';
 import { syncFromJoyceMeyerRepo } from './sourceAdapter.mjs';
+import { checkAndFixWithLanguageTool } from './languageToolChecker.mjs';
 import {
   updateDailyHighlights,
   updateDailyBibleVerses,
@@ -30,6 +31,18 @@ const DEFAULT_SOURCE_DIR = path.resolve(ROOT_DIR, '..', 'JoyceMeyer');
 const sourceDir = process.env.CONTENT_SOURCE_DIR
   ? path.resolve(process.env.CONTENT_SOURCE_DIR)
   : DEFAULT_SOURCE_DIR;
+
+if (!process.env.SKIP_LIVE_FETCH) {
+  try {
+    const posts = JSON.parse(fs.readFileSync(path.join(sourceDir, 'data', 'posts_archive.json'), 'utf8')) || [];
+    for (const entry of posts.slice(0, 5)) {
+      const txt = entry.text || '';
+      if (txt) await checkAndFixWithLanguageTool(txt, { lang: 'fa' });
+    }
+  } catch {
+    // Non-fatal LanguageTool precheck
+  }
+}
 
 const db = openDatabase();
 try {
