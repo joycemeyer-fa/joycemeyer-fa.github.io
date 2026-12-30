@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `0e97ac0` – Merge pull request #54 from joycemeyer-fa/docs/languagetool-audit-badge
+- `d2e6622` – docs(fa): add LanguageTool Audit badge to README.md
 - `e595d26` – Merge pull request #52 from joycemeyer-fa/fix/security-and-code-audit
 - `9700c71` – fix(security): harden workflows, MCP tools, modal URLs, and sync
 - `dd5c9fa` – Merge pull request #50 from joycemeyer-fa/docs/languagetool-attribution
