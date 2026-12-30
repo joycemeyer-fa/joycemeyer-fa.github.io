@@ -27,7 +27,9 @@ joycemeyer-fa.github.io/
 │   ├── site.json                # Site metadata, timezone, basePath, feature flags
 │   ├── categories.json          # Unified 9-category Persian/English taxonomy + keyword rules
 │   ├── bible-books.json         # 66 canonical books (USFM code, Persian name, chapters)
-│   └── bible-permissions.json   # Explicit license status per translation (NMV, PCB, TPV)
+│   ├── bible-permissions.json   # Explicit license status per translation (NMV, PCB, TPV)
+│   ├── autocorrect-words.json   # Whole-word Persian dictionary fixes
+│   └── languagetool-ignore.json # Protected proper names & translations for LanguageTool
 ├── db/
 │   ├── migrations/              # Versioned SQL migrations (001_initial.sql, 002_video_ai_summary.sql)
 │   └── database.mjs             # SQLite connection, migration runner, FTS5 helpers
@@ -40,6 +42,7 @@ joycemeyer-fa.github.io/
 │   │   ├── farsiDevotionalsSync.mjs # Fetches & caches full devotional texts from tv.joycemeyer.org/farsi
 │   │   ├── farsiResourcesSync.mjs   # Syncs audiobooks, e-books, audio & airing schedule
 │   │   ├── dailySelector.mjs        # Deterministic 7-day daily highlight & verse engine
+│   │   ├── languageToolChecker.mjs  # Safe LanguageTool check (opt-in / quarterly Docker)
 │   │   └── runSync.mjs              # CLI entry point for sync + SQLite update
 │   ├── build/
 │   │   ├── templates.mjs            # Layout, Header, Footer, Cards, Modals, ShareBar, CookieBanner
@@ -54,7 +57,7 @@ joycemeyer-fa.github.io/
 │   ├── assets/js/app.js             # Theme, Cookie Consent, Two-Click YouTube, Modals, Daily switcher
 │   ├── assets/js/search.js          # Client-side Persian search, filters, sort, pagination
 │   └── assets/js/apiExplorer.js     # Interactive Live API Explorer (/api/)
-├── tests/                           # Native node:test suite (pipeline.test.mjs, docsExamples.test.mjs)
+├── tests/                           # Native node:test suite (pipeline.test.mjs, docsExamples.test.mjs, videoEnrichment.test.mjs)
 ├── mcp/                             # Standalone 9-tool MCP server (stdio, Vercel, Cloudflare Workers & Cloud PaaS)
 ├── data/                            # Generated build-time SQLite DB, cached resources & VOTD history
 └── dist/                            # GitHub Pages deploy artifact (gitignored)
@@ -68,8 +71,8 @@ joycemeyer-fa.github.io/
 - **Typography:** **Vazirmatn** (100% locally self-hosted via `public/assets/fonts/Vazirmatn-Variable.woff2` with `<link rel="preload">` and `font-display: swap`, zero Google Fonts network requests) with clean system fallback (`'Vazirmatn', 'Tahoma', system-ui, sans-serif`).
 - **Logical CSS Properties:** Exclusively `margin-inline-start`, `padding-inline-end`, `inset-inline`, `border-inline-start`, `text-align: start` for flawless RTL rendering.
 - **Color Palette:** Calm, high-contrast WCAG 2.1 AA palette:
-  - Light Mode: Warm Alabaster background (`#faf8f5`), crisp white cards (`#ffffff`), deep slate text (`#182230`), serene teal-indigo primary (`#1d5b79`), warm amber/gold accent (`#b47b2b`).
-  - Dark Mode: Deep midnight slate (`#0f1722`), elevated surface (`#182334`), soft ivory text (`#eef2f6`), luminous teal primary (`#56b3d6`), warm gold accent (`#e0a952`).
+  - Light Mode: Warm Alabaster background (`#faf8f5`), crisp white cards (`#ffffff`), deep slate text (`#182230`), serene teal-indigo primary (`#1d5b79`), warm amber/gold accent (`#a66c1e`).
+  - Dark Mode: Deep midnight slate (`#0f1722`), elevated surface (`#172233`), soft ivory text (`#eef2f6`), luminous teal primary (`#59b4d8`), warm gold accent (`#e5b25d`).
 - **Bidi Isolation:** `<bdi dir="ltr">` around translation codes (`NMV`, `PCB`, `TPV`), URLs, and Latin identifiers.
 
 ---

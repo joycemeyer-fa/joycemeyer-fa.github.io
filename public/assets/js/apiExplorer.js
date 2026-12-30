@@ -273,7 +273,10 @@
     });
 
     const initParams = new URLSearchParams(window.location.search);
-    if (initParams.get('endpoint')) endpointSelect.value = initParams.get('endpoint');
+    const reqEndpoint = initParams.get('endpoint');
+    if (reqEndpoint && Array.from(endpointSelect.options).some((opt) => opt.value === reqEndpoint)) {
+      endpointSelect.value = reqEndpoint;
+    }
     if (fromInput && initParams.get('from')) fromInput.value = initParams.get('from');
     if (toInput && initParams.get('to')) toInput.value = initParams.get('to');
     if (limitInput && initParams.get('limit')) limitInput.value = initParams.get('limit');

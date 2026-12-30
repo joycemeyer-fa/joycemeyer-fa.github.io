@@ -30,8 +30,9 @@ export async function fetchSiteJson(apiPath) {
 
   if (REPO_ROOT) {
     try {
-      const localDistFile = path.join(REPO_ROOT, 'dist', 'api', 'v1', cleanPath);
-      if (fs.existsSync(localDistFile)) {
+      const baseDistDir = path.resolve(REPO_ROOT, 'dist', 'api', 'v1');
+      const localDistFile = path.resolve(baseDistDir, cleanPath);
+      if (localDistFile.startsWith(baseDistDir + path.sep) && fs.existsSync(localDistFile)) {
         const data = JSON.parse(fs.readFileSync(localDistFile, 'utf8'));
         cache.set(cleanPath, { ts: Date.now(), data });
         return data;
