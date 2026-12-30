@@ -6,7 +6,7 @@ Because `joycemeyer-fa.github.io` has **no admin dashboard, no login system, no 
 ## 2. Active Security Controls
 - **XSS Prevention:** All upstream content ingested from `amirargani/JoyceMeyer` passes through `escapeHtml()` and `sanitizeTextToHtml()` before HTML generation. Client-side modal and search renderers escape all dynamic strings.
 - **SQL Injection Prevention:** Every query in `db/database.mjs`, `scripts/sync/*.mjs`, and `scripts/build/*.mjs` uses parameterized prepared statements via `node:sqlite`.
-- **Content Security Policy (CSP):** Every static HTML page ships with a strict `<meta http-equiv="Content-Security-Policy">` setting `font-src 'self'` (blocking external font CDNs) and restricting `frame-src` exclusively to `https://www.youtube-nocookie.com`.
+- **Content Security Policy (CSP):** Every static HTML page ships with a strict `<meta http-equiv="Content-Security-Policy">` setting `script-src 'self'` (theme-init is self-hosted in `/assets/js/theme-init.js` with zero `'unsafe-inline'` scripts), `style-src 'self' 'unsafe-inline'`, `font-src 'self'` (blocking external font CDNs), and restricting `frame-src` exclusively to `https://www.youtube-nocookie.com`.
 - **GitHub Actions Least Privilege:** Workflows declare minimal `permissions` (`contents: read`, `pages: write`, `id-token: write`) and read `amirargani/JoyceMeyer` via a scoped secret (`CONTENT_REPO_TOKEN`).
 - **License Gate Enforcement:** Automated build checks and tests verify that zero unlicensed Bible texts (`licensed_text_fa`) are stored in SQLite or emitted into `dist/`.
 
