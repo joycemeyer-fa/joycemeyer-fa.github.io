@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `69dbfce` – Merge pull request #138 from joycemeyer-fa/feat/devicon-lang-tabs
+- `f3453b4` – feat(ui): use official flat Devicon SVGs for programming language tabs
 - `014914b` – Merge pull request #136 from joycemeyer-fa/fix/ci-verify-docs-ubuntu-24
 - `82184ee` – ci: pin ubuntu-24.04 for verify-docs-examples (setup-swift compatibility)
 - `692b223` – Merge pull request #134 from joycemeyer-fa/feat/icon-only-copy-buttons
