@@ -8,6 +8,35 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const AUTOCORRECT_WORDS_PATH = path.resolve(__dirname, '../../config/autocorrect-words.json');
+
+function loadAutocorrectWords(filePath = AUTOCORRECT_WORDS_PATH) {
+  try {
+    if (!fs.existsSync(filePath)) return {};
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+const PERSIAN_WORD_DICT = loadAutocorrectWords();
+
+/**
+ * Applies whole-word dictionary replacements from config/autocorrect-words.json.
+ * @param {string} text
+ * @param {Record<string, string>} [dict]
+ * @returns {string}
+ */
+export function applyPersianWordDictionary(text, dict = PERSIAN_WORD_DICT) {
+  const out = String(text || '');
+  const entries = Object.entries(dict || {}).filter(([k, v]) => k && typeof v === 'string');
+  if (entries.length === 0) return out;
+  entries.sort(([a], [b]) => b.length - a.length);
+  const pattern = entries.map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const re = new RegExp(`(?<![\\p{L}\\u200C])(${pattern})(?![\\p{L}\\u200C])`, 'gu');
+  return out.replace(re, (m) => (Object.hasOwn(dict, m) ? dict[m] : m));
+}
 const BIBLE_BOOKS_PATH = path.resolve(__dirname, '../../config/bible-books.json');
 const BIBLE_BOOKS = JSON.parse(fs.readFileSync(BIBLE_BOOKS_PATH, 'utf8'));
 const BOOK_CHAPTER_MAP = new Map(
@@ -233,7 +262,7 @@ export function autoCorrectPersianText(input) {
     .replace(/(?<![\p{L}\u200C])به[ \t]+(?:واسطه\u0654|واسطۀ)(?![\p{L}\u200C])/gu, 'به واسطه')
     .replace(/(?<![\p{L}\u200C])خو[ \t]+د(باوری|آگاهی|سازی|ش|تان|شان)(?![\p{L}\u200C])/gu, 'خود$1')
     .replace(/(?<![\p{L}\u200C])بی\u200C?(انداز|اندیش|افزا|افزای|افکن|افت)((?:م|ی|د|یم|ید|ند)?)(?![\p{L}\u200C])/gu, 'بی $1$2');
-  return fixReversedParentheses(normalized)
+  const result = fixReversedParentheses(normalized)
     .replace(/«[ \t]+/g, '«')
     .replace(/[ \t]+»/g, '»')
     .replace(/\([ \t]+/g, '(')
@@ -259,4 +288,5 @@ export function autoCorrectPersianText(input) {
     .replace(/[ \t]*—[ \t]*/g, ' - ')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
+  return applyPersianWordDictionary(result);
 }
