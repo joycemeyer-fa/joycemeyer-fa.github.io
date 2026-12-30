@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `e595d26` – Merge pull request #52 from joycemeyer-fa/fix/security-and-code-audit
+- `9700c71` – fix(security): harden workflows, MCP tools, modal URLs, and sync
 - `dd5c9fa` – Merge pull request #50 from joycemeyer-fa/docs/languagetool-attribution
 - `d94ba2c` – docs(fa): add LanguageTool GitHub attribution to /copyright/ and *.md docs
 - `5edded5` – Merge pull request #48 from joycemeyer-fa/feat/quarterly-languagetool-docker
