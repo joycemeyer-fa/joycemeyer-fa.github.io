@@ -1890,24 +1890,22 @@ export function buildStaticSite(options = {}) {
                   <button type="button" id="api-drp-clear" class="drp-clear" aria-label="پاک کردن فیلتر تاریخ" title="پاک کردن فیلتر تاریخ" hidden>${renderIcon('x', 14)}</button>
                   <div id="api-drp-popover" class="drp-popover" role="dialog" aria-label="انتخاب بازه زمانی" hidden></div>
                 </div>
-                <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">تعداد (Limit)
-                  <span class="api-stepper">
-                    <input id="api-filter-limit" type="number" min="1" max="500" placeholder="۱–۵۰۰" style="width:74px;">
-                    <span class="api-stepper-btns">
-                      <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="1" aria-label="افزایش تعداد">▲</button>
-                      <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="-1" aria-label="کاهش تعداد">▼</button>
-                    </span>
+                <span class="api-stepper">
+                  <label class="api-stepper-label" for="api-filter-limit">تعداد (Limit)</label>
+                  <input id="api-filter-limit" type="number" min="1" max="500" placeholder="۱–۵۰۰" style="width:62px;">
+                  <span class="api-stepper-btns">
+                    <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="1" aria-label="افزایش تعداد">▲</button>
+                    <button type="button" class="api-step-btn" data-step-target="api-filter-limit" data-step-delta="-1" aria-label="کاهش تعداد">▼</button>
                   </span>
-                </label>
-                <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">شروع (Offset)
-                  <span class="api-stepper">
-                    <input id="api-filter-offset" type="number" min="0" placeholder="0" style="width:66px;">
-                    <span class="api-stepper-btns">
-                      <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="10" aria-label="افزایش شروع">▲</button>
-                      <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="-10" aria-label="کاهش شروع">▼</button>
-                    </span>
+                </span>
+                <span class="api-stepper">
+                  <label class="api-stepper-label" for="api-filter-offset">شروع (Offset)</label>
+                  <input id="api-filter-offset" type="number" min="0" placeholder="0" style="width:54px;">
+                  <span class="api-stepper-btns">
+                    <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="10" aria-label="افزایش شروع">▲</button>
+                    <button type="button" class="api-step-btn" data-step-target="api-filter-offset" data-step-delta="-10" aria-label="کاهش شروع">▼</button>
                   </span>
-                </label>
+                </span>
               </div>
               <div class="api-action-btns">
                 <button id="api-run-btn" type="button" class="btn btn-primary btn-sm">${renderIcon('send', 14)} ارسال درخواست زنده</button>
