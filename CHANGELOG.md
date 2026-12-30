@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `94640d1` – Merge pull request #92 from joycemeyer-fa/feat/rest-search-url-and-14-lang-docs
+- `48a90d0` – feat(fa): add GET /api/v1/search URL query endpoint, filtered cURL/URL in explorer, and 14-lang date/limit docs
 - `1953e73` – Merge pull request #90 from joycemeyer-fa/feat/api-custom-date-picker
 - `4515755` – feat(fa): use custom Jalali Date Range Picker UI on /api/ instead of native date inputs
 - `f9e8a17` – Merge pull request #88 from joycemeyer-fa/feat/drp-top-right-and-close-btn
