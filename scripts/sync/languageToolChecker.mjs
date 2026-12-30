@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getBibleIgnoreWords } from './bibleParser.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_IGNORE_PATH = path.resolve(__dirname, '../../config/languagetool-ignore.json');
@@ -34,12 +35,16 @@ export function resolveLanguageToolApiUrl(rawUrl = process.env.LANGUATOOL_API_UR
  * @returns {Set<string>}
  */
 export function loadLanguageToolIgnoreSet(ignorePath = DEFAULT_IGNORE_PATH) {
+  const set = new Set(getBibleIgnoreWords());
   try {
-    if (!fs.existsSync(ignorePath)) return new Set();
+    if (!fs.existsSync(ignorePath)) return set;
     const list = JSON.parse(fs.readFileSync(ignorePath, 'utf8'));
-    return new Set(Array.isArray(list) ? list.map((w) => String(w).toLowerCase()) : []);
+    if (Array.isArray(list)) {
+      for (const w of list) set.add(String(w).toLowerCase());
+    }
+    return set;
   } catch {
-    return new Set();
+    return set;
   }
 }
 
@@ -159,7 +164,20 @@ export async function checkAndFixWithLanguageTool(text, options = {}) {
     });
     if (!res.ok) return input;
     const data = await res.json();
-    const fixed = applyLanguageToolMatches(input, data.matches || [], ignoreSet);
+    const matches = data.matches || [];
+    if (typeof options.onMatchAudit === 'function') {
+      for (const m of matches) {
+        const word = input.slice(m.offset, m.offset + m.length);
+        const repl = m.replacements?.[0]?.value || '';
+        const ruleId = m.rule?.id || '';
+        const issueType = m.rule?.issueType || '';
+        if (!word || word.length < 4 || (issueType !== 'misspelling' && ruleId !== 'FA_SIMPLE_REPLACE')) continue;
+        if (ignoreSet.has(word.toLowerCase())) continue;
+        const applied = isSafeLanguageToolReplacement(word, repl, ruleId, issueType, ignoreSet);
+        options.onMatchAudit({ word, replacement: repl, ruleId, applied });
+      }
+    }
+    const fixed = applyLanguageToolMatches(input, matches, ignoreSet);
     cache[hash] = fixed;
     fs.mkdirSync(path.dirname(cachePath), { recursive: true });
     fs.writeFileSync(cachePath, `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
