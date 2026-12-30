@@ -96,7 +96,7 @@ This repository is deployed automatically to **`https://joycemeyer-fa.github.io/
 
 - **Metadata & Social Previews:** Every generated HTML page outputs localized `<title>`, `<meta name="description">`, `canonical` URLs, Open Graph (`og:*`), Twitter Cards, `favicon.ico` (`48×48`), and Schema.org JSON-LD (`WebSite`, `Article`, `VideoObject`, `BreadcrumbList`). See [`.agent/specs/SEO_AND_PERFORMANCE.md`](./.agent/specs/SEO_AND_PERFORMANCE.md).
 - **Sitemaps & Crawling:** `dist/sitemap.xml` and `dist/robots.txt` are generated automatically on every build (`https://joycemeyer-fa.github.io/sitemap.xml`).
-- **Google Search Console:** Add the property `https://joycemeyer-fa.github.io/`, submit `sitemap.xml`, and use **URL Inspection → Request Indexing** whenever homepage metadata changes so Google refreshes cached snippets promptly.
+- **Google Search Console:** Property `https://joycemeyer-fa.github.io/` is configured with `sitemap.xml` submitted and homepage indexing requested. After major metadata updates, check **URL Inspection → View Crawled Page** and click **Request Indexing / Request Again** if Google still caches an older crawl.
 
 ---
 
