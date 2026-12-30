@@ -163,6 +163,20 @@ export async function syncMissingFarsiDevotionals(postsRaw) {
   // 2. Fallback: fetch any remaining URLs individually (stopping immediately on 429)
   let failed = 0;
   for (const origUrl of pendingByNormUrl.values()) {
+    let parsedOrig;
+    try {
+      parsedOrig = new URL(origUrl);
+    } catch {
+      failed += 1;
+      continue;
+    }
+    if (
+      parsedOrig.protocol !== 'https:' ||
+      (parsedOrig.hostname !== 'tv.joycemeyer.org' && parsedOrig.hostname !== 'joycemeyer.org' && parsedOrig.hostname !== 'www.joycemeyer.org')
+    ) {
+      failed += 1;
+      continue;
+    }
     try {
       const res = await fetch(origUrl, {
         headers: { 'User-Agent': 'joycemeyer-fa-sync/1.0' },

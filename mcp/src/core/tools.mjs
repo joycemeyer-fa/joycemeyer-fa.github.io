@@ -117,7 +117,7 @@ export function registerJoyceMeyerTools(server) {
       try {
         const data = await fetchSiteJson('resources.json');
         if (category) {
-          const val = data?.[category];
+          const val = Object.hasOwn(data || {}, category) ? data[category] : undefined;
           if (!val) return errText(`Resource category "${category}" not found for fa.`);
           return okJson({ lang: 'fa', category, count: Array.isArray(val) ? val.length : undefined, items: val });
         }
@@ -193,13 +193,29 @@ export function registerJoyceMeyerTools(server) {
         const items = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
         const catMap = new Map();
         for (const item of items) {
-          const cat = (item.category || '').trim();
-          if (cat) catMap.set(cat, (catMap.get(cat) || 0) + 1);
+          const cats = Array.isArray(item.categoryNames) && item.categoryNames.length
+            ? item.categoryNames
+            : Array.isArray(item.categories) && item.categories.length
+              ? item.categories
+              : item.category
+                ? [item.category]
+                : [];
+          for (const rawCat of cats) {
+            const cat = String(rawCat || '').trim();
+            if (cat) catMap.set(cat, (catMap.get(cat) || 0) + 1);
+          }
         }
         const categories = Array.from(catMap.entries()).map(([name, count]) => ({ name, count }));
         if (!category) return okJson({ lang: 'fa', totalCategories: categories.length, categories });
         const needle = category.trim().toLowerCase();
-        const matches = items.filter((item) => (item.category || '').toLowerCase().includes(needle)).slice(0, limit);
+        const matches = items.filter((item) => {
+          const cats = [
+            ...(Array.isArray(item.categoryNames) ? item.categoryNames : []),
+            ...(Array.isArray(item.categories) ? item.categories : []),
+            ...(item.category ? [item.category] : []),
+          ];
+          return cats.some((c) => String(c || '').toLowerCase().includes(needle));
+        }).slice(0, limit);
         return okJson({ lang: 'fa', category, count: matches.length, items: matches, categories });
       } catch (err) {
         return errText(`list_categories_and_filter failed: ${err.message}`);

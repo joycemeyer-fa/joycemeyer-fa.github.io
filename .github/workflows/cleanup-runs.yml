@@ -29,10 +29,13 @@ jobs:
     steps:
       - name: Delete completed workflow runs older than 7 days
         uses: actions/github-script@v7
+        env:
+          RETAIN_DAYS: ${{ inputs.retain_days || '7' }}
+          KEEP_MINIMUM_RUNS: ${{ inputs.keep_minimum_runs || '5' }}
         with:
           script: |
-            const retainDays = Math.max(1, Number('${{ inputs.retain_days || 7 }}') || 7);
-            const keepMinimumRuns = Math.max(0, Number('${{ inputs.keep_minimum_runs || 5 }}') || 5);
+            const retainDays = Math.max(1, Number(process.env.RETAIN_DAYS) || 7);
+            const keepMinimumRuns = Math.max(0, Number(process.env.KEEP_MINIMUM_RUNS) || 5);
             const cutoffMs = Date.now() - retainDays * 24 * 60 * 60 * 1000;
             const { owner, repo } = context.repo;
 
