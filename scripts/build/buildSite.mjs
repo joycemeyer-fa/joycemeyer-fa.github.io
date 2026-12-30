@@ -1075,10 +1075,11 @@ export function buildStaticSite(options = {}) {
                 ${renderIcon('calendar', 16)}
                 <span class="drp-trigger-text">
                   <span class="drp-trigger-preset" id="drp-preset-label">همه زمان‌ها</span>
-                  <span class="drp-trigger-range" id="drp-range-label">کل بازه</span>
+                  <span class="drp-trigger-range" id="drp-range-label" hidden></span>
                 </span>
-                ${renderIcon('chevron-down', 14)}
+                <span class="drp-trigger-chevron" aria-hidden="true">${renderIcon('chevronDown', 14)}</span>
               </button>
+              <button type="button" id="drp-clear" class="drp-clear" aria-label="پاک کردن فیلتر تاریخ" title="پاک کردن فیلتر تاریخ" hidden>${renderIcon('x', 14)}</button>
               <div id="drp-popover" class="drp-popover" role="dialog" aria-label="انتخاب بازه زمانی" hidden></div>
             </div>
             <button type="submit" class="btn btn-primary">${renderIcon('search', 16)} جستجو</button>

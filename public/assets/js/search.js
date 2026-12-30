@@ -305,6 +305,7 @@
     const sortSelect = document.getElementById('search-sort');
 
     const drpTrigger = document.getElementById('drp-trigger');
+    const drpClear = document.getElementById('drp-clear');
     const drpPopover = document.getElementById('drp-popover');
     const drpPresetLabel = document.getElementById('drp-preset-label');
     const drpRangeLabel = document.getElementById('drp-range-label');
@@ -425,9 +426,28 @@
     function updateTriggerDisplay(state) {
       if (!drpTrigger || !drpPresetLabel || !drpRangeLabel) return;
       const presetObj = PRESETS.find((pr) => pr.id === state.preset);
+      const hasFilter = Boolean(state.from || state.to);
       drpPresetLabel.textContent = presetObj ? presetObj.label : 'بازه دلخواه';
-      drpRangeLabel.textContent = formatShortRange(state.from, state.to);
-      drpTrigger.classList.toggle('is-filtered', Boolean(state.from || state.to));
+      drpRangeLabel.textContent = hasFilter ? formatShortRange(state.from, state.to) : '';
+      drpRangeLabel.hidden = !hasFilter;
+      drpTrigger.classList.toggle('is-filtered', hasFilter);
+      if (drpClear) drpClear.hidden = !hasFilter;
+    }
+
+    function clearDateFilter() {
+      activeEndpoint = 'from';
+      currentState = {
+        ...currentState,
+        preset: 'allTime',
+        from: '',
+        to: '',
+        compare: 'none',
+        showCompareResults: false,
+        page: 1,
+      };
+      writeParams(currentState);
+      runSearch(currentState);
+      if (drpPopover && !drpPopover.hidden) renderPopover();
     }
 
     function renderCalendarMonth(jy, jm, state) {
@@ -505,7 +525,10 @@
           ).join('')}
         </div>
         <div class="drp-main">
-          <div class="drp-section-title">بازه دلخواه (تقویم شمسی)</div>
+          <div class="drp-main-head">
+            <div class="drp-section-title">بازه دلخواه (تقویم شمسی)</div>
+            <button type="button" class="drp-clear-inline" data-drp-clear ${!hasRange ? 'hidden' : ''}>پاک کردن تاریخ</button>
+          </div>
           <div class="drp-range-inputs">
             <button type="button" class="drp-date-pill ${activeEndpoint === 'from' ? 'is-active' : ''}" data-drp-endpoint="from">${escapeHtml(currentState.from ? formatDisplayDate(currentState.from) : 'تاریخ شروع')}</button>
             <button type="button" class="drp-date-pill ${activeEndpoint === 'to' ? 'is-active' : ''}" data-drp-endpoint="to">${escapeHtml(currentState.to ? formatDisplayDate(currentState.to) : 'تاریخ پایان')}</button>
@@ -559,6 +582,10 @@
           runSearch(currentState);
           renderPopover();
         });
+      });
+
+      drpPopover.querySelectorAll('[data-drp-clear]').forEach((btn) => {
+        btn.addEventListener('click', clearDateFilter);
       });
 
       drpPopover.querySelectorAll('[data-drp-endpoint]').forEach((btn) => {
@@ -776,7 +803,18 @@
     sortSelect.value = currentState.sort;
     runSearch(currentState);
 
+    if (drpClear) {
+      drpClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearDateFilter();
+      });
+    }
+
     if (drpTrigger && drpPopover) {
+      drpPopover.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
       drpTrigger.addEventListener('click', () => {
         const opening = drpPopover.hidden;
         drpPopover.hidden = !opening;
@@ -785,7 +823,7 @@
       });
 
       document.addEventListener('click', (e) => {
-        if (!drpPopover.hidden && !e.target.closest('#date-range-picker')) {
+        if (!drpPopover.hidden && e.target.isConnected && !e.target.closest('#date-range-picker')) {
           drpPopover.hidden = true;
           drpTrigger.setAttribute('aria-expanded', 'false');
         }
