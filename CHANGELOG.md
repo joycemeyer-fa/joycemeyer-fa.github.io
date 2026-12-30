@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `256216e` – Merge pull request #78 from joycemeyer-fa/feat/search-date-range-picker
+- `1cfefd9` – feat(fa): add Jalali Date Range Picker with Quick Select and Compare Mode to /search/
 - `fe80885` – Merge pull request #76 from joycemeyer-fa/style/no-justify-headings
 - `9e02263` – style(fa): keep headings start-aligned inside .text-justify
 - `adad3bd` – Merge pull request #74 from joycemeyer-fa/fix/fa-strip-ezafe-hamza
