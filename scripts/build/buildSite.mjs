@@ -1664,6 +1664,16 @@ export function buildStaticSite(options = {}) {
             categories: categories.length,
             bibleBooks: bibleBooks.length,
           },
+          dateRange: (() => {
+            const dates = allContents.map((c) => String(c.published_at || '').slice(0, 10)).filter(Boolean).sort();
+            return { earliest: dates[0] || null, latest: dates[dates.length - 1] || null };
+          })(),
+          limits: {
+            min: 1,
+            max: 100,
+            default: 10,
+            note: 'MCP tools enforce limit 1–100 with offset; static JSON arrays can be filtered by date and sliced client-side.',
+          },
           attribution: {
             independentProject: true,
             joyceMeyerRights: 'All original devotional and teaching rights belong to Joyce Meyer Ministries.',
@@ -1864,6 +1874,13 @@ export function buildStaticSite(options = {}) {
               <button id="api-copy-json-btn" type="button" class="btn btn-secondary btn-sm">${renderIcon('copy', 14)} کپی JSON</button>
             </div>
 
+            <div class="filter-bar" style="margin:0.5rem 0 0;padding:0.6rem 0.75rem;gap:0.5rem;align-items:center;">
+              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">از تاریخ <input id="api-filter-from" type="date" style="padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
+              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">تا تاریخ <input id="api-filter-to" type="date" style="padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
+              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">تعداد (Limit) <input id="api-filter-limit" type="number" min="1" max="100" placeholder="۱–۱۰۰" style="width:88px;padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
+              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">شروع (Offset) <input id="api-filter-offset" type="number" min="0" placeholder="0" style="width:76px;padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
+            </div>
+
             <div class="api-url-bar" dir="ltr">
               <span class="api-method-pill">GET</span>
               <span id="api-url-preview"></span>
@@ -1974,7 +1991,7 @@ export function buildStaticSite(options = {}) {
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
                 <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
                   <li><strong>دریافت یک‌باره:</strong> فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را در کلاینت بارگذاری کنید.</li>
-                  <li><strong>فیلتر سریع:</strong> با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi>.</li>
+                  <li><strong>بازه تاریخ و محدودیت:</strong> با <bdi dir="ltr"><code>x.date &gt;= from &amp;&amp; x.date &lt;= to</code></bdi> فیلتر و با <bdi dir="ltr"><code>slice(offset, offset + limit)</code></bdi> (مثلاً ۱ تا ۱۰۰) محدود کنید.</li>
                 </ul>
               </div>
               <div class="card" style="padding:1rem;">
@@ -2207,7 +2224,15 @@ export function buildStaticSite(options = {}) {
     const docMcpToolExample = JSON.stringify(
       {
         tool: 'search_content',
-        arguments: { query: 'امید', type: 'all', limit: 5 },
+        arguments: {
+          query: 'امید',
+          type: 'all',
+          from: '2026-01-01',
+          to: '2026-12-31',
+          compare: 'prev',
+          limit: 10,
+          offset: 0,
+        },
       },
       null,
       2
@@ -2348,7 +2373,7 @@ export function buildStaticSite(options = {}) {
                 <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">جستجو و فیلتر در کلاینت</h3>
                 <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
                   <li><strong>دریافت یک‌باره:</strong> فایل <bdi dir="ltr"><code>search-index.json</code></bdi> را در کلاینت بارگذاری کنید.</li>
-                  <li><strong>فیلتر سریع:</strong> با <bdi dir="ltr"><code>items.filter(x =&gt; x.title.includes(q))</code></bdi> یا بر اساس <bdi dir="ltr"><code>category</code></bdi> / <bdi dir="ltr"><code>type</code></bdi>.</li>
+                  <li><strong>بازه تاریخ و محدودیت:</strong> با <bdi dir="ltr"><code>x.date &gt;= from &amp;&amp; x.date &lt;= to</code></bdi> فیلتر و با <bdi dir="ltr"><code>slice(offset, offset + limit)</code></bdi> (مثلاً ۱ تا ۱۰۰) محدود کنید.</li>
                 </ul>
               </div>
               <div class="card" style="padding:1rem;">
