@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `defb601` – Merge pull request #108 from joycemeyer-fa/fix/docs-examples-real-language-tests
+- `c3a91c6` – fix(fa): fix search-index.items, batch dailyBibleVerses, and binary QR PNG in docsExamples
 - `61e3298` – Merge pull request #106 from joycemeyer-fa/fix/api-keep-clean-url
 - `6275a07` – fix(fa): keep browser URL clean on /api/ when changing endpoint or filters
 - `fc36d4d` – Merge pull request #104 from joycemeyer-fa/style/api-single-row-actions
