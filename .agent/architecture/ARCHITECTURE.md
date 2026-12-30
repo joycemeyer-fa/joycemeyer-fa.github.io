@@ -22,16 +22,15 @@
 ```text
 joycemeyer-fa.github.io/
 ├── .agent/                      # English planning & technical docs
-├── .github/workflows/           # sync-and-deploy.yml, ci.yml, auto-changelog.yml, cleanup-runs.yml
+├── .github/workflows/           # sync-and-deploy.yml, ci.yml, auto-changelog.yml, cleanup-runs.yml, quarterly-languagetool.yml, verify-docs-examples.yml
 ├── config/
 │   ├── site.json                # Site metadata, timezone, basePath, feature flags
 │   ├── categories.json          # Unified 9-category Persian/English taxonomy + keyword rules
 │   ├── bible-books.json         # 66 canonical books (USFM code, Persian name, chapters)
 │   └── bible-permissions.json   # Explicit license status per translation (NMV, PCB, TPV)
 ├── db/
-│   ├── migrations/              # Versioned SQL migrations (001_initial.sql)
-│   ├── database.mjs             # SQLite connection, migration runner, FTS5 helpers
-│   └── repositories.mjs         # Parameterized prepared-statement queries
+│   ├── migrations/              # Versioned SQL migrations (001_initial.sql, 002_video_ai_summary.sql)
+│   └── database.mjs             # SQLite connection, migration runner, FTS5 helpers
 ├── scripts/
 │   ├── sync/
 │   │   ├── persianNormalizer.mjs    # Arabic/Persian char, diacritic, ZWNJ, digit & auto-correction normalizer
@@ -49,7 +48,7 @@ joycemeyer-fa.github.io/
 │   │   ├── docsExamples.mjs         # 9 API scenarios × 14 programming languages for /docs/
 │   │   ├── syntaxHighlight.mjs      # Build-time syntax highlighter for /docs/ code panels
 │   │   └── buildSite.mjs            # Main static site generator -> dist/
-│   └── ops/                         # updateReadme.mjs, updateChangelog.mjs
+│   └── ops/                         # updateReadme.mjs, updateChangelog.mjs, quarterlyLanguageToolAudit.mjs, verifyDocsExamplesReal.mjs
 ├── public/
 │   ├── assets/css/styles.css        # Persian RTL design system (Light & Dark Mode)
 │   ├── assets/js/app.js             # Theme, Cookie Consent, Two-Click YouTube, Modals, Daily switcher

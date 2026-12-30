@@ -47,4 +47,4 @@ All queries use parameterized prepared statements and `PRAGMA foreign_keys = ON`
 
 - Migrations live in `db/migrations/*.sql` and are tracked in `schema_migrations`.
 - The entire SQLite database can be deterministically rebuilt from `amirargani/JoyceMeyer` + `config/*.json` + `data/daily-history.json`.
-- GitHub Actions archives `data/joycemeyer.sqlite` as a workflow artifact (30-day retention) for quick auditing and rollback.
+- GitHub Actions archives `data/joycemeyer.sqlite` as a workflow artifact (7-day retention) for quick auditing and rollback.

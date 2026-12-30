@@ -3,6 +3,8 @@
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/health", "destination": "/api/mcp" },
+    { "source": "/api/v1/search", "destination": "/api/mcp" },
+    { "source": "/api/v1/search-index.json", "destination": "/api/mcp" },
     { "source": "/", "destination": "/api/mcp" }
   ]
 }

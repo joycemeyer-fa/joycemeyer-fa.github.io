@@ -2064,7 +2064,7 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-          ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> - دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
+          ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> - دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].dailyBibleVerses[0].displayFa, links: .[2].items[:5]}\'', 'bash')}
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
@@ -2079,9 +2079,9 @@ export function buildStaticSite(options = {}) {
               </div>
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json · ETag</bdi></span></div>
-                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">تاریخ روز (<bdi dir="ltr">dailyBibleVerses</bdi>) و کش</h3>
                 <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
-                  <li><strong>بدون خطای <bdi dir="ltr"><code>null</code></bdi>:</strong> همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید.</li>
+                  <li><strong>بدون خطای <bdi dir="ltr"><code>null</code></bdi>:</strong> همیشه <bdi dir="ltr"><code>dailyBibleVerses.find(v =&gt; v.dateIso === today) ?? dailyBibleVerses[0]</code></bdi> را بخوانید.</li>
                   <li><strong>کش محلی:</strong> فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با هدر <bdi dir="ltr"><code>ETag</code></bdi> ذخیره کنید.</li>
                 </ul>
               </div>
@@ -2521,7 +2521,7 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> - دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].verses._fallback.displayLocal, links: .[2].items[:5]}\'', 'bash')}
+              ${renderMcpBlock('<bdi dir="ltr">Batch &amp; Parallel</bdi> - دریافت همزمان در <bdi dir="ltr">cURL</bdi> و <bdi dir="ltr">JavaScript</bdi>', 'meta + daily + shortlinks[:5]', 'code', '# Fetch multiple endpoints and slice items in parallel\ncurl -s \\\n  "https://joycemeyer-fa.github.io/api/v1/meta.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/daily.json" \\\n  "https://joycemeyer-fa.github.io/api/v1/shortlinks.json" \\\n| jq -s \'{counts: .[0].counts, today: .[1].dailyBibleVerses[0].displayFa, links: .[2].items[:5]}\'', 'bash')}
 
           <div class="prose-card" style="margin-bottom:1.5rem;">
             <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">الگوهای کاربردی در کلاینت (<bdi dir="ltr">Search, Daily &amp; Caching</bdi>)</h2>
@@ -2536,9 +2536,9 @@ export function buildStaticSite(options = {}) {
               </div>
               <div class="card" style="padding:1rem;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">daily.json · ETag</bdi></span></div>
-                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">تاریخ روز (<bdi dir="ltr">_fallback</bdi>) و کش</h3>
+                <h3 class="card-title" style="font-size:1rem;margin-bottom:0.45rem;">تاریخ روز (<bdi dir="ltr">dailyBibleVerses</bdi>) و کش</h3>
                 <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.3rem;font-size:0.85rem;color:var(--text-secondary);">
-                  <li><strong>بدون خطای <bdi dir="ltr"><code>null</code></bdi>:</strong> همیشه <bdi dir="ltr"><code>verses[today] ?? verses._fallback</code></bdi> را بخوانید.</li>
+                  <li><strong>بدون خطای <bdi dir="ltr"><code>null</code></bdi>:</strong> همیشه <bdi dir="ltr"><code>dailyBibleVerses.find(v =&gt; v.dateIso === today) ?? dailyBibleVerses[0]</code></bdi> را بخوانید.</li>
                   <li><strong>کش محلی:</strong> فایل‌های بزرگ را در <bdi dir="ltr"><code>localStorage</code></bdi> یا با هدر <bdi dir="ltr"><code>ETag</code></bdi> ذخیره کنید.</li>
                 </ul>
               </div>
@@ -2587,13 +2587,13 @@ export function buildStaticSite(options = {}) {
                   </thead>
                   <tbody>
                     <tr><td><bdi dir="ltr"><code>/api/v1/meta.json</code></bdi></td><td>Metadata Object</td><td><bdi dir="ltr"><code>version</code>, <code>language</code>, <code>generatedAt</code>, <code>counts</code>, <code>dateRange</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>/api/v1/daily.json</code></bdi></td><td><bdi dir="ltr"><code>verses[YYYY-MM-DD]</code>, <code>_fallback</code></bdi></td><td><bdi dir="ltr"><code>refKey</code>, <code>displayLocal</code>, <code>bibleUrl</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>/api/v1/devotionals.json</code></bdi></td><td>Array of items</td><td><bdi dir="ltr"><code>id</code>, <code>title</code>, <code>date</code>, <code>category</code>, <code>url</code>, <code>shortUrl</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>/api/v1/posts.json</code> &amp; <code>videos.json</code></bdi></td><td>Array of items</td><td><bdi dir="ltr"><code>id</code>, <code>title</code>, <code>date</code>, <code>category</code>, <code>youtubeVideoId</code>, <code>shortUrl</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>/api/v1/search-index.json</code></bdi></td><td><bdi dir="ltr"><code>items[]</code> (FA) · Array (DE/EN)</bdi></td><td><bdi dir="ltr"><code>id</code>, <code>type</code>, <code>title</code>, <code>date</code>, <code>category</code>, <code>url</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>/api/v1/categories.json</code> &amp; <code>resources.json</code></bdi></td><td>Array / Object</td><td><bdi dir="ltr"><code>slug</code>, <code>title</code>, <code>count</code>, <code>url</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/daily.json</code></bdi></td><td><bdi dir="ltr"><code>dailyBibleVerses[]</code>, <code>dailyHighlights[]</code></bdi></td><td><bdi dir="ltr"><code>refKey</code>, <code>displayFa</code>, <code>bibleComUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/devotionals.json</code></bdi></td><td><bdi dir="ltr"><code>{ version, count, items[] }</code></bdi></td><td><bdi dir="ltr"><code>id</code>, <code>title</code>, <code>publishedAt</code>, <code>categories</code>, <code>url</code>, <code>shortUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/posts.json</code> &amp; <code>videos.json</code></bdi></td><td><bdi dir="ltr"><code>{ version, count, items[] }</code></bdi></td><td><bdi dir="ltr"><code>id</code>, <code>title</code>, <code>publishedAt</code>, <code>youtubeVideoId</code>, <code>shortUrl</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/search-index.json</code></bdi></td><td><bdi dir="ltr"><code>items[]</code> (FA) · Array (DE/EN)</bdi></td><td><bdi dir="ltr"><code>id</code>, <code>type</code>, <code>title</code>, <code>date</code>, <code>categories</code>, <code>url</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/categories.json</code> &amp; <code>resources.json</code></bdi></td><td><bdi dir="ltr"><code>{ items[] }</code> / Object</bdi></td><td><bdi dir="ltr"><code>slug</code>, <code>nameFa</code>, <code>itemCount</code>, <code>shortUrl</code></bdi></td></tr>
                     <tr><td><bdi dir="ltr"><code>/api/v1/shortlinks.json</code></bdi></td><td><bdi dir="ltr"><code>items[]</code></bdi></td><td><bdi dir="ltr"><code>code</code>, <code>shortUrl</code>, <code>targetUrl</code></bdi></td></tr>
-                    <tr><td><bdi dir="ltr"><code>/api/v1/bible/books.json</code> &amp; <code>translations.json</code></bdi></td><td>Array of items</td><td><bdi dir="ltr"><code>usfm</code>, <code>name</code>, <code>chapters</code>, <code>bibleUrl</code>, <code>licenseStatus</code></bdi></td></tr>
+                    <tr><td><bdi dir="ltr"><code>/api/v1/bible/books.json</code> &amp; <code>translations.json</code></bdi></td><td><bdi dir="ltr"><code>{ items[] }</code></bdi></td><td><bdi dir="ltr"><code>usfm</code>, <code>nameFa</code>, <code>chapters</code>, <code>status</code>, <code>bibleComUrl</code></bdi></td></tr>
                     <tr><td><bdi dir="ltr">QR PNG Helper (<code>api.qrserver.com</code>)</bdi></td><td>Binary PNG (<bdi dir="ltr"><code>512×512</code></bdi>)</td><td><bdi dir="ltr"><code>qzone=2</code>, <code>color=0b1324</code>, <code>bgcolor=ffffff</code></bdi> (فایل باینری، نه JSON)</td></tr>
                   </tbody>
                 </table>
@@ -2606,7 +2606,7 @@ export function buildStaticSite(options = {}) {
                 </div>
               </div>
 
-              ${renderMcpBlock('<bdi dir="ltr">Response Schema</bdi> - نمونه ساختار <bdi dir="ltr">daily.json</bdi>', '/api/v1/daily.json', 'code', '{\n  "verses": {\n    "_fallback": {\n      "refKey": "JHN.3.16",\n      "displayLocal": "یوحنا ۳:۱۶",\n      "bibleUrl": "https://www.bible.com/fa/bible/..."\n    }\n  }\n}', 'json')}
+              ${renderMcpBlock('<bdi dir="ltr">Response Schema</bdi> - نمونه ساختار <bdi dir="ltr">daily.json</bdi>', '/api/v1/daily.json', 'code', '{\n  "dailyBibleVerses": [\n    {\n      "refKey": "JHN.3.16",\n      "displayFa": "یوحنا ۳:۱۶",\n      "bibleComUrl": "https://www.bible.com/fa/bible/..."\n    }\n  ]\n}', 'json')}
 
               <div id="mcp-tools-tests" data-docs-section data-docs-title="۷. ابزارهای MCP و اجرای تست‌ها" class="prose-card" style="margin-bottom:1.5rem;overflow-x:auto;">
                 <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">۷. ابزارهای <bdi dir="ltr">MCP</bdi> و اجرای تست‌ها</h2>

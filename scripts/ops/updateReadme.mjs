@@ -85,7 +85,7 @@ export function updateReadmeSnapshot() {
 | **Unified Thematic Categories** | **${counts.categories}** |
 | **Persian Bible Books Indexed** | **${counts.bibleBooks}** (\`NMV\`, \`PCB\`, \`TPV\` via Bible.com) |
 | **Client Search Index Entries** | **${counts.totalSearch}** |
-| **Public API Endpoints (\`v1\`)** | **11** (\`/api/v1/*.json\` + OpenAPI 3.1 + Live Tester at \`/api/\`) |
+| **Public API Endpoints (\`v1\`)** | **12** (\`/api/v1/*.json\` + OpenAPI 3.1 + Live Tester at \`/api/\`) |
 | **Runtime npm Dependencies** | **0** (Node.js 22.5+/24/26 native \`node:sqlite\` & \`node:test\`) |
 ${END_MARKER}`;
 

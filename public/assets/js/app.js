@@ -764,7 +764,7 @@
       if (devBtn) {
         e.preventDefault();
         openModal({
-          titleHtml: 'رابط برنامه‌نویسی <bdi dir="ltr" style="display:inline-block;">(API &amp; MCP &amp; DOC)</bdi>',
+          title: 'رابط برنامه‌نویسی (API & MCP & DOC)',
           bodyHtml: `
             <p style="margin:0 0 1rem;color:var(--text-secondary);">مسیر مورد نظر خود را برای دریافت داده‌ها یا اتصال به دستیارهای هوش مصنوعی انتخاب کنید:</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
