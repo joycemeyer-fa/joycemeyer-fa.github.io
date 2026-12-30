@@ -11,7 +11,8 @@ description: Rules for joycemeyer-fa.github.io to enforce Persian source normali
    - Normalize Arabic characters (`ي` → `ی`, `ك` → `ک`, `أزاد` → `آزاد`).
    - Maintain ZWNJ rules: `می‌`/`نمی‌` + verb stems sorted longest-first (with or without space, e.g. `می‌دهد`, `می‌گوید`, `می‌بخشد`, `می‌کشد`, `می‌آورد`, `می‌آموزد`, `می‌افتد`, `می‌رود`, `می‌دهم`, `می‌دانستید`, `می‌گزیند`), participle `ه` + `ام/ای/ایم/اید/اند` (e.g. `یافته‌ایم`, `آموخته‌ایم`), `خویشتن‌داری است`, safe `ها`/`های`/`هایی` plurals (`درس‌هایی`, `آزمایش‌ها`, `راه‌های`), superlatives `ترین` (`بزرگ‌ترین`, `بیش‌ترین`, `مهم‌ترین`, `سخت‌ترین`), and `نه‌گانه`.
    - Maintain spacing rules (`سلسله تعالیم`, `کتاب مقدس`, `خوشا به حال`, `به وجود`, `امیدوارکننده`, `بی انداز*`, `بی اندیش*`, space after `)`) and dynamic ASCII/reversed Bible reference fixes (e.g. `اشعیا 10:41` → `اشعیا ۴۱:۱۰`).
-   - Maintain curated whole-word replacements in `config/autocorrect-words.json` (e.g. `سوال` → `سؤال`) and safe new-content checks in `scripts/sync/languageToolChecker.mjs` (`config/languagetool-ignore.json`).
+   - Normalize asymmetric Persian dashes (`روزانه- همراه` → `روزانه - همراه`) in `persianNormalizer.mjs` and normalize `playlistTitle` in `sourceAdapter.mjs`.
+   - Maintain curated whole-word replacements in `config/autocorrect-words.json` (e.g. `سوال` → `سؤال`) and safe new-content checks in `scripts/sync/languageToolChecker.mjs` (`config/languagetool-ignore.json` protects `NMV`, `PCB`, `TPV`, `اپفرودیتوس`, `سیلاس`, etc., plus all 66 Bible books/aliases via `getBibleIgnoreWords()` in `bibleParser.mjs`).
 
 3. **Verification Before Merging**:
    - After modifying `persianNormalizer.mjs` or `farsiResourcesSync.mjs`, run `npm run sync`, `npm run build`, and `npm test`, and grep `dist/*.html` to confirm zero residual typos.
