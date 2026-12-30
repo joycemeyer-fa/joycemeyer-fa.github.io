@@ -198,9 +198,9 @@ try {
               ? code
                   .replace(
                     'import Foundation',
-                    `import Foundation\nimport Dispatch\n#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\nfunc syncFetch(_ url: URL) throws -> (Data, URLResponse) {\n    var out: Data?; var resp: URLResponse?; var err: Error?; let sem = DispatchSemaphore(value: 0)\n    URLSession.shared.dataTask(with: url) { d, r, e in out = d; resp = r; err = e; sem.signal() }.resume()\n    sem.wait()\n    if let err = err { throw err }\n    return (out ?? Data(), resp ?? URLResponse())\n}`
+                    `import Foundation\nimport Dispatch\n#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\nfinal class SyncBox: @unchecked Sendable { var data: Data?; var resp: URLResponse?; var err: Error? }\nfunc syncFetch(_ url: URL) throws -> (Data, URLResponse) {\n    let box = SyncBox(); let sem = DispatchSemaphore(value: 0)\n    URLSession.shared.dataTask(with: url) { d, r, e in box.data = d; box.resp = r; box.err = e; sem.signal() }.resume()\n    sem.wait()\n    if let err = box.err { throw err }\n    return (box.data ?? Data(), box.resp ?? URLResponse())\n}`
                   )
-                  .replace('try await URLSession.shared.data(from: url)', 'try syncFetch(url)')
+                  .replace(/try await URLSession\.shared\.data\(from:\s*([^)]+)\)/g, 'try syncFetch($1)')
               : code;
           fs.writeFileSync(f, swiftCode);
           await execFileAsync('swift', [f], { cwd: tmpDir, timeout: 25000 });
