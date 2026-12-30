@@ -112,6 +112,7 @@ test('renderMultiLangExplorer renders .filter-bar, all 126 language panels, and 
   });
   assert.ok(html.includes('class="filter-bar"'));
   assert.ok(html.includes('data-code-case'));
+  assert.ok(html.includes('class="code-tab-icon"'));
   assert.ok(html.includes('<bdi dir="ltr">C++</bdi>'));
 
   for (const c of cases) {

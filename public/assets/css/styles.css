@@ -2769,6 +2769,9 @@ main {
 
 .code-tab {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-secondary);
@@ -2778,6 +2781,15 @@ main {
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.code-tab-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.code-tab.is-active .code-tab-icon {
+  opacity: 1;
 }
 
 .code-tab:hover {
