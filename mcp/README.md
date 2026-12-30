@@ -94,14 +94,14 @@ Each project's `mcp/` directory can be deployed independently:
 
 | Tool | Purpose | Key Parameters |
 | :--- | :--- | :--- |
-| `search_content` | Full-text & date-range search across devotionals, posts, and videos | `query?`, `type?`, `preset?`, `from?`, `to?`, `compare?`, `limit?` (`1–100`), `offset?` |
+| `search_content` | Full-text & date-range search across devotionals, posts, and videos | `query?`, `type?`, `preset?`, `from?`, `to?`, `compare?`, `limit?` (`1–500`), `offset?` |
 | `get_daily_verse_and_inspiration` | Today's (`Asia/Tehran`) or specific date's Bible verse & daily devotional | `date?` (`YYYY-MM-DD`) |
-| `get_latest_items` | Latest devotionals, posts, or videos | `kind`, `limit?` (`1–100`), `offset?` |
+| `get_latest_items` | Latest devotionals, posts, or videos | `kind`, `limit?` (`1–500`), `offset?` |
 | `get_resources` | Books, audiobooks, podcasts, study guides, and airing schedule | `category?` |
 | `lookup_shortlink` | Resolve `/s/<code>/` short links | `code` |
 | `list_bible_books` | 66 Bible books with official Bible.com links | `—` |
 | `get_archive_stats` | Archive counts, API version, and last sync metadata | `—` |
-| `list_categories_and_filter` | List categories or filter content by category slug | `category?`, `limit?` (`1–100`), `offset?` |
+| `list_categories_and_filter` | List categories or filter content by category slug | `category?`, `limit?` (`1–500`), `offset?` |
 | `get_share_and_qr_links` | Canonical/short URLs, Telegram/WhatsApp/X share links, and QR PNG URL | `input` |
 
 ---
