@@ -103,9 +103,10 @@ export function registerJoyceMeyerTools(server) {
       from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional start date YYYY-MM-DD'),
       to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional end date YYYY-MM-DD'),
       compare: z.enum(['none', 'prev', 'yoy']).optional().default('none').describe('Optional comparison mode'),
-      limit: z.number().int().min(1).max(30).optional().default(10),
+      limit: z.number().int().min(1).max(100).optional().default(10).describe('Max items to return (min: 1, max: 100, default: 10)'),
+      offset: z.number().int().min(0).optional().default(0).describe('Start offset for pagination (min: 0)'),
     },
-    async ({ query, type, preset, from, to, compare, limit }) => {
+    async ({ query, type, preset, from, to, compare, limit, offset }) => {
       try {
         const index = await fetchSiteJson('search-index.json');
         const items = Array.isArray(index?.items) ? index.items : Array.isArray(index) ? index : [];
@@ -126,7 +127,7 @@ export function registerJoyceMeyerTools(server) {
           });
         const allMatches = filterBy(range.from, range.to);
         const matches = allMatches
-          .slice(0, limit)
+          .slice(offset, offset + limit)
           .map((item) => ({
             title: item.title,
             type: item.type || item.contentType,
@@ -150,6 +151,9 @@ export function registerJoyceMeyerTools(server) {
           to: range.to || null,
           totalCount: allMatches.length,
           count: matches.length,
+          offset,
+          limit,
+          limits: { min: 1, max: 100, default: 10 },
           comparison,
           results: matches,
         });
@@ -195,19 +199,20 @@ export function registerJoyceMeyerTools(server) {
     'List the latest Farsi devotionals, posts, or videos.',
     {
       kind: z.enum(['devotionals', 'posts', 'videos']),
-      limit: z.number().int().min(1).max(30).optional().default(10),
+      limit: z.number().int().min(1).max(100).optional().default(10).describe('Max items to return (min: 1, max: 100, default: 10)'),
+      offset: z.number().int().min(0).optional().default(0).describe('Start offset for pagination (min: 0)'),
     },
-    async ({ kind, limit }) => {
+    async ({ kind, limit, offset }) => {
       try {
         const data = await fetchSiteJson(`${kind}.json`);
         const raw = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
-        const items = raw.slice(0, limit).map((item) => ({
+        const items = raw.slice(offset, offset + limit).map((item) => ({
           title: item.title,
           date: item.publishedAt || item.date,
           url: item.url?.startsWith('http') ? item.url : `${SITE_URL}${item.path || item.url || ''}`,
           description: item.description,
         }));
-        return okJson({ lang: 'fa', kind, count: items.length, items });
+        return okJson({ lang: 'fa', kind, totalCount: raw.length, count: items.length, offset, limit, items });
       } catch (err) {
         return errText(`get_latest_items failed: ${err.message}`);
       }
@@ -292,9 +297,10 @@ export function registerJoyceMeyerTools(server) {
     'List all available content categories with counts, and optionally filter items by category.',
     {
       category: z.string().optional().describe('Optional category name to filter items'),
-      limit: z.number().int().min(1).max(50).optional().describe('Max items to return when filtering (default 10)'),
+      limit: z.number().int().min(1).max(100).optional().default(10).describe('Max items to return (min: 1, max: 100, default: 10)'),
+      offset: z.number().int().min(0).optional().default(0).describe('Start offset for pagination (min: 0)'),
     },
-    async ({ category, limit = 10 }) => {
+    async ({ category, limit = 10, offset = 0 }) => {
       try {
         const data = await fetchSiteJson('search-index.json');
         const items = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
@@ -315,15 +321,16 @@ export function registerJoyceMeyerTools(server) {
         const categories = Array.from(catMap.entries()).map(([name, count]) => ({ name, count }));
         if (!category) return okJson({ lang: 'fa', totalCategories: categories.length, categories });
         const needle = category.trim().toLowerCase();
-        const matches = items.filter((item) => {
+        const allCatMatches = items.filter((item) => {
           const cats = [
             ...(Array.isArray(item.categoryNames) ? item.categoryNames : []),
             ...(Array.isArray(item.categories) ? item.categories : []),
             ...(item.category ? [item.category] : []),
           ];
           return cats.some((c) => String(c || '').toLowerCase().includes(needle));
-        }).slice(0, limit);
-        return okJson({ lang: 'fa', category, count: matches.length, items: matches, categories });
+        });
+        const matches = allCatMatches.slice(offset, offset + limit);
+        return okJson({ lang: 'fa', category, totalCount: allCatMatches.length, count: matches.length, offset, limit, items: matches, categories });
       } catch (err) {
         return errText(`list_categories_and_filter failed: ${err.message}`);
       }
