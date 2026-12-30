@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `8a6d836` – Merge pull request #126 from joycemeyer-fa/style/custom-drp-select-dropdowns
+- `1523f45` – style: use custom-select dropdowns for month and year in Date Range Picker
 - `fb1147a` – Merge pull request #124 from joycemeyer-fa/style/full-width-portal-cards
 - `9da4b6a` – style: render developer portal cards full-width on /api/, /mcp/, and /docs/
 - `c5a9b9e` – Merge pull request #122 from joycemeyer-fa/style/docs-search-font-and-portal-cards
