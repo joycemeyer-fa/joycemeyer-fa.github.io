@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `4816f97` – Merge pull request #58 from joycemeyer-fa/feat/lt-bible-ignore-and-audit-log
+- `5a86ed8` – feat(fa): auto-protect Bible books in LanguageTool and log candidates
 - `f303c2c` – Merge pull request #56 from joycemeyer-fa/fix/lt-bodytext-and-dash-spacing
 - `6e420ff` – fix(fa): fix bodyText/bodyHtml const reassignment and dash spacing
 - `45b826a` – chore(audit): update quarterly LanguageTool cache [skip ci]
