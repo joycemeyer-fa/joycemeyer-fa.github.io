@@ -1400,7 +1400,7 @@ export function buildStaticSite(options = {}) {
             <strong>اطلاعیه استقلال:</strong> این وب‌سایت یک پروژه مستقل و غیرتجاری است و هیچ وابستگی رسمی به <bdi dir="ltr">Joyce Meyer Ministries</bdi> ندارد.
           </div>
           <h2>۱. حقوق وب‌سایت و کد منبع</h2>
-          <p>کد، ساختار فنی و طراحی این پلتفرم متعلق به پروژه <bdi dir="ltr">joycemeyer-fa.github.io</bdi> است.</p>
+          <p>کد، ساختار فنی و طراحی این پلتفرم متعلق به پروژه <bdi dir="ltr">joycemeyer-fa.github.io</bdi> است. بررسی خودکار کیفیت متون در زمان ساخت نیز با کمک پروژه متن‌باز <a href="https://github.com/languagetool-org/languagetool" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">LanguageTool</bdi></a> (مجوز LGPL-2.1) انجام می‌شود.</p>
           <h2>۲. محتوای جویس مایر</h2>
           <p>تمامی حقوق معنوی تأملات، تعالیم و پیام‌های اصلی متعلق به <bdi dir="ltr">Joyce Meyer Ministries</bdi> است. در هر صفحه لینک مستقیم به منبع اصلی (<bdi dir="ltr">tv.joycemeyer.org/farsi</bdi>) ذکر شده است.</p>
           <h2>۳. ویدیوهای یوتیوب</h2>
