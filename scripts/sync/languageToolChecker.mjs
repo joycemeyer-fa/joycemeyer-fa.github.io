@@ -11,6 +11,22 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_IGNORE_PATH = path.resolve(__dirname, '../../config/languagetool-ignore.json');
 const DEFAULT_CACHE_PATH = path.resolve(__dirname, '../../data/archive/languagetool_cache.json');
+const ALLOWED_LT_ENDPOINTS = new Set([
+  'https://api.languagetool.org/v2/check',
+  'http://127.0.0.1:8010/v2/check',
+  'http://localhost:8010/v2/check',
+]);
+
+/**
+ * Resolves and validates the LanguageTool endpoint URL against an explicit allowlist.
+ * @param {string} [rawUrl]
+ * @returns {string}
+ */
+export function resolveLanguageToolApiUrl(rawUrl = process.env.LANGUATOOL_API_URL) {
+  const candidate = String(rawUrl || '').trim();
+  if (ALLOWED_LT_ENDPOINTS.has(candidate)) return candidate;
+  return 'https://api.languagetool.org/v2/check';
+}
 
 /**
  * Loads the case-insensitive ignore list of Bible translations and proper names.
@@ -134,7 +150,8 @@ export async function checkAndFixWithLanguageTool(text, options = {}) {
   if (typeof cache[hash] === 'string') return cache[hash];
 
   try {
-    const res = await fetch('https://api.languagetool.org/v2/check', {
+    const apiUrl = resolveLanguageToolApiUrl(options.apiUrl);
+    const res = await fetch(apiUrl, {
       method: 'POST',
       signal: AbortSignal.timeout(8000),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
