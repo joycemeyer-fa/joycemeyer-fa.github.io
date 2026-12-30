@@ -14,29 +14,118 @@ function errText(message) {
   };
 }
 
+function addIsoDays(iso, delta) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return iso;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + delta));
+  return dt.toISOString().slice(0, 10);
+}
+
+function resolveMcpDateRange({ preset, from, to }, timezone = 'Asia/Tehran') {
+  const todayIso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  if (from || to) return { from: from || '', to: to || '', todayIso };
+  if (!preset || preset === 'allTime') return { from: '', to: '', todayIso };
+  const [y, m, d] = todayIso.split('-').map(Number);
+  switch (preset) {
+    case 'today':
+      return { from: todayIso, to: todayIso, todayIso };
+    case 'yesterday': {
+      const prev = addIsoDays(todayIso, -1);
+      return { from: prev, to: prev, todayIso };
+    }
+    case 'last7':
+      return { from: addIsoDays(todayIso, -6), to: todayIso, todayIso };
+    case 'last30':
+      return { from: addIsoDays(todayIso, -29), to: todayIso, todayIso };
+    case 'last90':
+      return { from: addIsoDays(todayIso, -89), to: todayIso, todayIso };
+    case 'lastMonth': {
+      const pm = m === 1 ? 12 : m - 1;
+      const py = m === 1 ? y - 1 : y;
+      const lastD = new Date(Date.UTC(py, pm, 0)).getUTCDate();
+      return {
+        from: `${py}-${String(pm).padStart(2, '0')}-01`,
+        to: `${py}-${String(pm).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`,
+        todayIso,
+      };
+    }
+    case 'lastYear':
+      return { from: `${y - 1}-01-01`, to: `${y - 1}-12-31`, todayIso };
+    case 'weekToDate': {
+      const dow = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 1) % 7;
+      return { from: addIsoDays(todayIso, -dow), to: todayIso, todayIso };
+    }
+    case 'monthToDate':
+      return { from: `${y}-${String(m).padStart(2, '0')}-01`, to: todayIso, todayIso };
+    case 'yearToDate':
+      return { from: `${y}-01-01`, to: todayIso, todayIso };
+    default:
+      return { from: '', to: '', todayIso };
+  }
+}
+
+function resolveMcpCompareRange(from, to, mode) {
+  if (!from || !to || !mode || mode === 'none') return null;
+  if (mode === 'prev') {
+    const msA = Date.parse(`${from}T00:00:00Z`);
+    const msB = Date.parse(`${to}T00:00:00Z`);
+    const span = Math.round((msB - msA) / 86_400_000) + 1;
+    const compTo = addIsoDays(from, -1);
+    return { from: addIsoDays(compTo, -(span - 1)), to: compTo };
+  }
+  if (mode === 'yoy') {
+    const shift = (iso) => {
+      const [yy, mm, dd] = iso.split('-').map(Number);
+      const maxD = new Date(Date.UTC(yy - 1, mm, 0)).getUTCDate();
+      return `${yy - 1}-${String(mm).padStart(2, '0')}-${String(Math.min(dd, maxD)).padStart(2, '0')}`;
+    };
+    return { from: shift(from), to: shift(to) };
+  }
+  return null;
+}
+
 export function registerJoyceMeyerTools(server) {
   server.tool(
     'search_content',
-    'Search Joyce Meyer Farsi devotionals, posts, and videos (joycemeyer-fa.github.io).',
+    'Search Joyce Meyer Farsi devotionals, posts, and videos (joycemeyer-fa.github.io) with optional date range, preset, and compare mode.',
     {
-      query: z.string().min(1).max(200).describe('Search keywords'),
+      query: z.string().max(200).optional().default('').describe('Search keywords (optional when date filter is set)'),
       type: z.enum(['all', 'devotional', 'post', 'video', 'short']).optional().default('all'),
+      preset: z
+        .enum(['today', 'yesterday', 'last7', 'last30', 'last90', 'lastMonth', 'lastYear', 'weekToDate', 'monthToDate', 'yearToDate', 'allTime'])
+        .optional()
+        .describe('Optional quick-select date preset'),
+      from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional start date YYYY-MM-DD'),
+      to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional end date YYYY-MM-DD'),
+      compare: z.enum(['none', 'prev', 'yoy']).optional().default('none').describe('Optional comparison mode'),
       limit: z.number().int().min(1).max(30).optional().default(10),
     },
-    async ({ query, type, limit }) => {
+    async ({ query, type, preset, from, to, compare, limit }) => {
       try {
         const index = await fetchSiteJson('search-index.json');
         const items = Array.isArray(index?.items) ? index.items : Array.isArray(index) ? index : [];
-        const q = query.trim().toLowerCase();
-        const matches = items
-          .filter((item) => {
+        const q = String(query || '').trim().toLowerCase();
+        const range = resolveMcpDateRange({ preset, from, to }, 'Asia/Tehran');
+        const filterBy = (f, t) =>
+          items.filter((item) => {
             if (type !== 'all' && item.type !== type && item.contentType !== type) return false;
-            const haystack = [item.title, item.description, item.searchText, item.playlistTitle]
+            const d = String(item.publishedAt || item.date || '').slice(0, 10);
+            if (f && d < f) return false;
+            if (t && d > t) return false;
+            if (!q) return true;
+            const haystack = [item.title, item.description, item.searchText, item.playlistTitle, item.dNorm, item.tNorm]
               .filter(Boolean)
               .join(' ')
               .toLowerCase();
             return haystack.includes(q);
-          })
+          });
+        const allMatches = filterBy(range.from, range.to);
+        const matches = allMatches
           .slice(0, limit)
           .map((item) => ({
             title: item.title,
@@ -45,7 +134,25 @@ export function registerJoyceMeyerTools(server) {
             url: `${SITE_URL}${item.url || item.path || ''}`,
             description: item.description,
           }));
-        return okJson({ lang: 'fa', query, count: matches.length, results: matches });
+        const compRange = resolveMcpCompareRange(range.from, range.to, compare);
+        const comparison = compRange
+          ? {
+              mode: compare,
+              from: compRange.from,
+              to: compRange.to,
+              totalCount: filterBy(compRange.from, compRange.to).length,
+            }
+          : undefined;
+        return okJson({
+          lang: 'fa',
+          query: q,
+          from: range.from || null,
+          to: range.to || null,
+          totalCount: allMatches.length,
+          count: matches.length,
+          comparison,
+          results: matches,
+        });
       } catch (err) {
         return errText(`search_content failed: ${err.message}`);
       }
