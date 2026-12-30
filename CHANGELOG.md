@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `44ac9ba` – Merge pull request #40 from joycemeyer-fa/fix/fa-soal-autocorrect
+- `2b11445` – fix(fa): unify سوال/سوالات/سوالی to سؤال/سؤالات/سؤالی
 - `d00ef2c` – Merge pull request #38 from joycemeyer-fa/feat/autocorrect-words-json
 - `a415389` – feat(fa): load whole-word autocorrect fixes from config/autocorrect-words.json
 - `892a60e` – Merge pull request #36 from joycemeyer-fa/fix/fa-bi-andish-autocorrect
