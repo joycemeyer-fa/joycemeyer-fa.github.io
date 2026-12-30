@@ -2803,7 +2803,8 @@ main {
   justify-content: flex-start;
 }
 
-[dir="rtl"] .drp-popover {
+[dir="rtl"] .drp-popover,
+.api-console .drp-popover {
   inset-inline-start: 0;
   inset-inline-end: auto;
 }
