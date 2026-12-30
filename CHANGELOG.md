@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `95798b1` – Merge pull request #120 from joycemeyer-fa/fix/full-audit-code-security-docs
+- `e276ab2` – fix: resolve full code/security audit findings and sync all markdown docs
 - `74ab510` – Merge pull request #118 from joycemeyer-fa/feat/unified-developer-portal
 - `f222e96` – feat: unify /api/, /mcp/, and /docs/ developer portal with sidebar search, TOC, breadcrumbs, and exact MCP specs
 - `5be7d3d` – Merge pull request #116 from joycemeyer-fa/docs/sync-automation-testing-real-langs
