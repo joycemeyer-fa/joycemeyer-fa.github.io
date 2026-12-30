@@ -1948,12 +1948,19 @@ export function buildStaticSite(options = {}) {
             <pre id="api-response-output" class="api-output-pre">Loading...</pre>
           </div>
 
-          <div class="notice-box" style="margin-bottom:1.75rem;">
-            <strong>راهنمای فیلتر تاریخ، تعداد (Limit) و شروع (Offset):</strong>
-            <strong>تاریخ</strong> (<bdi dir="ltr"><code>from</code>–<code>to</code></bdi> با فرمت میلادی <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi> یا بازه‌های آماده؛ با تقویم شمسی در انتخابگر) روی <bdi dir="ltr"><code>search-index.json</code></bdi>، <bdi dir="ltr"><code>devotionals.json</code></bdi>، <bdi dir="ltr"><code>posts.json</code></bdi> و <bdi dir="ltr"><code>videos.json</code></bdi> اعمال می‌شود.
-            <strong>تعداد (<bdi dir="ltr">Limit</bdi>: ۱ تا ۵۰۰)</strong> حداکثر تعداد رکورد در هر پاسخ را مشخص می‌کند و <strong>شروع (<bdi dir="ltr">Offset</bdi>: ۰ به بالا)</strong> تعداد رکوردهایی است که از ابتدا رد می‌شوند (مثلاً صفحه ۱: <bdi dir="ltr"><code>limit=50, offset=0</code></bdi> · صفحه ۲: <bdi dir="ltr"><code>limit=50, offset=50</code></bdi>).
-            فایل‌های روی GitHub Pages استاتیک هستند و تستر زنده آن‌ها را در مرورگر فیلتر و برش می‌زند (و دستور <bdi dir="ltr"><code>jq</code></bdi> معادل را می‌سازد)؛ فیلتر مستقیم با پارامترهای URL مثل <bdi dir="ltr"><code>?from=...&amp;to=...&amp;limit=50&amp;offset=0</code></bdi> در سرور <bdi dir="ltr">MCP HTTP</bdi> (<bdi dir="ltr"><code>GET /api/v1/search</code></bdi>) در دسترس است.
-            <a href="${withBase(basePath, '/docs/#date-limit-offset')}">مشاهده راهنمای کامل در بخش مستندات</a>.
+          <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:1.75rem;">
+            <div class="card" style="padding:0.95rem;">
+              <div class="card-meta"><span class="badge">تاریخ · <bdi dir="ltr">from / to</bdi></span></div>
+              <p class="card-excerpt" style="font-size:0.84rem;margin:0;">فیلتر <bdi dir="ltr"><code>search-index.json</code></bdi>، <bdi dir="ltr"><code>devotionals.json</code></bdi>، <bdi dir="ltr"><code>posts.json</code></bdi> و <bdi dir="ltr"><code>videos.json</code></bdi> بر اساس <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi> (انتخابگر شمسی).</p>
+            </div>
+            <div class="card" style="padding:0.95rem;">
+              <div class="card-meta"><span class="badge">تعداد (<bdi dir="ltr">1–500</bdi>) و شروع (<bdi dir="ltr">0+</bdi>)</span></div>
+              <p class="card-excerpt" style="font-size:0.84rem;margin:0;"><strong>Limit</strong> حداکثر تعداد و <strong>Offset</strong> جابه‌جایی صفحه است (مثلاً صفحه ۲: <bdi dir="ltr"><code>limit=50, offset=50</code></bdi>).</p>
+            </div>
+            <div class="card" style="padding:0.95rem;">
+              <div class="card-meta"><span class="badge">استاتیک در برابر <bdi dir="ltr">REST</bdi></span></div>
+              <p class="card-excerpt" style="font-size:0.84rem;margin:0;">تستر زنده در مرورگر فیلتر می‌کند و دستور <bdi dir="ltr"><code>jq</code></bdi> می‌سازد؛ پارامتر URL در <bdi dir="ltr"><code>GET /api/v1/search</code></bdi> فعال است (<a href="${withBase(basePath, '/docs/#date-limit-offset')}">مستندات</a>).</p>
+            </div>
           </div>
 
           <div class="prose-card" style="margin-bottom:2rem;overflow-x:auto;">
@@ -2261,14 +2268,15 @@ export function buildStaticSite(options = {}) {
                     ${mcpManifest.tools.map((t) => `<tr><td><bdi dir="ltr"><code>${escapeHtml(t.name)}</code></bdi></td><td><bdi dir="ltr"><code>${escapeHtml(mcpToolParams[t.name] || '—')}</code></bdi></td><td>${escapeHtml(t.description)}</td></tr>`).join('')}
                   </tbody>
                 </table>
-                <div class="notice-box" style="margin:1rem 0 0;">
-                  <strong>تاریخ، تعداد (<bdi dir="ltr">Limit</bdi>) و شروع (<bdi dir="ltr">Offset</bdi>) در <bdi dir="ltr">MCP</bdi>:</strong>
-                  ابزارهای <bdi dir="ltr"><code>search_content</code></bdi>، <bdi dir="ltr"><code>get_latest_items</code></bdi> و <bdi dir="ltr"><code>list_categories_and_filter</code></bdi> از <bdi dir="ltr"><code>limit</code></bdi> (۱ تا ۵۰۰) و <bdi dir="ltr"><code>offset</code></bdi> (۰ به بالا برای صفحه‌بندی) پشتیبانی می‌کنند.
-                  <bdi dir="ltr"><code>search_content</code></bdi> همچنین بازه‌های آماده (<bdi dir="ltr"><code>today</code>, <code>yesterday</code>, <code>last7</code>, <code>last30</code>, <code>last90</code>, <code>lastMonth</code>, <code>lastYear</code>, <code>weekToDate</code>, <code>monthToDate</code>, <code>yearToDate</code>, <code>allTime</code></bdi>)، تاریخ دلخواه (<bdi dir="ltr"><code>from</code>/<code>to</code></bdi> با فرمت <bdi dir="ltr"><code>YYYY-MM-DD</code></bdi>) و مقایسه (<bdi dir="ltr"><code>compare</code>: <code>none</code> | <code>prev</code> | <code>yoy</code></bdi>) را می‌پذیرد.
-                  <bdi dir="ltr"><code>get_daily_verse_and_inspiration</code></bdi> بدون ارسال <bdi dir="ltr"><code>date</code></bdi> از تاریخ روز منطقه زمانی <bdi dir="ltr"><code>Asia/Tehran</code></bdi> استفاده می‌کند.
-                  در حالت HTTP/Vercel/Worker مسیر <bdi dir="ltr"><code>GET /api/v1/search?q=&amp;from=&amp;to=&amp;limit=1..500&amp;offset=0+</code></bdi> نیز فعال است (<a href="${withBase(basePath, '/docs/#date-limit-offset')}">جزئیات در مستندات</a>).
-                </div>
                 <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:1rem;">
+                  <div class="card" style="padding:0.95rem;">
+                    <div class="card-meta"><span class="badge">تاریخ و مقایسه</span></div>
+                    <p class="card-excerpt" style="font-size:0.84rem;margin:0;"><bdi dir="ltr"><code>search_content</code></bdi> از <bdi dir="ltr"><code>from</code>/<code>to</code></bdi> (<bdi dir="ltr"><code>YYYY-MM-DD</code></bdi>)، بازه‌های آماده (<bdi dir="ltr"><code>today</code>, <code>last7</code>, <code>last30</code>, ...</bdi>) و <bdi dir="ltr"><code>compare</code></bdi> (<bdi dir="ltr"><code>none</code> | <code>prev</code> | <code>yoy</code></bdi>) پشتیبانی می‌کند. پیش‌فرض آیه روز: <bdi dir="ltr"><code>Asia/Tehran</code></bdi>.</p>
+                  </div>
+                  <div class="card" style="padding:0.95rem;">
+                    <div class="card-meta"><span class="badge"><bdi dir="ltr">Limit (1–500) &amp; Offset</bdi></span></div>
+                    <p class="card-excerpt" style="font-size:0.84rem;margin:0;"><bdi dir="ltr"><code>search_content</code></bdi>، <bdi dir="ltr"><code>get_latest_items</code></bdi> و <bdi dir="ltr"><code>list_categories_and_filter</code></bdi> از <bdi dir="ltr"><code>limit</code></bdi> (۱–۵۰۰) و <bdi dir="ltr"><code>offset</code></bdi> (۰+) پشتیبانی می‌کنند، و نیز <bdi dir="ltr"><code>GET /api/v1/search</code></bdi> (<a href="${withBase(basePath, '/docs/#date-limit-offset')}">مستندات</a>).</p>
+                  </div>
                   <div class="card" style="padding:0.95rem;">
                     <div class="card-meta"><span class="badge">پروتکل و محدوده</span></div>
                     <p class="card-excerpt" style="font-size:0.84rem;margin:0;">شامل <strong>۹ ابزار فقط-خواندنی (Tools)</strong> با اعتبارسنجی Zod است (بدون Resources یا Prompts). بر پایه <bdi dir="ltr"><code>@modelcontextprotocol/sdk</code></bdi> روی <bdi dir="ltr"><code>stdio</code></bdi> و <bdi dir="ltr"><code>Streamable HTTP</code></bdi>.</p>
