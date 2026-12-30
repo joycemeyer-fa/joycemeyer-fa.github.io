@@ -1878,8 +1878,20 @@ export function buildStaticSite(options = {}) {
             </div>
 
             <div class="filter-bar" style="margin:0.5rem 0 0;padding:0.6rem 0.75rem;gap:0.5rem;align-items:center;">
-              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">از تاریخ <input id="api-filter-from" type="date" style="padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
-              <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">تا تاریخ <input id="api-filter-to" type="date" style="padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
+              <input id="api-filter-from" type="hidden">
+              <input id="api-filter-to" type="hidden">
+              <div id="api-drp" class="drp-wrap">
+                <button type="button" id="api-drp-trigger" class="drp-trigger" aria-haspopup="dialog" aria-expanded="false">
+                  ${renderIcon('calendar', 16)}
+                  <span class="drp-trigger-text">
+                    <span class="drp-trigger-preset" id="api-drp-preset-label">همه زمان‌ها</span>
+                    <span class="drp-trigger-range" id="api-drp-range-label" hidden></span>
+                  </span>
+                  <span class="drp-trigger-chevron" aria-hidden="true">${renderIcon('chevronDown', 14)}</span>
+                </button>
+                <button type="button" id="api-drp-clear" class="drp-clear" aria-label="پاک کردن فیلتر تاریخ" title="پاک کردن فیلتر تاریخ" hidden>${renderIcon('x', 14)}</button>
+                <div id="api-drp-popover" class="drp-popover" role="dialog" aria-label="انتخاب بازه زمانی" hidden></div>
+              </div>
               <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">تعداد (Limit) <input id="api-filter-limit" type="number" min="1" max="100" placeholder="۱–۱۰۰" style="width:88px;padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
               <label style="font-size:0.8rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:0.35rem;">شروع (Offset) <input id="api-filter-offset" type="number" min="0" placeholder="0" style="width:76px;padding:0.3rem 0.5rem;font-size:0.82rem;"></label>
             </div>
