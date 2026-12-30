@@ -11,16 +11,16 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     concurrency:
       group: 'pages-build-${{ github.ref }}'
-      cancel-in-progress: true
+      cancel-in-progress: false
     steps:
       - name: Checkout website repository
         uses: actions/checkout@v4
@@ -103,6 +103,9 @@ jobs:
   deploy:
     needs: build-and-verify
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     concurrency:
       group: 'pages-deploy'
       cancel-in-progress: false

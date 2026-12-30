@@ -63,7 +63,9 @@ try {
   const votd = !process.env.SKIP_LIVE_FETCH
     ? await syncBibleComVerseOfTheDay(db, SITE_CONFIG.timezone)
     : null;
-  const resourcesResult = await syncFarsiResources();
+  const resourcesResult = !process.env.SKIP_LIVE_FETCH
+    ? await syncFarsiResources()
+    : { status: 'skipped' };
 
   console.log('Sync completed successfully:', {
     sourceDir,

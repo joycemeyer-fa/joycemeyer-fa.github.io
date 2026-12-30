@@ -503,10 +503,9 @@
     }
 
     /** Opens the accessible modal dialog, locks background scroll, and pushes browser history state. */
-    function openModal({ title, titleHtml, bodyHtml, footerHtml, onMount }) {
+    function openModal({ title, bodyHtml, footerHtml, onMount }) {
       lastFocusedElement = document.activeElement;
-      if (titleHtml) titleEl.innerHTML = titleHtml;
-      else titleEl.textContent = title || '';
+      titleEl.textContent = title || '';
       bodyEl.innerHTML = bodyHtml;
       footerEl.innerHTML = footerHtml || '';
       footerEl.hidden = !footerHtml;
@@ -748,8 +747,8 @@
           `,
           footerHtml: `
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-              ${detailUrl ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(detailUrl)}">صفحه کامل ویدیو</a>` : ''}
-              ${sourceUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">مشاهده در یوتیوب</a>` : ''}
+              ${detailUrl ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(sanitizeUrl(detailUrl))}">صفحه کامل ویدیو</a>` : ''}
+              ${sourceUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sanitizeUrl(sourceUrl))}" target="_blank" rel="noopener noreferrer">مشاهده در یوتیوب</a>` : ''}
             </div>
             <span style="font-size:0.8rem;color:var(--text-muted);">پخش رسمی یوتیوب</span>
           `,
@@ -821,8 +820,8 @@
           `,
           footerHtml: `
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-              ${detailUrl ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(detailUrl)}">صفحه کامل مطلب</a>` : ''}
-              ${sourceUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">مشاهده منبع اصلی</a>` : ''}
+              ${detailUrl ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(sanitizeUrl(detailUrl))}">صفحه کامل مطلب</a>` : ''}
+              ${sourceUrl ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sanitizeUrl(sourceUrl))}" target="_blank" rel="noopener noreferrer">مشاهده منبع اصلی</a>` : ''}
             </div>
           `,
         });
