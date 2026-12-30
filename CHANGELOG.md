@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `3e7b1b1` – Merge pull request #142 from joycemeyer-fa/feat/lang-name-badge
+- `4ba6d27` – feat(ui): display language name pill badge above code explorer blocks
 - `873c043` – Merge pull request #140 from joycemeyer-fa/docs/sync-devicon-and-ci-docs
 - `1d61e30` – docs: document Devicon language icons, icon-only copy buttons, and ubuntu-24.04 CI runner
 - `69dbfce` – Merge pull request #138 from joycemeyer-fa/feat/devicon-lang-tabs
