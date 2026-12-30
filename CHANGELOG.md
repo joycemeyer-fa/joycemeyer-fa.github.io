@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-30
 
+- `fb1147a` – Merge pull request #124 from joycemeyer-fa/style/full-width-portal-cards
+- `9da4b6a` – style: render developer portal cards full-width on /api/, /mcp/, and /docs/
 - `c5a9b9e` – Merge pull request #122 from joycemeyer-fa/style/docs-search-font-and-portal-cards
 - `2d34813` – style: inherit font-family on docs search input and replace dense notice boxes with cards on /api/ and /mcp/
 - `95798b1` – Merge pull request #120 from joycemeyer-fa/fix/full-audit-code-security-docs
