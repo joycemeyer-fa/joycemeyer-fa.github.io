@@ -1433,6 +1433,109 @@
     });
   }
 
+  function initDocsPortal() {
+    const portal = document.querySelector('[data-docs-portal]');
+    if (!portal) return;
+    const searchInput = document.getElementById('docs-search-input');
+    const statusEl = document.getElementById('docs-search-status');
+    const emptyEl = document.getElementById('docs-search-empty');
+    const prevLink = document.getElementById('docs-prev-link');
+    const nextLink = document.getElementById('docs-next-link');
+    const sections = Array.from(portal.querySelectorAll('[data-docs-section]'));
+    const tocLinks = Array.from(portal.querySelectorAll('[data-docs-toc-link]'));
+    if (!sections.length) return;
+
+    const updatePrevNext = (activeId) => {
+      const visible = sections.filter((s) => !s.hidden);
+      const idx = Math.max(0, visible.findIndex((s) => s.id === activeId));
+      const prev = idx > 0 ? visible[idx - 1] : null;
+      const next = idx >= 0 && idx < visible.length - 1 ? visible[idx + 1] : null;
+      if (prevLink) {
+        prevLink.hidden = !prev;
+        if (prev) {
+          prevLink.setAttribute('href', `#${prev.id}`);
+          const t = prevLink.querySelector('.docs-prev-next-title');
+          if (t) t.textContent = prev.getAttribute('data-docs-title') || prev.id;
+        }
+      }
+      if (nextLink) {
+        nextLink.hidden = !next;
+        if (next) {
+          nextLink.setAttribute('href', `#${next.id}`);
+          const t = nextLink.querySelector('.docs-prev-next-title');
+          if (t) t.textContent = next.getAttribute('data-docs-title') || next.id;
+        }
+      }
+    };
+
+    const setActiveToc = (id) => {
+      tocLinks.forEach((lnk) => {
+        const isMatch = lnk.getAttribute('href') === `#${id}`;
+        lnk.classList.toggle('is-active', isMatch);
+        if (isMatch) lnk.setAttribute('aria-current', 'location');
+        else lnk.removeAttribute('aria-current');
+      });
+      updatePrevNext(id);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting && !e.target.hidden)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]?.target?.id) setActiveToc(visible[0].target.id);
+        },
+        { rootMargin: '-20% 0px -65% 0px', threshold: 0.01 }
+      );
+      sections.forEach((s) => obs.observe(s));
+    }
+
+    tocLinks.forEach((lnk) => {
+      lnk.addEventListener('click', () => {
+        const targetId = String(lnk.getAttribute('href') || '').replace(/^#/, '');
+        if (targetId) setActiveToc(targetId);
+      });
+    });
+
+    if (searchInput) {
+      const countTpl = searchInput.getAttribute('data-count-label') || '{n}/{total}';
+      const filterDocs = () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let shown = 0;
+        const matchedIds = new Set();
+        sections.forEach((sec) => {
+          const text = (sec.textContent || '').toLowerCase();
+          const match = !q || text.includes(q);
+          sec.hidden = !match;
+          if (match) {
+            shown += 1;
+            matchedIds.add(sec.id);
+          }
+        });
+        tocLinks.forEach((lnk) => {
+          const id = String(lnk.getAttribute('href') || '').replace(/^#/, '');
+          lnk.classList.toggle('is-dimmed', Boolean(q) && !matchedIds.has(id));
+        });
+        if (emptyEl) emptyEl.hidden = shown > 0;
+        if (statusEl) {
+          statusEl.textContent = q ? countTpl.replace('{n}', String(shown)).replace('{total}', String(sections.length)) : '';
+        }
+        const firstVisible = sections.find((s) => !s.hidden);
+        if (firstVisible) setActiveToc(firstVisible.id);
+      };
+      searchInput.addEventListener('input', filterDocs);
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchInput.value) {
+          searchInput.value = '';
+          filterDocs();
+        }
+      });
+    }
+
+    setActiveToc(sections[0].id);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initCookieConsent();
     initThemeToggle();
@@ -1448,5 +1551,6 @@
     syncLiveStats();
     initCodeTabs();
     initCustomSelects();
+    initDocsPortal();
   });
 })();
