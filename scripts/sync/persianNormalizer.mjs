@@ -286,6 +286,7 @@ export function autoCorrectPersianText(input) {
     })
     .replace(/&mdash;/gi, ' - ')
     .replace(/[ \t]*—[ \t]*/g, ' - ')
+    .replace(/(?<![\p{L}\p{N}\u200C])\u0640+(?![\p{L}\p{N}\u200C])/gu, '-')
     .replace(/([\u0600-\u06FF\u200C])-[ \t]+/g, '$1 - ')
     .replace(/[ \t]+-([\u0600-\u06FF\u200C])/g, ' - $1')
     .replace(/[ \t]{2,}/g, ' ')
