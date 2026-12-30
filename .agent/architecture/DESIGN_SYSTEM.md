@@ -23,7 +23,7 @@
 
 ## 3. Typography, Icons & Persian Dual-Date Formatting
 - **Primary Typeface:** **Vazirmatn** (100% locally self-hosted via `public/assets/fonts/Vazirmatn-Variable.woff2` under SIL OFL 1.1 with `font-display: swap` and `<link rel="preload">` — zero external Google Fonts API requests).
-- **Inline SVG Icon System (`scripts/build/icons.mjs`):** Zero UI emojis — uses custom Lucide-inspired 1.9px-stroke inline SVGs across navigation, search, theme toggle, categories, video play overlays, Bible chips, and modals.
+- **Inline SVG Icon System (`scripts/build/icons.mjs`):** Zero UI emojis — uses custom Lucide-inspired 1.9px-stroke inline SVGs across navigation, search, theme toggle, categories, video play overlays, Bible chips, and modals, plus flat monochrome [Devicon](https://devicon.dev/) SVGs (`DEVICON_PATHS`, `128×128`, `currentColor` at `20px`, plus `lang-curl`) for the 14 programming language tabs.
 - **Dual Date Format:** Every date displays Persian weekday + Jalali date alongside the original Gregorian ISO date (e.g., `جمعه - ۲۷ آذر ۱۴۰۵` + `<bdi dir="ltr">2026-12-18</bdi>`).
 - **Persian Digits & Bidi Isolation:** All UI counts and page numbers use `toPersianDigits()`; Latin codes (`NMV`, `PCB`, `TPV`), URLs, and English names are wrapped in `<bdi dir="ltr">` with `white-space: nowrap` where needed.
 
