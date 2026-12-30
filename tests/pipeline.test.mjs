@@ -256,6 +256,10 @@ test('Persian auto-correction fixes به‌روز while preserving بهروز an
     autoCorrectPersianText('او به شما میدهد و ما آموخته ایم که خویشتنداری‌ست و مراقبت همه‌جانبه'),
     'او به شما می‌دهد و ما آموخته‌ایم که خویشتن‌داری است و مراقبت همه جانبه'
   );
+  assert.equal(
+    autoCorrectPersianText('زندگی شاد روزانه- همراه با جویس مایر ـ فصل دوم'),
+    'زندگی شاد روزانه - همراه با جویس مایر ـ فصل دوم'
+  );
 });
 
 test('ShortLink security and deterministic Base62 generation', () => {
