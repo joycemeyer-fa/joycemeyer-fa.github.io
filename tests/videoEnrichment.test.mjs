@@ -119,4 +119,5 @@ import { applyPersianWordDictionary } from '../scripts/sync/persianNormalizer.mj
 test('applyPersianWordDictionary applies whole-word fixes from config/autocorrect-words.json', () => {
   assert.equal(applyPersianWordDictionary('تست آزمایشی', { آزمایشی: 'درست' }), 'تست درست');
   assert.equal(autoCorrectPersianText('بیاندیشیم'), 'بی اندیشیم');
+  assert.equal(autoCorrectPersianText('این یک سوال مهم است.'), 'این یک سؤال مهم است.');
 });
