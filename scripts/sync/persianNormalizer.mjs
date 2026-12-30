@@ -218,6 +218,8 @@ export function autoCorrectPersianText(input) {
   if (!input) return '';
   const normalized = String(input)
     .normalize('NFC')
+    .replace(/\u0654/g, '')
+    .replace(/\u06C0/g, 'ه')
     .replace(/\u00A0/g, ' ')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
@@ -227,7 +229,7 @@ export function autoCorrectPersianText(input) {
     .replace(/(?<![\p{L}\u200C])امید[ \t]+وار[ \t]+کننده(?![\p{L}\u200C])/gu, 'امیدوارکننده')
     .replace(/(?<![\p{L}\u200C])بزرگترین[ \t]*گناهکاران(?![\p{L}\u200C])/gu, 'بزرگ\u200Cترین گناهکاران')
     .replace(/(?<![\p{L}\u200C])(بزرگ|کوچک|مهم|بیش|سخت|زیبا|قوی|نزدیک|دور|جدید|قدیمی)ترین(?![\p{L}\u200C])/gu, '$1\u200Cترین')
-    .replace(/(?<![\p{L}\p{N}\u200C])۹[ \t]*گانه(\u0654)?(?![\p{L}\u200C])/gu, 'نه\u200Cگانه$1')
+    .replace(/(?<![\p{L}\p{N}\u200C])۹[ \t]*گانه(?![\p{L}\u200C])/gu, 'نه\u200Cگانه')
     .replace(
       /(?<![\p{L}\p{N}\u200C])به‌روز(?=$|[\s\u00A0)»"'،؛:.!?-]|رسانی|شده|سازی|ترین|ی|ها)/gu,
       'بروز'
@@ -259,8 +261,7 @@ export function autoCorrectPersianText(input) {
     .replace(/(?<![\p{L}\u200C])عیسای[ \t]+مسیح(?![\p{L}\u200C])/gu, 'عیسی مسیح')
     .replace(/(?<![\p{L}\u200C])اعتماد[ \t]*ب[ \t]*ه[ \t]*نفس(?![\p{L}\u200C])/gu, 'اعتماد به نفس')
     .replace(/(?<![\p{L}\u200C])ب[ \t]+هنفس(?![\p{L}\u200C])/gu, 'به نفس')
-    .replace(/(?<![\p{L}\u200C])به[ \t]+(?:واسطه\u0654|واسطۀ)(?![\p{L}\u200C])/gu, 'به واسطه')
-    .replace(/(?<![\p{L}\u200C])(?:عطیه\u0654|عطیۀ)(?![\p{L}\u200C])/gu, 'عطیه')
+    .replace(/(?<![\p{L}\u200C])به[ \t]+واسطه(?![\p{L}\u200C])/gu, 'به واسطه')
     .replace(/(?<![\p{L}\u200C])خو[ \t]+د(باوری|آگاهی|سازی|ش|تان|شان)(?![\p{L}\u200C])/gu, 'خود$1')
     .replace(/(?<![\p{L}\u200C])بی\u200C?(انداز|اندیش|افزا|افزای|افکن|افت)((?:م|ی|د|یم|ید|ند)?)(?![\p{L}\u200C])/gu, 'بی $1$2');
   const result = fixReversedParentheses(normalized)
