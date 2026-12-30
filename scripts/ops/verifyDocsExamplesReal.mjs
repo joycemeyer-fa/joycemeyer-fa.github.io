@@ -58,8 +58,9 @@ function startServer(dir) {
         res.end(TINY_PNG);
         return;
       }
-      const filePath = path.join(dir, u.pathname.replace(/^\/+/, ''));
-      if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      const baseDir = path.resolve(dir);
+      const filePath = path.resolve(baseDir, u.pathname.replace(/^\/+/, ''));
+      if (filePath.startsWith(baseDir + path.sep) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         fs.createReadStream(filePath).pipe(res);
       } else {

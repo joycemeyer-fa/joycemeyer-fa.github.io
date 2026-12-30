@@ -45,7 +45,7 @@ GitHub Pages (`*.github.io`) serves **purely static files** and cannot execute s
 5. `lookup_shortlink(code)` — resolves `/s/<code>/` via `/api/v1/shortlinks.json`.
 6. `list_bible_books()` — returns 66 Bible books & Bible.com links (`/api/v1/bible/books.json`).
 7. `get_archive_stats()` — returns archive counts, API version, `dateRange`, and last sync timestamp (`/api/v1/meta.json`).
-8. `list_categories_and_filter(category?, limit?, offset?)` — lists categories or filters content by category slug (`/api/v1/categories.json`, `limit`: `1–500`, `offset >= 0`).
+8. `list_categories_and_filter(category?, limit?, offset?)` — lists categories or filters content by category slug (`/api/v1/search-index.json`, `limit`: `1–500`, `offset >= 0`).
 9. `get_share_and_qr_links(input)` — generates canonical/short URLs, Telegram/WhatsApp/X share links, and `512×512` QR PNG URL.
 
 > **REST Query Endpoint (`GET /api/v1/search`):** In HTTP/Vercel/Worker mode, `/api/v1/search` supports URL query parameters (`?q=&type=&preset=&from=&to=&compare=&limit=1..500&offset=0+`).
