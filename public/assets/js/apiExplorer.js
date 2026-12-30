@@ -32,7 +32,7 @@
       const fromVal = fromInput?.value?.trim() || '';
       const toVal = toInput?.value?.trim() || '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
-      const limitVal = rawLimit > 0 ? Math.min(100, Math.max(1, rawLimit)) : 0;
+      const limitVal = rawLimit > 0 ? Math.min(500, Math.max(1, rawLimit)) : 0;
       const offsetVal = offsetInput?.value ? Math.max(0, Number(offsetInput.value)) : 0;
       const filterArr = (arr) => {
         const total = arr.length;
@@ -179,7 +179,7 @@
       const fromVal = fromInput?.value?.trim() || '';
       const toVal = toInput?.value?.trim() || '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
-      const limitVal = rawLimit > 0 ? Math.min(100, Math.max(1, rawLimit)) : 0;
+      const limitVal = rawLimit > 0 ? Math.min(500, Math.max(1, rawLimit)) : 0;
       const offsetVal = offsetInput?.value ? Math.max(0, Number(offsetInput.value)) : 0;
       return { fromVal, toVal, limitVal, offsetVal };
     }
@@ -193,9 +193,9 @@
       if (toVal) conds.push(`((.date // .publishedAt // "")[:10] <= "${toVal}")`);
       const sel = conds.length ? ` | map(select(${conds.join(' and ')}))` : '';
       const sliceExpr = (limitVal || offsetVal)
-        ? `.[${offsetVal}:${limitVal ? offsetVal + limitVal : ''}]`
-        : '.';
-      const arrExpr = `(if type == "object" and has("items") then .items else . end)${sel} | ${sliceExpr}`;
+        ? ` | .[${offsetVal}:${limitVal ? offsetVal + limitVal : ''}]`
+        : '';
+      const arrExpr = `if type == "array" then (.${sel}${sliceExpr}) elif type == "object" and has("items") then (.items${sel}${sliceExpr}) else . end`;
       return `${base} | jq '${arrExpr}'`;
     }
 
@@ -234,6 +234,21 @@
 
     [fromInput, toInput, limitInput, offsetInput].forEach((el) => {
       if (el) el.addEventListener('change', () => { syncBrowserUrl(); executeRequest(); });
+    });
+
+    document.querySelectorAll('[data-step-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.stepTarget);
+        if (!input) return;
+        const delta = Number(btn.dataset.stepDelta || 0);
+        const min = input.min !== '' ? Number(input.min) : -Infinity;
+        const max = input.max !== '' ? Number(input.max) : Infinity;
+        const cur = input.value !== '' ? Number(input.value) : (min > 0 ? min : 0);
+        const next = Math.min(max, Math.max(min, cur + delta));
+        input.value = String(next);
+        syncBrowserUrl();
+        executeRequest();
+      });
     });
 
     const initParams = new URLSearchParams(window.location.search);
