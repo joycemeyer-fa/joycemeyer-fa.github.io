@@ -121,3 +121,14 @@ test('applyPersianWordDictionary applies whole-word fixes from config/autocorrec
   assert.equal(autoCorrectPersianText('بیاندیشیم'), 'بی اندیشیم');
   assert.equal(autoCorrectPersianText('این یک سوال مهم است.'), 'این یک سؤال مهم است.');
 });
+
+import { applyLanguageToolMatches } from '../scripts/sync/languageToolChecker.mjs';
+
+test('applyLanguageToolMatches fixes safe FA_SIMPLE_REPLACE hits while protecting ignored words', () => {
+  const sample = 'این سوال اپفرودیتوس است';
+  const matches = [
+    { offset: 4, length: 4, replacements: [{ value: 'سؤال' }], rule: { id: 'FA_SIMPLE_REPLACE', issueType: 'misspelling' } },
+    { offset: 9, length: 10, replacements: [{ value: 'آفرودیتوس' }], rule: { id: 'FA_SIMPLE_REPLACE', issueType: 'misspelling' } },
+  ];
+  assert.equal(applyLanguageToolMatches(sample, matches), 'این سؤال اپفرودیتوس است');
+});

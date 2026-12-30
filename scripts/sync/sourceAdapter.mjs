@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { autoCorrectPersianText, buildSearchablePersian } from './persianNormalizer.mjs';
+import { applyCachedLanguageToolFixes } from './languageToolChecker.mjs';
 import { extractBibleReferences } from './bibleParser.mjs';
 import { categorizeContent } from './categorizer.mjs';
 import { loadCachedFarsiDevotionals } from './farsiDevotionalsSync.mjs';
@@ -385,6 +386,11 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       });
 
       const existing = findExisting.get(sourceId);
+      const ltFixed = applyCachedLanguageToolFixes(bodyText, { lang: 'fa' });
+      if (ltFixed && ltFixed !== bodyText) {
+        bodyText = autoCorrectPersianText(ltFixed);
+        bodyHtml = sanitizeTextToHtml(bodyText);
+      }
       let contentId;
 
       if (!existing) {
@@ -515,6 +521,11 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       });
 
       const existing = findExisting.get(sourceId);
+      const ltFixed = applyCachedLanguageToolFixes(bodyText, { lang: 'fa' });
+      if (ltFixed && ltFixed !== bodyText) {
+        bodyText = autoCorrectPersianText(ltFixed);
+        bodyHtml = sanitizeTextToHtml(bodyText);
+      }
       let contentId;
 
       if (!existing) {
