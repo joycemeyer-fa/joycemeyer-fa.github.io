@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `53d8c80` – Merge pull request #286 from joycemeyer-fa/feat/portal-labels-and-modal-layout
+- `ef93e73` – feat(ui): update developer footer labels and make modal cards full-width
 - `77200c1` – Merge pull request #284 from joycemeyer-fa/fix/security-and-code-quality
 - `8165f92` – fix: harden security, validation, and workflow reliability
 - `8014762` – Merge pull request #282 from joycemeyer-fa/fix/center-tag-badges
