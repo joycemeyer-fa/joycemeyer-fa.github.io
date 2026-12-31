@@ -2,8 +2,12 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { registerJoyceMeyerTools, executeSearchContent } from '../core/tools.mjs';
 
-function setCorsHeaders(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+function setCorsHeaders(res, { isMcpRoute = false, bearerToken = '', corsOriginEnv = '' } = {}) {
+  const allowedOrigin = isMcpRoute && bearerToken ? (corsOriginEnv || '') : (corsOriginEnv || '*');
+  if (allowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    if (allowedOrigin !== '*') res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Mcp-Session-Id');
 }
@@ -22,18 +26,11 @@ function timingSafeEqualStr(a, b) {
 
 export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
   return async (req, res) => {
-    setCorsHeaders(res);
-
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
-
     let parsedUrl;
     try {
       parsedUrl = new URL(req.url || '/', 'http://localhost');
     } catch {
+      setCorsHeaders(res);
       res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Bad Request' }));
       return;
@@ -42,6 +39,15 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
     const isHealthOrRoot = pathname === '/' || pathname === '/health';
     const isMcpRoute = pathname === '/mcp' || pathname === '/api/mcp';
     const isSearchApiRoute = pathname === '/api/v1/search' || pathname === '/api/v1/search-index.json';
+    const bearerToken = process.env.MCP_BEARER_TOKEN || '';
+    const corsOriginEnv = process.env.MCP_CORS_ORIGIN || '';
+    setCorsHeaders(res, { isMcpRoute, bearerToken, corsOriginEnv });
+
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
 
     if (req.method === 'GET' && isSearchApiRoute) {
       try {
@@ -79,7 +85,6 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
       return;
     }
 
-    const bearerToken = process.env.MCP_BEARER_TOKEN || '';
     if (bearerToken) {
       const auth = req.headers?.authorization || '';
       if (!timingSafeEqualStr(auth, `Bearer ${bearerToken}`)) {
