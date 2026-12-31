@@ -93,8 +93,8 @@ export function renderLayout({
     : '';
 
   const scriptsHtml = [
-    `<script src="${withBase(basePath, '/assets/js/app.js?v=20261225-mob1')}" defer></script>`,
-    ...extraScripts.map((src) => `<script src="${withBase(basePath, src.includes('?') ? src : `${src}?v=20261225-api2`)}" defer></script>`),
+    `<script src="${withBase(basePath, '/assets/js/app.js')}" defer></script>`,
+    ...extraScripts.map((src) => `<script src="${withBase(basePath, src)}" defer></script>`),
   ].join('\n  ');
 
   return `<!DOCTYPE html>
@@ -124,7 +124,7 @@ export function renderLayout({
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'self'; form-action 'self';">
   <link rel="preload" href="${withBase(basePath, '/assets/fonts/Vazirmatn-Variable.woff2')}" as="font" type="font/woff2" crossorigin>
   <script src="${withBase(basePath, '/assets/js/theme-init.js')}"></script>
-  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css?v=20261231-pop2')}">
+  <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css')}">
   ${jsonLdScript}
 </head>
 <body>

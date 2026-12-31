@@ -2291,7 +2291,7 @@ export function buildStaticSite(options = {}) {
         title: 'رابط برنامه‌نویسی عمومی (API v1)',
         description: 'مستندات و تست زنده API استاتیک JSON برای توسعه‌دهندگان.',
         canonicalPath: '/api/',
-        extraScripts: ['/assets/js/apiExplorer.js?v=20261225-api2'],
+        extraScripts: ['/assets/js/apiExplorer.js'],
         bodyHtml: apiPageBody,
       })
     );
