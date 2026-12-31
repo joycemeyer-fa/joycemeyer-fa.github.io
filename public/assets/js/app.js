@@ -1390,6 +1390,12 @@
         arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
         arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
         sliders: '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/>',
+        search: '<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>',
+        link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M14 20h2"/><path d="M20 14v2"/>',
+        share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+        code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+        info: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.8" fill="currentColor"/>',
       };
 
       const resolveOptionIcon = (opt) => {
@@ -1406,6 +1412,23 @@
           if (optVal === 'date_desc') return 'arrowUp';
           if (optVal === 'date_asc') return 'arrowDown';
           return 'sliders';
+        }
+        if (sel.id === 'api-endpoint-select') {
+          if (optVal.includes('meta.json')) return 'info';
+          if (optVal.includes('daily.json')) return 'sparkles';
+          if (optVal.includes('devotionals.json')) return 'devotional';
+          if (optVal.includes('posts.json')) return 'post';
+          if (optVal.includes('videos.json')) return 'video';
+          if (optVal.includes('categories.json')) return 'categories';
+          if (optVal.includes('resources.json')) return 'compass';
+          if (optVal.includes('shortlinks.json')) return 'link';
+          if (optVal.includes('bible/')) return 'bible';
+          if (optVal.includes('search-index.json')) return 'search';
+          return 'code';
+        }
+        if (sel.hasAttribute('data-code-case')) {
+          const map = { daily: 'sparkles', search: 'search', devotionals: 'devotional', bible: 'bible', shortlinks: 'link', resources: 'compass', qr: 'qr', share: 'share', multi: 'layers' };
+          return map[optVal] || 'code';
         }
         return '';
       };
