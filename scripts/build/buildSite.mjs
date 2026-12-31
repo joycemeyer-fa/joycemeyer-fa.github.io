@@ -1011,12 +1011,76 @@ export function buildStaticSite(options = {}) {
 
             ${
               linkedContents.length > 0
-                ? `
-              <h2 style="font-size:1.15rem;margin:0 0 1rem;">تأملات و ویدیوهای مرتبط با ${escapeHtml(book.nameFa)}</h2>
-              <div class="cards-grid">
-                ${linkedContents.slice(0, 12).map((item) => renderContentCard(basePath, item)).join('')}
+                ? (() => {
+                    const sortedRefs = [...bookRefs].sort(
+                      (a, b) =>
+                        (a.chapter - b.chapter) ||
+                        ((a.verse_start || 0) - (b.verse_start || 0)) ||
+                        ((a.verse_end || 0) - (b.verse_end || 0))
+                    );
+                    const refCounts = new Map();
+                    for (const item of linkedContents) {
+                      const seen = new Set();
+                      for (const r of item.bibleReferences) {
+                        if (r.book_code === book.usfm && r.ref_key && !seen.has(r.ref_key)) {
+                          seen.add(r.ref_key);
+                          refCounts.set(r.ref_key, (refCounts.get(r.ref_key) || 0) + 1);
+                        }
+                      }
+                    }
+                    return `
+              <div data-bible-filter-root data-total="${linkedContents.length}" data-count-tpl="{n} از ${toPersianDigits(linkedContents.length)} مورد" data-fa-digits="1">
+                <div class="bible-results-header">
+                  <h2 style="font-size:1.15rem;margin:0;">تأملات و ویدیوهای مرتبط با ${escapeHtml(book.nameFa)}</h2>
+                  <span class="badge" data-bible-count>${toPersianDigits(linkedContents.length)} از ${toPersianDigits(linkedContents.length)} مورد</span>
+                </div>
+                <div class="bible-filter-bar" role="region" aria-label="فیلتر بر اساس آیه، نوع محتوا و مرتب‌سازی">
+                  <div class="search-input-wrap">
+                    ${renderIcon('search', 16)}
+                    <input type="search" data-bible-q placeholder="فیلتر بر اساس عنوان یا کلمه کلیدی..." aria-label="جستجو در نتایج">
+                  </div>
+                  <select data-bible-verse aria-label="فیلتر بر اساس آیه">
+                    <option value="">همه آیات (${toPersianDigits(sortedRefs.length)})</option>
+                    ${sortedRefs
+                      .map((r) => {
+                        const cnt = refCounts.get(r.ref_key) || 0;
+                        return `<option value="${escapeHtml(r.ref_key)}">${escapeHtml(r.display_fa)}${cnt ? ` (${toPersianDigits(cnt)})` : ''}</option>`;
+                      })
+                      .join('')}
+                  </select>
+                  <select data-bible-type aria-label="نوع محتوا">
+                    <option value="">همه انواع</option>
+                    <option value="devotional">تأملات روزانه</option>
+                    <option value="video">ویدیوها</option>
+                    <option value="short">کوتاه (Shorts)</option>
+                    <option value="post">مطالب</option>
+                  </select>
+                  <select data-bible-sort aria-label="مرتب‌سازی">
+                    <option value="date_desc">جدیدترین</option>
+                    <option value="date_asc">قدیمی‌ترین</option>
+                    <option value="title_asc">عنوان (الف–ی)</option>
+                  </select>
+                  <button type="button" class="btn btn-ghost btn-sm" data-bible-reset hidden>${renderIcon('close', 14)} پاک کردن فیلتر</button>
+                </div>
+                <div class="cards-grid" data-bible-grid>
+                  ${linkedContents
+                    .map((item) => {
+                      const refKeys = Array.from(
+                        new Set(item.bibleReferences.filter((r) => r.book_code === book.usfm && r.ref_key).map((r) => r.ref_key))
+                      );
+                      const refTexts = item.bibleReferences.filter((r) => r.book_code === book.usfm).map((r) => r.display_fa).join(' ');
+                      const searchHay = `${item.title || ''} ${item.excerpt || ''} ${refTexts}`.toLowerCase();
+                      return `<div class="bible-card-slot" data-bible-card data-type="${escapeHtml(item.content_type || '')}" data-date="${escapeHtml(item.published_at || '')}" data-title="${escapeHtml((item.title || '').toLowerCase())}" data-refs="|${escapeHtml(refKeys.join('|'))}|" data-search="${escapeHtml(searchHay)}">${renderContentCard(basePath, item)}</div>`;
+                    })
+                    .join('')}
+                </div>
+                <div class="empty-state" data-bible-empty hidden>
+                  <p style="margin:0 0 0.75rem;">موردی با این فیلترها پیدا نشد.</p>
+                  <button type="button" class="btn btn-secondary btn-sm" data-bible-reset>پاک کردن فیلتر</button>
+                </div>
               </div>
-            `
+            `;
+                  })()
                 : `<div class="empty-state">هنوز تأملی با ارجاع مستقیم به کتاب ${escapeHtml(book.nameFa)} ثبت نشده است.</div>`
             }
           </div>
