@@ -2396,8 +2396,484 @@
         if (target) upgradeTitle(target);
       });
     })();
+  function initSectionFilter() {
+    const toggleBtn = document.querySelector('[data-section-filter-toggle]');
+    const panel = document.getElementById('section-filter-panel');
+    const root = document.querySelector('[data-section-filter-root]');
+    const grid = document.querySelector('[data-section-grid]');
+    if (!toggleBtn || !panel || !root || !grid) return;
+
+    const qInput = root.querySelector('[data-section-q]');
+    const typeSel = root.querySelector('[data-section-type]');
+    const catSel = root.querySelector('[data-section-category]');
+    const sortSel = root.querySelector('[data-section-sort]');
+    const submitBtn = root.querySelector('[data-section-submit]');
+    const countEl = root.querySelector('[data-section-count]');
+    const datePicker = root.querySelector('[data-section-date-picker]');
+    const dateTrigger = datePicker ? datePicker.querySelector('[data-section-date-trigger]') : null;
+    const dateLabel = datePicker ? datePicker.querySelector('[data-section-date-label]') : null;
+    const dateRangeLabel = datePicker ? datePicker.querySelector('[data-section-date-range]') : null;
+    const dateClear = datePicker ? datePicker.querySelector('[data-section-date-clear]') : null;
+    const datePopover = datePicker ? datePicker.querySelector('[data-section-date-popover]') : null;
+    const emptyEl = document.querySelector('[data-section-empty]');
+    const paginationEl = document.querySelector('[data-section-pagination]');
+    const resetBtns = Array.from(document.querySelectorAll('[data-section-reset]'));
+
+    const initialGridHtml = grid.innerHTML;
+    const initialPaginationHtml = paginationEl ? paginationEl.innerHTML : '';
+    const scope = root.dataset.sectionScope || '';
+    const tpl = root.dataset.countTpl || '{n}';
+    const PAGE_SIZE = 12;
+
+    let datePreset = 'allTime';
+    let dateFrom = '';
+    let dateTo = '';
+    let currentPage = 1;
+    let drpActiveEndpoint = 'from';
+
+    const MONTHS_FA = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+    const DOW_FA = ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    const DRP_PRESETS = [
+      { id: 'today', label: 'امروز' },
+      { id: 'yesterday', label: 'دیروز' },
+      { id: 'last7', label: '۷ روز گذشته' },
+      { id: 'last30', label: '۳۰ روز گذشته' },
+      { id: 'last90', label: '۹۰ روز گذشته' },
+      { id: 'lastMonth', label: 'ماه گذشته' },
+      { id: 'lastYear', label: 'سال گذشته' },
+      { id: 'weekToDate', label: 'هفته جاری' },
+      { id: 'monthToDate', label: 'ماه جاری' },
+      { id: 'yearToDate', label: 'سال جاری' },
+      { id: 'allTime', label: 'همه زمان‌ها' },
+    ];
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const toIso = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
+    const parseIso = (s) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+      return m ? { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) } : null;
+    };
+    const addDaysIso = (iso, delta) => {
+      const p = parseIso(iso);
+      if (!p) return '';
+      const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + delta));
+      return toIso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    };
+    const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const todayParsed = parseIso(todayIso);
+    const minYear = todayParsed.y - 5;
+    let viewYear = todayParsed.y;
+    let viewMonth = todayParsed.m;
+
+    const formatDisplayDate = (iso) => {
+      const p = parseIso(iso);
+      return p ? toFaDigits(`${p.y}/${pad2(p.m)}/${pad2(p.d)}`) : '';
+    };
+    const formatShortRange = (from, to) => {
+      if (!from && !to) return '';
+      if (from && to) {
+        if (from === to) return formatDisplayDate(from);
+        return `${formatDisplayDate(from)} – ${formatDisplayDate(to)}`;
+      }
+      return from ? `از ${formatDisplayDate(from)}` : `تا ${formatDisplayDate(to)}`;
+    };
+
+    function resolvePresetRange(id) {
+      const p = todayParsed;
+      switch (id) {
+        case 'today': return { from: todayIso, to: todayIso };
+        case 'yesterday': { const y = addDaysIso(todayIso, -1); return { from: y, to: y }; }
+        case 'last7': return { from: addDaysIso(todayIso, -6), to: todayIso };
+        case 'last30': return { from: addDaysIso(todayIso, -29), to: todayIso };
+        case 'last90': return { from: addDaysIso(todayIso, -89), to: todayIso };
+        case 'lastMonth': {
+          const lm = p.m === 1 ? 12 : p.m - 1;
+          const ly = p.m === 1 ? p.y - 1 : p.y;
+          return { from: toIso(ly, lm, 1), to: toIso(ly, lm, daysInMonth(ly, lm)) };
+        }
+        case 'lastYear': return { from: toIso(p.y - 1, 1, 1), to: toIso(p.y - 1, 12, 31) };
+        case 'weekToDate': {
+          const dow = (new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay() + 1) % 7;
+          return { from: addDaysIso(todayIso, -dow), to: todayIso };
+        }
+        case 'monthToDate': return { from: toIso(p.y, p.m, 1), to: todayIso };
+        case 'yearToDate': return { from: toIso(p.y, 1, 1), to: todayIso };
+        default: return { from: '', to: '' };
+      }
+    }
+
+    function closeDatePopover() {
+      if (!datePopover || !dateTrigger) return;
+      datePopover.hidden = true;
+      dateTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function updateDateTrigger() {
+      if (!dateTrigger || !dateLabel) return;
+      const presetObj = DRP_PRESETS.find((pr) => pr.id === datePreset);
+      const hasFilter = Boolean(dateFrom || dateTo);
+      dateLabel.textContent = presetObj ? presetObj.label : 'بازه دلخواه';
+      if (dateRangeLabel) {
+        dateRangeLabel.textContent = hasFilter ? formatShortRange(dateFrom, dateTo) : '';
+        dateRangeLabel.hidden = !hasFilter;
+      }
+      dateTrigger.classList.toggle('is-filtered', hasFilter);
+      if (dateClear) dateClear.hidden = !hasFilter;
+    }
+
+    function setDateRange(from, to, presetId) {
+      let f = (from || '').trim();
+      let t = (to || '').trim();
+      if (f && t && f > t) { const tmp = f; f = t; t = tmp; }
+      dateFrom = f;
+      dateTo = t;
+      datePreset = presetId || (dateFrom || dateTo ? 'custom' : 'allTime');
+      if (dateFrom) {
+        const p = parseIso(dateFrom);
+        if (p) { viewYear = p.y; viewMonth = p.m; }
+      }
+      updateDateTrigger();
+    }
+
+    function renderDrpMonth(y, m) {
+      const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+      const totalDays = daysInMonth(y, m);
+      const prevM = m === 1 ? 12 : m - 1;
+      const prevY = m === 1 ? y - 1 : y;
+      const prevTotal = daysInMonth(prevY, prevM);
+      const cells = [];
+      for (let i = firstDow - 1; i >= 0; i -= 1) {
+        const d = prevTotal - i;
+        cells.push({ iso: toIso(prevY, prevM, d), day: d, outside: true });
+      }
+      for (let d = 1; d <= totalDays; d += 1) cells.push({ iso: toIso(y, m, d), day: d, outside: false });
+      let nextD = 1;
+      const nextM = m === 12 ? 1 : m + 1;
+      const nextY = m === 12 ? y + 1 : y;
+      while (cells.length % 7 !== 0) {
+        cells.push({ iso: toIso(nextY, nextM, nextD), day: nextD, outside: true });
+        nextD += 1;
+      }
+      return `<div class="drp-cal"><div class="drp-cal-title">${MONTHS_FA[m - 1]} ${toFaDigits(y)}</div><div class="drp-cal-grid">${DOW_FA.map((d) => `<span class="drp-dow">${d}</span>`).join('')}${cells.map((c) => {
+        const cls = ['drp-day', c.outside ? 'is-outside' : '', dateFrom && c.iso === dateFrom ? 'is-start' : '', dateTo && c.iso === dateTo ? 'is-end' : '', dateFrom && dateTo && c.iso > dateFrom && c.iso < dateTo ? 'is-in-range' : '', c.iso === todayIso ? 'is-today' : ''].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-drp-day="${c.iso}">${toFaDigits(c.day)}</button>`;
+      }).join('')}</div></div>`;
+    }
+
+    function renderDatePopover() {
+      if (!datePopover) return;
+      const nextM = viewMonth === 12 ? 1 : viewMonth + 1;
+      const nextY = viewMonth === 12 ? viewYear + 1 : viewYear;
+      const hasRange = Boolean(dateFrom || dateTo);
+      const yearOptions = [];
+      for (let y = todayParsed.y; y >= minYear; y -= 1) {
+        yearOptions.push(`<option value="${y}" ${y === viewYear ? 'selected' : ''}>${toFaDigits(y)}</option>`);
+      }
+      datePopover.innerHTML = `
+        <div class="drp-sidebar">
+          <div class="drp-sidebar-title">فیلتر سریع</div>
+          ${DRP_PRESETS.map((pr) => `<button type="button" class="drp-preset-btn ${datePreset === pr.id ? 'is-active' : ''}" data-drp-preset="${pr.id}">${pr.label}</button>`).join('')}
+        </div>
+        <div class="drp-main">
+          <div class="drp-main-head">
+            <div class="drp-section-title">بازه زمانی دلخواه</div>
+            <div class="drp-main-actions">
+              <button type="button" class="drp-clear-inline" data-drp-clear ${!hasRange ? 'hidden' : ''}>پاک کردن تاریخ</button>
+              <button type="button" class="drp-close-btn" data-drp-close aria-label="بستن" title="بستن">✕</button>
+            </div>
+          </div>
+          <div class="drp-range-inputs">
+            <button type="button" class="drp-date-pill ${drpActiveEndpoint === 'from' ? 'is-active' : ''}" data-drp-endpoint="from">${dateFrom ? formatDisplayDate(dateFrom) : 'تاریخ شروع'}</button>
+            <button type="button" class="drp-date-pill ${drpActiveEndpoint === 'to' ? 'is-active' : ''}" data-drp-endpoint="to">${dateTo ? formatDisplayDate(dateTo) : 'تاریخ پایان'}</button>
+          </div>
+          <div class="drp-cal-nav">
+            <button type="button" class="drp-nav-btn" data-drp-nav="-1" aria-label="ماه قبل">◀</button>
+            <div class="drp-nav-selects">
+              <select data-drp-month aria-label="ماه">${MONTHS_FA.map((mn, idx) => `<option value="${idx + 1}" ${idx + 1 === viewMonth ? 'selected' : ''}>${mn}</option>`).join('')}</select>
+              <select data-drp-year aria-label="سال">${yearOptions.join('')}</select>
+            </div>
+            <button type="button" class="drp-nav-btn" data-drp-nav="1" aria-label="ماه بعد">▶</button>
+          </div>
+          <div class="drp-calendars">${renderDrpMonth(viewYear, viewMonth)}${renderDrpMonth(nextY, nextM)}</div>
+        </div>
+      `;
+      datePopover.querySelectorAll('[data-drp-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.drpPreset;
+          const r = resolvePresetRange(id);
+          setDateRange(r.from, r.to, id);
+          apply(true);
+          renderDatePopover();
+        });
+      });
+      datePopover.querySelectorAll('[data-drp-clear]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          drpActiveEndpoint = 'from';
+          setDateRange('', '', 'allTime');
+          apply(true);
+          renderDatePopover();
+        });
+      });
+      datePopover.querySelectorAll('[data-drp-close]').forEach((btn) => {
+        btn.addEventListener('click', () => { closeDatePopover(); dateTrigger?.focus(); });
+      });
+      datePopover.querySelectorAll('[data-drp-endpoint]').forEach((btn) => {
+        btn.addEventListener('click', () => { drpActiveEndpoint = btn.dataset.drpEndpoint; renderDatePopover(); });
+      });
+      datePopover.querySelectorAll('[data-drp-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          let m = viewMonth + Number(btn.dataset.drpNav);
+          let y = viewYear;
+          if (m < 1) { m = 12; y -= 1; } else if (m > 12) { m = 1; y += 1; }
+          viewYear = y; viewMonth = m;
+          renderDatePopover();
+        });
+      });
+      const monthSel = datePopover.querySelector('[data-drp-month]');
+      const yearSel = datePopover.querySelector('[data-drp-year]');
+      if (monthSel) monthSel.addEventListener('change', () => { viewMonth = Number(monthSel.value); renderDatePopover(); });
+      if (yearSel) yearSel.addEventListener('change', () => { viewYear = Number(yearSel.value); renderDatePopover(); });
+      datePopover.querySelectorAll('[data-drp-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const iso = btn.dataset.drpDay;
+          if (drpActiveEndpoint === 'from' || !dateFrom) {
+            setDateRange(iso, dateTo && iso <= dateTo ? dateTo : '', 'custom');
+            drpActiveEndpoint = 'to';
+          } else {
+            setDateRange(dateFrom, iso, 'custom');
+            drpActiveEndpoint = 'from';
+          }
+          apply(true);
+          renderDatePopover();
+        });
+      });
+    }
+
+    function renderCardHtml(item) {
+      const itemType =
+        item.type === 'video' &&
+        (/#shorts?\b/i.test(`${item.title || ''} ${item.description || ''}`) || String(item.url || '').includes('/s-'))
+          ? 'short'
+          : item.type;
+      const isVideo = itemType === 'video' || itemType === 'short';
+      const detailUrl = sanitizeUrl(`${BASE_PATH}${item.url}`);
+      const dateStr = item.dateJalali ? `${item.dateJalali} (${item.date})` : toFaDigits(item.date || '');
+      const primaryCatName = item.categoryNames?.[0] || '';
+      const primaryCatSlug = item.categories?.[0] || '';
+      const play22 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+      const play14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+      const video14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>';
+      const bookOpen14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>';
+      const eye14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+      const cal14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
+      const videoHeader = isVideo
+        ? `<a class="video-thumb-placeholder" href="${escapeHtml(detailUrl)}" aria-label="مشاهده صفحه ویدیو: ${escapeHtml(item.title)}"><span class="play-circle" aria-hidden="true">${play22}</span><span style="font-size:0.82rem;font-weight:700;opacity:0.95;">صفحه ویدیو</span>${item.durationText ? `<span class="video-duration-pill">${escapeHtml(item.durationText)}</span>` : ''}</a>`
+        : '';
+      const modalButton = isVideo
+        ? `<button type="button" class="btn btn-secondary btn-sm" data-open-video-modal data-video-id="${escapeHtml(item.youtubeId || '')}" data-title="${escapeHtml(item.title)}" data-description="${escapeHtml(item.description)}" data-date="${escapeHtml(dateStr)}" data-category="${escapeHtml(primaryCatName)}" data-source-url="${escapeHtml(item.sourceUrl || '')}" data-detail-url="${escapeHtml(detailUrl)}">${play14} پخش سریع</button>`
+        : `<button type="button" class="btn btn-secondary btn-sm" data-open-content-modal data-title="${escapeHtml(item.title)}" data-body="${escapeHtml(item.description)}" data-date="${escapeHtml(dateStr)}" data-category="${escapeHtml(primaryCatName)}" data-source-url="${escapeHtml(item.sourceUrl || '')}" data-detail-url="${escapeHtml(detailUrl)}">${eye14} نمایش سریع</button>`;
+      return `
+        <article class="card">
+          ${videoHeader}
+          <div class="card-meta">
+            <span class="badge">${escapeHtml(LIVE_TYPE_LABELS[itemType] || itemType)}</span>
+            ${item.date ? `<span class="dual-date">${cal14} <span>${escapeHtml(item.dateJalali || toFaDigits(item.date))}</span> <bdi dir="ltr" class="date-original">${escapeHtml(item.date)}</bdi></span>` : ''}
+            ${primaryCatName && primaryCatSlug ? `<a class="badge badge-neutral" href="${escapeHtml(`${BASE_PATH}/categories/${encodeURIComponent(primaryCatSlug)}/`)}">${escapeHtml(primaryCatName)}</a>` : primaryCatName ? `<span class="badge badge-neutral">${escapeHtml(primaryCatName)}</span>` : ''}
+          </div>
+          <h3 class="card-title"><a href="${escapeHtml(detailUrl)}">${escapeHtml(item.title)}</a></h3>
+          <p class="card-excerpt">${escapeHtml(item.description)}</p>
+          <div class="card-actions">
+            <a class="btn btn-primary btn-sm" href="${escapeHtml(detailUrl)}">${isVideo ? video14 : bookOpen14} ${isVideo ? 'صفحه ویدیو' : 'مطالعه کامل'}</a>
+            ${modalButton}
+          </div>
+        </article>
+      `;
+    }
+
+    async function apply(resetPage = true) {
+      if (resetPage) currentPage = 1;
+      const q = normalizeLivePersian(qInput?.value || '');
+      const selectedType = typeSel ? typeSel.value : 'all';
+      const selectedCat = catSel ? catSel.value : 'all';
+      const selectedSort = sortSel ? sortSel.value : 'newest';
+      const hasActiveFilter = Boolean(
+        q ||
+        (selectedType && selectedType !== 'all') ||
+        (selectedCat && selectedCat !== 'all') ||
+        (selectedSort && selectedSort !== 'newest') ||
+        dateFrom ||
+        dateTo
+      );
+
+      resetBtns.forEach((btn) => {
+        if (btn.classList.contains('btn-icon-reset')) btn.hidden = !hasActiveFilter;
+      });
+
+      if (!hasActiveFilter) {
+        grid.innerHTML = initialGridHtml;
+        grid.hidden = false;
+        if (emptyEl) emptyEl.hidden = true;
+        if (countEl) countEl.hidden = true;
+        if (paginationEl) paginationEl.innerHTML = initialPaginationHtml;
+        return;
+      }
+
+      const index = await getLiveSearchIndex();
+      const filtered = (index || []).filter((item) => {
+        const itemType =
+          item.type === 'video' &&
+          (/#shorts?\b/i.test(`${item.title || ''} ${item.description || ''}`) || String(item.url || '').includes('/s-'))
+            ? 'short'
+            : item.type;
+        if (scope === 'devotionals' && itemType !== 'devotional') return false;
+        if (scope === 'posts' && itemType !== 'post') return false;
+        if (scope === 'videos') {
+          if (itemType !== 'video' && itemType !== 'short') return false;
+          if (selectedType && selectedType !== 'all' && itemType !== selectedType) return false;
+        }
+        if (selectedCat && selectedCat !== 'all' && !(item.categories || []).includes(selectedCat)) return false;
+        const d = (item.date || '').slice(0, 10);
+        if (dateFrom && d < dateFrom) return false;
+        if (dateTo && d > dateTo) return false;
+        if (q) {
+          const hay = normalizeLivePersian(
+            `${item.title || ''} ${item.description || ''} ${(item.categoryNames || []).join(' ')} ${(item.bibleRefs || []).join(' ')}`
+          );
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (selectedSort === 'oldest') return (a.date || '').localeCompare(b.date || '');
+        if (selectedSort === 'title-asc') return (a.title || '').localeCompare(b.title || '', 'fa');
+        if (selectedSort === 'title-desc') return (b.title || '').localeCompare(a.title || '', 'fa');
+        return (b.date || '').localeCompare(a.date || '');
+      });
+
+      if (countEl) {
+        countEl.textContent = tpl.replace('{n}', toFaDigits(filtered.length));
+        countEl.hidden = false;
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        grid.hidden = true;
+        if (emptyEl) emptyEl.hidden = false;
+        if (paginationEl) paginationEl.innerHTML = '';
+        return;
+      }
+
+      grid.hidden = false;
+      if (emptyEl) emptyEl.hidden = true;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const slice = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+      grid.innerHTML = slice.map(renderCardHtml).join('');
+
+      if (paginationEl) {
+        if (totalPages <= 1) {
+          paginationEl.innerHTML = '';
+        } else {
+          const chevronLeft = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+          const chevronRight = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+          const buttons = [];
+          if (currentPage > 1) {
+            buttons.push(`<button type="button" class="page-link" data-section-page="${currentPage - 1}">${chevronRight} قبلی</button>`);
+          }
+          const startP = Math.max(1, currentPage - 2);
+          const endP = Math.min(totalPages, currentPage + 2);
+          for (let p = startP; p <= endP; p += 1) {
+            buttons.push(`<button type="button" class="page-link" data-section-page="${p}" ${p === currentPage ? 'aria-current="page"' : ''}>${toFaDigits(p)}</button>`);
+          }
+          if (currentPage < totalPages) {
+            buttons.push(`<button type="button" class="page-link" data-section-page="${currentPage + 1}">بعدی ${chevronLeft}</button>`);
+          }
+          paginationEl.innerHTML = `<nav class="pagination" aria-label="صفحه‌بندی">${buttons.join('')}</nav>`;
+          paginationEl.querySelectorAll('[data-section-page]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              currentPage = Number(btn.dataset.sectionPage);
+              apply(false);
+              grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          });
+        }
+      }
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      toggleBtn.setAttribute('aria-expanded', String(opening));
+      if (opening) {
+        initCustomSelects(panel);
+        getLiveSearchIndex().catch(() => {});
+      }
+    });
+
+    if (qInput) {
+      qInput.addEventListener('input', () => apply(true));
+      qInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          apply(true);
+        }
+      });
+    }
+    if (submitBtn) submitBtn.addEventListener('click', () => apply(true));
+    if (typeSel) typeSel.addEventListener('change', () => apply(true));
+    if (catSel) catSel.addEventListener('change', () => apply(true));
+    if (sortSel) sortSel.addEventListener('change', () => apply(true));
+
+    if (dateTrigger && datePopover) {
+      dateTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opening = datePopover.hidden;
+        if (opening) {
+          renderDatePopover();
+          datePopover.hidden = false;
+          dateTrigger.setAttribute('aria-expanded', 'true');
+        } else {
+          closeDatePopover();
+        }
+      });
+      datePopover.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', (e) => {
+        if (datePicker && !datePicker.contains(e.target)) closeDatePopover();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !datePopover.hidden) closeDatePopover();
+      });
+    }
+    if (dateClear) {
+      dateClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        drpActiveEndpoint = 'from';
+        setDateRange('', '', 'allTime');
+        apply(true);
+      });
+    }
+
+    resetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (qInput) qInput.value = '';
+        if (typeSel) { typeSel.value = 'all'; typeSel.dispatchEvent(new Event('change', { bubbles: false })); }
+        if (catSel) { catSel.value = 'all'; catSel.dispatchEvent(new Event('change', { bubbles: false })); }
+        if (sortSel) { sortSel.value = 'newest'; sortSel.dispatchEvent(new Event('change', { bubbles: false })); }
+        drpActiveEndpoint = 'from';
+        setDateRange('', '', 'allTime');
+        closeDatePopover();
+        apply(true);
+      });
+    });
+
+    updateDateTrigger();
+  }
+
     initBibleBookFilter();
     initBibleBookContentFilter();
+    initSectionFilter();
     initShortLinkSharing();
     syncDailyCardsForTimezone();
     syncLiveStats();
