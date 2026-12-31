@@ -4180,9 +4180,10 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 .docs-search-status {
+  margin-top: 0.25rem;
   font-size: 0.76rem;
   color: var(--text-muted);
-  min-height: 1.1em;
+  min-height: 1.5rem;
 }
 
 .docs-toc-list {
