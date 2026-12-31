@@ -1206,8 +1206,8 @@ export function buildStaticSite(options = {}) {
             <div class="select-icon-wrap">
               ${renderIcon('tag', 15)}
               <select id="search-category" name="category" aria-label="فیلتر موضوع">
-                <option value="all">همه موضوعات</option>
-                ${categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name_fa)}</option>`).join('')}
+                <option value="all" data-icon="categories">همه موضوعات</option>
+                ${categories.map((c) => `<option value="${escapeHtml(c.slug)}" data-icon="${escapeHtml(c.icon || 'tag')}">${escapeHtml(c.name_fa)}</option>`).join('')}
               </select>
             </div>
             <div class="select-icon-wrap">
