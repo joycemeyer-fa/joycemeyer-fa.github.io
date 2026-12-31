@@ -2274,6 +2274,49 @@
       root.dataset.filterCat = cat || '';
       root.dataset.filterFrom = showCompareResults && compRange ? compRange.from : dateFrom || '';
       root.dataset.filterTo = showCompareResults && compRange ? compRange.to : dateTo || '';
+
+      if (verseList) {
+        const activeFrom = showCompareResults && compRange ? compRange.from : dateFrom;
+        const activeTo = showCompareResults && compRange ? compRange.to : dateTo;
+        const liveChCounts = new Map();
+        cards.forEach((card) => {
+          const hay = card.dataset.search || '';
+          const matchQ = qTerms.length === 0 || qTerms.every((term) => hay.includes(term));
+          const cardDate = (card.dataset.date || '').slice(0, 10);
+          const matchD = (!activeFrom || (cardDate && cardDate >= activeFrom)) && (!activeTo || (cardDate && cardDate <= activeTo));
+          const matchT = !type || card.dataset.type === type;
+          const matchC = !cat || (card.dataset.categories || '').includes(`|${cat}|`);
+          if (!matchQ || !matchD || !matchT || !matchC) return;
+          const refs = (card.dataset.refs || '').split('|').filter(Boolean);
+          const seenCh = new Set();
+          refs.forEach((ref) => {
+            const m = ref.match(/^([A-Z0-9]+)\.(\d+)/);
+            if (m && m[1] === bookUsfm && !seenCh.has(m[2])) {
+              seenCh.add(m[2]);
+              liveChCounts.set(m[2], (liveChCounts.get(m[2]) || 0) + 1);
+            }
+          });
+        });
+        verseList.querySelectorAll('[data-verse-value]').forEach((btn) => {
+          const val = btn.dataset.verseValue || '';
+          if (!val) return;
+          const chKey = val.split('.')[0];
+          const cnt = liveChCounts.get(chKey) || 0;
+          btn.classList.toggle('is-empty', cnt === 0);
+          btn.disabled = cnt === 0 && selectedVerse !== val;
+          let badge = btn.querySelector('.book-chapter-badge');
+          if (cnt > 0) {
+            if (!badge) {
+              badge = document.createElement('span');
+              badge.className = 'book-chapter-badge';
+              btn.appendChild(badge);
+            }
+            badge.textContent = fmtNum(cnt);
+          } else if (badge) {
+            badge.remove();
+          }
+        });
+      }
       const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
       if (currentPage > totalPages) currentPage = totalPages;
       const pageSlice = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -2574,7 +2617,7 @@
         const ch = i + 1;
         const cnt = chapterCounts.get(`${bookCode}.${ch}`) || 0;
         const badgeHtml = cnt > 0 ? `<span class="book-chapter-badge">${toFaDigits(cnt)}</span>` : '';
-        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-chapter="${ch}">${toFaDigits(ch)}${badgeHtml}</button>`;
+        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-chapter="${ch}"${cnt === 0 && activeChapter !== ch ? ' disabled' : ''}>${toFaDigits(ch)}${badgeHtml}</button>`;
       }).join('');
       bookChapters.innerHTML = `
         <div class="book-chapters-head">
@@ -2634,15 +2677,56 @@
       if (bookEmpty) bookEmpty.hidden = visibleCount > 0;
     }
 
-    async function ensureChapterCounts() {
-      if (chapterCountsReady) return;
+    async function ensureChapterCounts(filterState = null) {
       const index = await getLiveSearchIndex();
+      chapterCounts.clear();
+      const bCounts = new Map();
+      const qNorm = normalizeLivePersian(filterState?.q || qInput?.value || '');
+      const qTerms = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+      const fType = filterState?.type !== undefined ? filterState.type : (typeSel ? typeSel.value : '');
+      const fCat = filterState?.cat !== undefined ? filterState.cat : (catSel ? catSel.value : 'all');
+      const fFrom = filterState?.from !== undefined ? filterState.from : dateFrom;
+      const fTo = filterState?.to !== undefined ? filterState.to : dateTo;
       (index || []).forEach((item) => {
-        if (scope === 'videos' && item.type !== 'video' && item.type !== 'short') return;
+        const itemType =
+          item.type === 'video' &&
+          (/#shorts?\b/i.test(`${item.title || ''} ${item.description || ''}`) || String(item.url || '').includes('/s-'))
+            ? 'short'
+            : item.type;
+        if (scope === 'videos') {
+          if (itemType !== 'video' && itemType !== 'short') return;
+          if (fType === 'bible') {
+            if (!(item.bibleBooks && item.bibleBooks.length > 0)) return;
+          } else if (fType && fType !== 'all' && itemType !== fType) {
+            return;
+          }
+        }
+        if (fCat && fCat !== 'all' && !(item.categories || []).includes(fCat)) return;
+        const d = (item.date || '').slice(0, 10);
+        if (fFrom && d < fFrom) return;
+        if (fTo && d > fTo) return;
+        if (qTerms.length) {
+          const hay = normalizeLivePersian(
+            `${item.title || ''} ${item.description || ''} ${(item.categoryNames || []).join(' ')} ${(item.bibleRefs || []).join(' ')}`
+          );
+          if (!qTerms.every((t) => hay.includes(t))) return;
+        }
+        (item.bibleBooks || []).forEach((bk) => {
+          bCounts.set(bk, (bCounts.get(bk) || 0) + 1);
+        });
         (item.bibleChapters || []).forEach((chRef) => {
           chapterCounts.set(chRef, (chapterCounts.get(chRef) || 0) + 1);
         });
       });
+      if (bookList) {
+        bookList.querySelectorAll('[data-book]').forEach((btn) => {
+          const code = btn.dataset.book || '';
+          if (!code || code === 'all') return;
+          const cnt = bCounts.get(code) || 0;
+          btn.classList.toggle('is-empty', cnt === 0);
+          btn.disabled = cnt === 0 && selectedBook !== code;
+        });
+      }
       chapterCountsReady = true;
     }
 
@@ -3094,6 +3178,16 @@
       root.dataset.filterCat = selectedCat || 'all';
       root.dataset.filterFrom = compRange && showCompareResults ? compRange.from : dateFrom;
       root.dataset.filterTo = compRange && showCompareResults ? compRange.to : dateTo;
+      if (bookPicker && !bookPicker.hidden) {
+        await ensureChapterCounts({
+          q: qInput?.value || '',
+          type: selectedType,
+          cat: selectedCat,
+          from: root.dataset.filterFrom,
+          to: root.dataset.filterTo,
+        });
+        if (bookPopover && !bookPopover.hidden) renderBookChapters(selectedBook, selectedChapter);
+      }
 
       if (compareBannerEl) {
         if (compRange && compMatched) {

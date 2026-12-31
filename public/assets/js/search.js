@@ -803,6 +803,7 @@
       }
 
       const activeMatched = state.showCompareResults && compMatched ? compMatched : primaryMatched;
+      updateBookAvailability(state);
       const total = activeMatched.length;
       if (form) {
         form.dataset.matchedCount = String(total);
@@ -915,6 +916,35 @@
       currentState.type = 'bible';
     }
 
+    let liveBookCounts = null;
+    let liveChapterCounts = chapterCounts;
+
+    function updateBookAvailability(state) {
+      const baseMatched = filterItems({ ...state, book: 'all', chapter: 0 });
+      const bCounts = new Map();
+      const cCounts = new Map();
+      for (const { item } of baseMatched) {
+        for (const bk of item.bibleBooks || []) {
+          bCounts.set(bk, (bCounts.get(bk) || 0) + 1);
+        }
+        for (const chKey of item.bibleChapters || []) {
+          cCounts.set(chKey, (cCounts.get(chKey) || 0) + 1);
+        }
+      }
+      liveBookCounts = bCounts;
+      liveChapterCounts = cCounts;
+      if (bookListEl) {
+        bookListEl.querySelectorAll('[data-book]').forEach((btn) => {
+          const code = btn.dataset.book || '';
+          if (!code || code === 'all') return;
+          const cnt = bCounts.get(code) || 0;
+          btn.classList.toggle('is-empty', cnt === 0);
+          btn.disabled = cnt === 0 && state.book !== code;
+        });
+      }
+      renderBookChapters(state.book, state.chapter);
+    }
+
     function closeBookPopover() {
       if (!bookPopover || !bookTrigger) return;
       bookPopover.hidden = true;
@@ -948,9 +978,9 @@
       const chaptersCount = Number((bookBtn && bookBtn.dataset.bookChapters) || 0);
       const gridHtml = Array.from({ length: chaptersCount }, (_, i) => {
         const ch = i + 1;
-        const cnt = chapterCounts.get(`${bookCode}.${ch}`) || 0;
+        const cnt = liveChapterCounts.get(`${bookCode}.${ch}`) || 0;
         const badgeHtml = cnt > 0 ? `<span class="book-chapter-badge">${toPersianDigits(cnt)}</span>` : '';
-        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-chapter="${ch}">${toPersianDigits(ch)}${badgeHtml}</button>`;
+        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-chapter="${ch}"${cnt === 0 && activeChapter !== ch ? ' disabled' : ''}>${toPersianDigits(ch)}${badgeHtml}</button>`;
       }).join('');
 
       bookChaptersEl.innerHTML = `
@@ -1042,10 +1072,13 @@
         }
         bookPopover.hidden = !opening;
         bookTrigger.setAttribute('aria-expanded', String(opening));
-        if (opening && bookSearchInput) {
-          bookSearchInput.value = '';
-          filterBookOptions('');
-          bookSearchInput.focus();
+        if (opening) {
+          updateBookAvailability(currentState);
+          if (bookSearchInput) {
+            bookSearchInput.value = '';
+            filterBookOptions('');
+            bookSearchInput.focus();
+          }
         }
       });
 
