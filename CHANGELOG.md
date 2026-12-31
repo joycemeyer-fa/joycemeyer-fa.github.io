@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `f59a5a6` – Merge pull request #184 from joycemeyer-fa/feat/filter-icons-and-verse-popover
+- `fa05020` – feat(search,bible): add filter icons, dropdown spacing, and searchable verse popover
 - `3dfefba` – Merge pull request #182 from joycemeyer-fa/style/book-popover-ot-nt-headers
 - `bcd4c17` – style(search): redesign OT/NT group headers as sticky accent pills
 - `cf81176` – Merge pull request #180 from joycemeyer-fa/feat/book-popover-ot-nt-divider
