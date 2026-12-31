@@ -2,6 +2,10 @@
 
 > Automatically updated from Git commits touching `mcp/` via `.github/workflows/auto-changelog.yml`.
 
+## 2026-12-31
+
+- Harden MCP date validation, previewServer error handling, URL sanitization, and JAR checksum (`1f679a2`)
+
 ## 2026-12-30
 
 - fix: resolve code/security audit findings and sync *.md docs (`15d3054`)
