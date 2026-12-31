@@ -1100,10 +1100,19 @@
 
         const index = await getLiveSearchIndex();
         const bibleRoot = input.closest('[data-bible-filter-root]');
+        const sectionRoot = input.closest('[data-section-filter-root]');
         const bookUsfm = bibleRoot?.dataset.bookUsfm || '';
+        const sectionScope = sectionRoot?.dataset.sectionScope || '';
         const scopedIndex = bookUsfm
           ? index.filter((it) => Array.isArray(it.bibleBooks) && it.bibleBooks.includes(bookUsfm))
-          : index;
+          : sectionScope
+            ? index.filter((it) => {
+                if (sectionScope === 'devotionals') return it.type === 'devotional';
+                if (sectionScope === 'posts') return it.type === 'post';
+                if (sectionScope === 'videos') return it.type === 'video' || it.type === 'short';
+                return true;
+              })
+            : index;
         const terms = norm.split(' ').filter(Boolean);
         const matches = [];
 
@@ -1149,15 +1158,17 @@
           )
           .join('');
 
-        const localGrid = bibleRoot?.querySelector('[data-bible-grid]');
+        const localGrid = bibleRoot?.querySelector('[data-bible-grid]') || (sectionRoot ? document.querySelector('[data-section-grid]') : null);
         const visibleLocalCount = bibleRoot?.dataset.matchedCount
           ? Number(bibleRoot.dataset.matchedCount)
-          : localGrid
+          : localGrid && bibleRoot
             ? localGrid.querySelectorAll('[data-bible-card]:not([hidden])').length
             : matches.length;
         const footerHtml = bookUsfm
           ? `<button type="button" data-live-search-stay>نمایش همه ${toFaDigits(visibleLocalCount)} نتیجه در همین صفحه</button>`
-          : `<a href="${escapeHtml(`${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>`;
+          : sectionScope
+            ? `<button type="button" data-live-search-stay>مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</button>`
+            : `<a href="${escapeHtml(`${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>`;
         dropdown.innerHTML = `
           <div class="live-search-dropdown-inner">
             ${itemsHtml}
@@ -1168,7 +1179,7 @@
         `;
         dropdown.querySelector('[data-live-search-stay]')?.addEventListener('click', () => {
           closeDropdown();
-          (localGrid || bibleRoot)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          (localGrid || bibleRoot || sectionRoot)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
         activeIdx = -1;
         dropdown.hidden = false;
@@ -2409,6 +2420,16 @@
     const sortSel = root.querySelector('[data-section-sort]');
     const submitBtn = root.querySelector('[data-section-submit]');
     const countEl = root.querySelector('[data-section-count]');
+    const bookPicker = root.querySelector('[data-section-book-picker]');
+    const bookTrigger = bookPicker ? bookPicker.querySelector('[data-section-book-trigger]') : null;
+    const bookLabel = bookPicker ? bookPicker.querySelector('[data-section-book-label]') : null;
+    const bookClear = bookPicker ? bookPicker.querySelector('[data-section-book-clear]') : null;
+    const bookPopover = bookPicker ? bookPicker.querySelector('[data-section-book-popover]') : null;
+    const bookSearch = bookPicker ? bookPicker.querySelector('[data-section-book-search]') : null;
+    const bookClose = bookPicker ? bookPicker.querySelector('[data-section-book-close]') : null;
+    const bookList = bookPicker ? bookPicker.querySelector('[data-section-book-list]') : null;
+    const bookEmpty = bookPicker ? bookPicker.querySelector('[data-section-book-empty]') : null;
+    const bookChapters = bookPicker ? bookPicker.querySelector('[data-section-book-chapters]') : null;
     const datePicker = root.querySelector('[data-section-date-picker]');
     const dateTrigger = datePicker ? datePicker.querySelector('[data-section-date-trigger]') : null;
     const dateLabel = datePicker ? datePicker.querySelector('[data-section-date-label]') : null;
@@ -2428,8 +2449,118 @@
     let datePreset = 'allTime';
     let dateFrom = '';
     let dateTo = '';
+    let selectedBook = 'all';
+    let selectedChapter = 0;
     let currentPage = 1;
     let drpActiveEndpoint = 'from';
+    const chapterCounts = new Map();
+    let chapterCountsReady = false;
+
+    function closeBookPopover() {
+      if (!bookPopover || !bookTrigger) return;
+      bookPopover.hidden = true;
+      bookTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function updateBookDisplay(bookCode, chapterNum) {
+      if (!bookLabel || !bookTrigger) return;
+      const btn = bookList ? bookList.querySelector(`[data-book="${CSS.escape(bookCode || 'all')}"]`) : null;
+      const baseText = (btn && btn.dataset.bookLabel) || 'همه کتاب‌های مقدس';
+      const isFiltered = Boolean(bookCode && bookCode !== 'all');
+      bookLabel.textContent = isFiltered && chapterNum > 0 ? `${baseText} ${toFaDigits(chapterNum)}` : baseText;
+      bookTrigger.classList.toggle('is-filtered', isFiltered);
+      if (bookClear) bookClear.hidden = !isFiltered;
+      if (bookList) {
+        bookList.querySelectorAll('[data-book]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.book === (bookCode || 'all'));
+        });
+      }
+    }
+
+    function renderBookChapters(bookCode, activeChapter = 0) {
+      if (!bookChapters) return;
+      if (!bookCode || bookCode === 'all') {
+        bookChapters.innerHTML = '<p class="book-chapters-empty">یک کتاب را از سمت راست انتخاب کنید تا فصل‌ها نمایش داده شوند.</p>';
+        return;
+      }
+      const bookBtn = bookList ? bookList.querySelector(`[data-book="${CSS.escape(bookCode)}"]`) : null;
+      const labelText = (bookBtn && bookBtn.dataset.bookLabel) || bookCode;
+      const chaptersCount = Number((bookBtn && bookBtn.dataset.bookChapters) || 0);
+      const gridHtml = Array.from({ length: chaptersCount }, (_, i) => {
+        const ch = i + 1;
+        const cnt = chapterCounts.get(`${bookCode}.${ch}`) || 0;
+        const badgeHtml = cnt > 0 ? `<span class="book-chapter-badge">${toFaDigits(cnt)}</span>` : '';
+        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-chapter="${ch}">${toFaDigits(ch)}${badgeHtml}</button>`;
+      }).join('');
+      bookChapters.innerHTML = `
+        <div class="book-chapters-head">
+          <h4 class="book-chapters-title">${escapeHtml(labelText)} · ${toFaDigits(chaptersCount)} فصل</h4>
+          <button type="button" class="book-chapters-all${!activeChapter ? ' is-active' : ''}" data-chapter="0">همه فصل‌ها</button>
+        </div>
+        <div class="book-chapters-grid">${gridHtml}</div>
+      `;
+      bookChapters.querySelectorAll('[data-chapter]').forEach((chBtn) => {
+        chBtn.addEventListener('click', () => {
+          selectedBook = bookCode;
+          selectedChapter = Number(chBtn.dataset.chapter) || 0;
+          updateBookDisplay(selectedBook, selectedChapter);
+          closeBookPopover();
+          apply(true);
+        });
+      });
+    }
+
+    function syncBookPickerVisibility(typeValue) {
+      if (!bookPicker) return;
+      const visible = typeValue === 'bible';
+      bookPicker.hidden = !visible;
+      if (!visible) {
+        selectedBook = 'all';
+        selectedChapter = 0;
+        updateBookDisplay('all', 0);
+        closeBookPopover();
+      }
+    }
+
+    function filterBookOptions(rawQuery) {
+      if (!bookList) return;
+      const q = normalizeLivePersian(rawQuery || '');
+      let visibleCount = 0;
+      let otVisible = 0;
+      let ntVisible = 0;
+      bookList.querySelectorAll('[data-book]').forEach((btn) => {
+        if (btn.dataset.book === 'all') {
+          btn.hidden = Boolean(q);
+          if (!btn.hidden) visibleCount += 1;
+          return;
+        }
+        const hay = normalizeLivePersian(btn.dataset.bookSearch || btn.textContent || '');
+        const match = !q || hay.includes(q);
+        btn.hidden = !match;
+        if (match) {
+          visibleCount += 1;
+          if (btn.dataset.bookTestament === 'OT') otVisible += 1;
+          if (btn.dataset.bookTestament === 'NT') ntVisible += 1;
+        }
+      });
+      const otHeading = bookList.querySelector('[data-book-group="OT"]');
+      const ntHeading = bookList.querySelector('[data-book-group="NT"]');
+      if (otHeading) otHeading.hidden = otVisible === 0;
+      if (ntHeading) ntHeading.hidden = ntVisible === 0;
+      if (bookEmpty) bookEmpty.hidden = visibleCount > 0;
+    }
+
+    async function ensureChapterCounts() {
+      if (chapterCountsReady) return;
+      const index = await getLiveSearchIndex();
+      (index || []).forEach((item) => {
+        if (scope === 'videos' && item.type !== 'video' && item.type !== 'short') return;
+        (item.bibleChapters || []).forEach((chRef) => {
+          chapterCounts.set(chRef, (chapterCounts.get(chRef) || 0) + 1);
+        });
+      });
+      chapterCountsReady = true;
+    }
 
     const MONTHS_FA = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
     const DOW_FA = ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
@@ -2699,6 +2830,8 @@
       const hasActiveFilter = Boolean(
         q ||
         (selectedType && selectedType !== 'all') ||
+        (selectedBook && selectedBook !== 'all') ||
+        selectedChapter > 0 ||
         (selectedCat && selectedCat !== 'all') ||
         (selectedSort && selectedSort !== 'newest') ||
         dateFrom ||
@@ -2729,8 +2862,14 @@
         if (scope === 'posts' && itemType !== 'post') return false;
         if (scope === 'videos') {
           if (itemType !== 'video' && itemType !== 'short') return false;
-          if (selectedType && selectedType !== 'all' && itemType !== selectedType) return false;
+          if (selectedType === 'bible') {
+            if (!(item.bibleBooks && item.bibleBooks.length > 0)) return false;
+          } else if (selectedType && selectedType !== 'all' && itemType !== selectedType) {
+            return false;
+          }
         }
+        if (selectedBook && selectedBook !== 'all' && !(item.bibleBooks || []).includes(selectedBook)) return false;
+        if (selectedBook && selectedBook !== 'all' && selectedChapter > 0 && !(item.bibleChapters || []).includes(`${selectedBook}.${selectedChapter}`)) return false;
         if (selectedCat && selectedCat !== 'all' && !(item.categories || []).includes(selectedCat)) return false;
         const d = (item.date || '').slice(0, 10);
         if (dateFrom && d < dateFrom) return false;
@@ -2822,9 +2961,70 @@
       });
     }
     if (submitBtn) submitBtn.addEventListener('click', () => apply(true));
-    if (typeSel) typeSel.addEventListener('change', () => apply(true));
+    if (typeSel) {
+      typeSel.addEventListener('change', () => {
+        syncBookPickerVisibility(typeSel.value);
+        apply(true);
+      });
+    }
     if (catSel) catSel.addEventListener('change', () => apply(true));
     if (sortSel) sortSel.addEventListener('change', () => apply(true));
+
+    if (bookTrigger && bookPopover) {
+      bookTrigger.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const opening = bookPopover.hidden;
+        if (opening) {
+          await ensureChapterCounts();
+          if (bookSearch) bookSearch.value = '';
+          filterBookOptions('');
+          renderBookChapters(selectedBook, selectedChapter);
+          bookPopover.hidden = false;
+          bookTrigger.setAttribute('aria-expanded', 'true');
+          if (bookSearch) bookSearch.focus();
+        } else {
+          closeBookPopover();
+        }
+      });
+      bookPopover.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', (e) => {
+        if (bookPicker && !bookPicker.contains(e.target)) closeBookPopover();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !bookPopover.hidden) closeBookPopover();
+      });
+    }
+    if (bookClose) bookClose.addEventListener('click', () => { closeBookPopover(); bookTrigger?.focus(); });
+    if (bookSearch) bookSearch.addEventListener('input', () => filterBookOptions(bookSearch.value));
+    if (bookList) {
+      bookList.querySelectorAll('[data-book]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.book || 'all';
+          if (code === 'all') {
+            selectedBook = 'all';
+            selectedChapter = 0;
+            updateBookDisplay('all', 0);
+            closeBookPopover();
+            apply(true);
+          } else {
+            selectedBook = code;
+            selectedChapter = 0;
+            updateBookDisplay(selectedBook, 0);
+            renderBookChapters(selectedBook, 0);
+            apply(true);
+          }
+        });
+      });
+    }
+    if (bookClear) {
+      bookClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectedBook = 'all';
+        selectedChapter = 0;
+        updateBookDisplay('all', 0);
+        apply(true);
+      });
+    }
 
     if (dateTrigger && datePopover) {
       dateTrigger.addEventListener('click', (e) => {
@@ -2858,9 +3058,13 @@
     resetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         if (qInput) qInput.value = '';
-        if (typeSel) { typeSel.value = 'all'; typeSel.dispatchEvent(new Event('change', { bubbles: false })); }
+        if (typeSel) { typeSel.value = ''; typeSel.dispatchEvent(new Event('change', { bubbles: false })); }
         if (catSel) { catSel.value = 'all'; catSel.dispatchEvent(new Event('change', { bubbles: false })); }
         if (sortSel) { sortSel.value = 'newest'; sortSel.dispatchEvent(new Event('change', { bubbles: false })); }
+        selectedBook = 'all';
+        selectedChapter = 0;
+        updateBookDisplay('all', 0);
+        syncBookPickerVisibility(typeSel ? typeSel.value : '');
         drpActiveEndpoint = 'from';
         setDateRange('', '', 'allTime');
         closeDatePopover();
