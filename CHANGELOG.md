@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `0280db7` – Merge pull request #309 from joycemeyer-fa/feat/section-bible-live-search
+- `5dbf049` – Align section filter button right, add Bible book picker and scoped live search
 - `5181043` – Merge pull request #307 from joycemeyer-fa/fix/section-filter-date-popover
 - `21bb046` – Fix section filter date picker alignment and hidden count badge
 - `f7beea3` – Merge pull request #305 from joycemeyer-fa/feat/section-collapsible-filters
