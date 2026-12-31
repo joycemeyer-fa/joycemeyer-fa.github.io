@@ -783,7 +783,7 @@ main {
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
-  :where([data-tooltip]:not(.code-copy-btn)) {
+  :where([data-tooltip]:not(.code-copy-btn):not(.back-to-top)) {
     position: relative;
   }
 
@@ -817,7 +817,8 @@ main {
 
   .btn-icon-reset[data-tooltip]::after,
   .code-copy-btn[data-tooltip]::after,
-  .drp-close-btn[data-tooltip]::after {
+  .drp-close-btn[data-tooltip]::after,
+  .back-to-top[data-tooltip]::after {
     left: auto;
     inset-inline-end: 0;
     transform: translateY(4px);
@@ -828,7 +829,22 @@ main {
   .code-copy-btn[data-tooltip]:hover::after,
   .code-copy-btn[data-tooltip]:focus-visible::after,
   .drp-close-btn[data-tooltip]:hover::after,
-  .drp-close-btn[data-tooltip]:focus-visible::after {
+  .drp-close-btn[data-tooltip]:focus-visible::after,
+  .back-to-top[data-tooltip]:hover::after,
+  .back-to-top[data-tooltip]:focus-visible::after {
+    transform: translateY(0);
+  }
+
+  .site-header [data-tooltip]::after {
+    bottom: auto;
+    top: calc(100% + 6px);
+    left: auto;
+    inset-inline-end: 0;
+    transform: translateY(-4px);
+  }
+
+  .site-header [data-tooltip]:hover::after,
+  .site-header [data-tooltip]:focus-visible::after {
     transform: translateY(0);
   }
 }
