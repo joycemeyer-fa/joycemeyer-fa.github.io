@@ -559,7 +559,7 @@ export function buildStaticSite(options = {}) {
       const totalPages = Math.max(1, Math.ceil(items.length / perPage));
       const filterPanelHtml = `
         <div id="section-filter-panel" class="section-filter-collapse" data-section-filter-root data-section-scope="${escapeHtml(navKey)}" data-section-total="${items.length}" data-count-tpl="{n} از ${toPersianDigits(items.length)} مورد" hidden>
-          <div class="bible-filter-top" style="margin-block-end:0.75rem;">
+          <div class="section-filter-top">
             <span class="badge" data-section-count hidden></span>
             <div class="drp-wrap" data-section-date-picker>
               <button type="button" class="drp-trigger" data-section-date-trigger aria-haspopup="dialog" aria-expanded="false">
