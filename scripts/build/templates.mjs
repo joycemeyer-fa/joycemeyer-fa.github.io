@@ -121,7 +121,7 @@ export function renderLayout({
   <link rel="icon" type="image/png" sizes="32x32" href="${withBase(basePath, '/assets/images/favicon-32x32.png')}">
   <link rel="icon" type="image/png" sizes="64x64" href="${withBase(basePath, '/assets/images/favicon-64x64.png')}">
   <link rel="apple-touch-icon" sizes="180x180" href="${withBase(basePath, '/assets/images/apple-touch-icon.png')}">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'self'; form-action 'self';">
   <link rel="preload" href="${withBase(basePath, '/assets/fonts/Vazirmatn-Variable.woff2')}" as="font" type="font/woff2" crossorigin>
   <script src="${withBase(basePath, '/assets/js/theme-init.js')}"></script>
   <link rel="stylesheet" href="${withBase(basePath, '/assets/css/styles.css')}">

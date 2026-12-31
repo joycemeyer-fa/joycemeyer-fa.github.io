@@ -2081,14 +2081,17 @@ export function buildStaticSite(options = {}) {
           <div class="api-console" style="margin-bottom:2rem;">
             <div class="filter-bar" style="margin:0;padding:0.75rem;">
               <label class="sr-only" for="api-endpoint-select">انتخاب Endpoint</label>
-              <select id="api-endpoint-select" style="flex:1 1 100%;min-width:240px;">
-                ${apiEndpoints
-                  .map(
-                    (e) =>
-                      `<option value="${escapeHtml(e.path)}">${escapeHtml(e.path)} - ${escapeHtml(e.label)}</option>`
-                  )
-                  .join('')}
-              </select>
+              <div class="select-icon-wrap" style="flex:1 1 100%;min-width:240px;">
+                ${renderIcon('code', 15)}
+                <select id="api-endpoint-select">
+                  ${apiEndpoints
+                    .map(
+                      (e) =>
+                        `<option value="${escapeHtml(e.path)}">${escapeHtml(e.path)} - ${escapeHtml(e.label)}</option>`
+                    )
+                    .join('')}
+                </select>
+              </div>
             </div>
 
             <div id="api-filter-bar" class="filter-bar api-actions-bar" style="margin:0.5rem 0 0;padding:0.65rem 0.75rem;gap:0.6rem;align-items:center;">
