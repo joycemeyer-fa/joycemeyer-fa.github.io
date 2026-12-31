@@ -151,7 +151,7 @@ export function renderLayout({
         </form>
 
         <a class="icon-btn" href="${withBase(basePath, '/search/')}" aria-label="صفحه جستجو" data-tooltip="جستجو">${renderIcon('search', 18)}</a>
-        <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="تغییر حالت روشنایی" data-tooltip="تغییر پوسته">${renderIcon('moon', 18)}</button>
+        <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="تغییر حالت روشنایی" data-tooltip="حالت تاریک">${renderIcon('moon', 18)}</button>
         <button id="mobile-menu-open" type="button" class="icon-btn mobile-menu-btn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-drawer">${renderIcon('menu', 18)}</button>
       </div>
     </div>
