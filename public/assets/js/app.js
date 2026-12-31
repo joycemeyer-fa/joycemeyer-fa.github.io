@@ -1547,7 +1547,15 @@
     if (!root) return;
     const grid = root.querySelector('[data-bible-grid]');
     const qInput = root.querySelector('[data-bible-q]');
-    const verseSel = root.querySelector('[data-bible-verse]');
+    const versePicker = root.querySelector('[data-bible-verse-picker]');
+    const verseTrigger = versePicker ? versePicker.querySelector('[data-verse-trigger]') : null;
+    const verseLabel = versePicker ? versePicker.querySelector('[data-verse-label]') : null;
+    const verseClear = versePicker ? versePicker.querySelector('[data-verse-clear]') : null;
+    const versePopover = versePicker ? versePicker.querySelector('[data-verse-popover]') : null;
+    const verseSearch = versePicker ? versePicker.querySelector('[data-verse-search]') : null;
+    const verseClose = versePicker ? versePicker.querySelector('[data-verse-close]') : null;
+    const verseList = versePicker ? versePicker.querySelector('[data-verse-list]') : null;
+    const verseEmpty = versePicker ? versePicker.querySelector('[data-verse-empty]') : null;
     const typeSel = root.querySelector('[data-bible-type]');
     const sortSel = root.querySelector('[data-bible-sort]');
     const countEl = root.querySelector('[data-bible-count]');
@@ -1560,10 +1568,52 @@
     const useFa = root.dataset.faDigits === '1';
     const fmtNum = (n) => (useFa ? String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : String(n));
 
+    let selectedVerse = '';
+    const defaultVerseText = verseLabel ? verseLabel.textContent : '';
+
+    function closeVersePopover() {
+      if (!versePopover || !verseTrigger) return;
+      versePopover.hidden = true;
+      verseTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function setSelectedVerse(val) {
+      selectedVerse = val || '';
+      const activeBtn = verseList ? verseList.querySelector(`[data-verse-value="${CSS.escape(selectedVerse)}"]`) : null;
+      if (verseLabel) {
+        verseLabel.textContent = (activeBtn && activeBtn.dataset.verseText) || defaultVerseText;
+      }
+      if (verseTrigger) verseTrigger.classList.toggle('is-filtered', Boolean(selectedVerse));
+      if (verseClear) verseClear.hidden = !selectedVerse;
+      if (verseList) {
+        verseList.querySelectorAll('[data-verse-value]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.verseValue === selectedVerse);
+        });
+      }
+    }
+
+    function filterVerseOptions(rawQ) {
+      if (!verseList) return;
+      const nq = (rawQ || '').trim().toLowerCase();
+      let visibleCount = 0;
+      verseList.querySelectorAll('[data-verse-value]').forEach((btn) => {
+        if (!btn.dataset.verseValue) {
+          btn.hidden = Boolean(nq);
+          if (!btn.hidden) visibleCount += 1;
+          return;
+        }
+        const hay = (btn.dataset.verseSearch || btn.textContent || '').toLowerCase();
+        const match = !nq || hay.includes(nq);
+        btn.hidden = !match;
+        if (match) visibleCount += 1;
+      });
+      if (verseEmpty) verseEmpty.hidden = visibleCount > 0;
+    }
+
     const params = new URLSearchParams(window.location.search);
     if (qInput && params.get('q')) qInput.value = params.get('q');
-    if (verseSel && params.get('verse') && Array.from(verseSel.options).some((o) => o.value === params.get('verse'))) {
-      verseSel.value = params.get('verse');
+    if (params.get('verse') && verseList && verseList.querySelector(`[data-verse-value="${CSS.escape(params.get('verse'))}"]`)) {
+      setSelectedVerse(params.get('verse'));
     }
     if (typeSel && params.get('type') && Array.from(typeSel.options).some((o) => o.value === params.get('type'))) {
       typeSel.value = params.get('type');
@@ -1574,7 +1624,7 @@
 
     const apply = (syncUrl) => {
       const q = (qInput?.value || '').trim().toLowerCase();
-      const verse = verseSel?.value || '';
+      const verse = selectedVerse;
       const type = typeSel?.value || '';
       const sort = sortSel?.value || 'date_desc';
 
@@ -1613,15 +1663,63 @@
       }
     };
 
+    if (verseClear) {
+      verseClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSelectedVerse('');
+        apply(true);
+      });
+    }
+
+    if (verseTrigger && versePopover) {
+      versePopover.addEventListener('click', (e) => e.stopPropagation());
+      verseTrigger.addEventListener('click', () => {
+        const opening = versePopover.hidden;
+        versePopover.hidden = !opening;
+        verseTrigger.setAttribute('aria-expanded', String(opening));
+        if (opening && verseSearch) {
+          verseSearch.value = '';
+          filterVerseOptions('');
+          verseSearch.focus();
+        }
+      });
+      if (verseClose) {
+        verseClose.addEventListener('click', () => {
+          closeVersePopover();
+          verseTrigger.focus();
+        });
+      }
+      if (verseSearch) {
+        verseSearch.addEventListener('input', () => filterVerseOptions(verseSearch.value));
+      }
+      if (verseList) {
+        verseList.querySelectorAll('[data-verse-value]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setSelectedVerse(btn.dataset.verseValue || '');
+            closeVersePopover();
+            apply(true);
+          });
+        });
+      }
+      document.addEventListener('click', (e) => {
+        if (!versePopover.hidden && e.target.isConnected && !e.target.closest('[data-bible-verse-picker]')) {
+          closeVersePopover();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !versePopover.hidden) {
+          closeVersePopover();
+          verseTrigger.focus();
+        }
+      });
+    }
+
     qInput?.addEventListener('input', () => apply(true));
-    [verseSel, typeSel, sortSel].forEach((el) => el?.addEventListener('change', () => apply(true)));
+    [typeSel, sortSel].forEach((el) => el?.addEventListener('change', () => apply(true)));
     resetBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
         if (qInput) qInput.value = '';
-        if (verseSel) {
-          verseSel.value = '';
-          verseSel.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        setSelectedVerse('');
         if (typeSel) {
           typeSel.value = '';
           typeSel.dispatchEvent(new Event('change', { bubbles: true }));
