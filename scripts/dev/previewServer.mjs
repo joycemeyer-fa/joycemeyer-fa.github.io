@@ -40,9 +40,9 @@ if (!fs.existsSync(DIST_DIR)) {
 }
 
 const server = http.createServer((req, res) => {
-  const urlObj = new URL(req.url || '/', `http://${HOST}:${PORT}`);
   let pathname;
   try {
+    const urlObj = new URL(req.url || '/', `http://${HOST}:${PORT}`);
     pathname = decodeURIComponent(urlObj.pathname);
   } catch {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -72,8 +72,15 @@ const server = http.createServer((req, res) => {
   }
 
   const ext = path.extname(filePath).toLowerCase();
+  const stream = fs.createReadStream(filePath);
+  stream.on('error', () => {
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    }
+    res.end('Internal Server Error');
+  });
   res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-  fs.createReadStream(filePath).pipe(res);
+  stream.pipe(res);
 });
 
 server.listen(PORT, HOST, () => {

@@ -57,6 +57,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq php-cli kotlin nlohmann-json3-dev
           curl -sL "https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar" -o /tmp/json.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  /tmp/json.jar" | sha256sum -c -
 
       - name: Build static site
         run: |

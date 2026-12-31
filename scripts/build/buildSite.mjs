@@ -27,6 +27,19 @@ import {
 } from './shortLinks.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function sanitizeSafeUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '#';
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  try {
+    const u = new URL(s);
+    if (u.protocol === 'https:' || u.protocol === 'http:') return s;
+  } catch {
+    return '#';
+  }
+  return '#';
+}
 const ROOT_DIR = path.resolve(__dirname, '../..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -394,11 +407,11 @@ export function buildStaticSite(options = {}) {
                   <span class="badge badge-neutral">${escapeHtml(CONTENT_TYPE_LABELS[todayHighlight.type] || todayHighlight.type)}</span>
                 </div>
                 <h2 style="margin:0;font-size:1.25rem;">
-                  <a data-daily-title href="${escapeHtml(todayHighlight.url)}" style="color:var(--text-primary);">${escapeHtml(todayHighlight.title)}</a>
+                  <a data-daily-title href="${escapeHtml(sanitizeSafeUrl(todayHighlight.url))}" style="color:var(--text-primary);">${escapeHtml(todayHighlight.title)}</a>
                 </h2>
                 <p class="text-justify" data-daily-excerpt style="margin:0;color:var(--text-secondary);">${escapeHtml(todayHighlight.description)}</p>
                 <div style="margin-top:auto;">
-                  <a data-daily-cta class="btn btn-primary btn-sm" href="${escapeHtml(todayHighlight.url)}">${renderIcon('sparkles', 15)} مشاهده الهام امروز</a>
+                  <a data-daily-cta class="btn btn-primary btn-sm" href="${escapeHtml(sanitizeSafeUrl(todayHighlight.url))}">${renderIcon('sparkles', 15)} مشاهده الهام امروز</a>
                 </div>
               </article>
             `
@@ -1409,7 +1422,7 @@ export function buildStaticSite(options = {}) {
                     </div>
                     <h2 class="card-title">${escapeHtml(item.title)}</h2>
                     <div class="card-actions">
-                      <a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده / دریافت از منبع رسمی</a>
+                      <a class="btn btn-primary btn-sm" href="${escapeHtml(sanitizeSafeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده / دریافت از منبع رسمی</a>
                     </div>
                   </article>
                 `
