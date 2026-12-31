@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `065afe6` – Merge pull request #281 from joycemeyer-fa/fix/bible-card-search-parity
+- `2eb23bc` – fix(bible): align /bible/&lt;usfm&gt;/ data-search index and query normalization with live search
 - `249394a` – Merge pull request #280 from joycemeyer-fa/fix/fa-bible-books-cors-and-docker
 - `77bc96d` – fix: render FA Bible book names in /bible/&lt;usfm&gt;/, pin LanguageTool digest, restrict MCP CORS
 - `eab6695` – Merge pull request #279 from joycemeyer-fa/fix/security-audit-and-docs-sync
