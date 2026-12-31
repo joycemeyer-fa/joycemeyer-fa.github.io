@@ -19,3 +19,6 @@ description: Security and code quality rules for joycemeyer-fa.github.io coverin
    - Prefer `execFileSync` / `execFile` with argument arrays over `execSync` shell strings.
    - Guard static file servers (`scripts/dev/previewServer.mjs`) against `URIError` from `decodeURIComponent` and verify `path.sep` boundary on `DIST_DIR`.
    - Maintain explicit least-privilege `permissions:` in all `.github/workflows/*.yml`.
+
+4. **Clean Static Asset URLs (No `?v=` Cache-Busting Query Strings)**:
+   - Do **not** append `?v=...` (or similar cache-busting query parameters) to CSS, JS, or other static asset URLs in templates or build scripts (e.g., use `/assets/css/styles.css` and `/assets/js/app.js` instead of `/assets/css/styles.css?v=...`).
