@@ -249,51 +249,22 @@ export function buildStaticSite(options = {}) {
     );
 
     // Static client search index (strictly published content; never unlicensed Bible text)
-    const bibleBookContentCounts = new Map();
-    for (const item of allContents) {
-      const seen = new Set();
-      for (const ref of item.bibleReferences) {
-        if (ref.book_code && !seen.has(ref.book_code)) {
-          seen.add(ref.book_code);
-          bibleBookContentCounts.set(ref.book_code, (bibleBookContentCounts.get(ref.book_code) || 0) + 1);
-        }
-      }
-    }
-
-    const searchIndex = [
-      ...allContents.map((item) => ({
-        id: item.id,
-        type: item.content_type,
-        title: item.title,
-        description: item.description,
-        date: item.published_at,
-        dateJalali: formatDualDate(item.published_at).jalali,
-        url: contentUrl(basePath, item),
-        categories: item.categories.map((c) => c.slug),
-        categoryNames: item.categories.map((c) => c.name_fa),
-        tNorm: normalizePersian(item.title),
-        dNorm: normalizePersian(`${item.description} ${item.playlist_title || ''} ${(item.body_markdown || '').slice(0, 600)}`),
-        cNorm: normalizePersian(item.categories.map((c) => c.name_fa).join(' ')),
-        rNorm: normalizePersian(item.bibleReferences.map((r) => r.display_fa).join(' ')),
-        bibleBooks: Array.from(new Set(item.bibleReferences.map((r) => r.book_code).filter(Boolean))),
-      })),
-      ...bibleBooks.map((book) => ({
-        id: `bible-${book.usfm.toLowerCase()}`,
-        type: 'bible',
-        title: book.nameFa,
-        description: `${book.testament === 'OT' ? 'عهد عتیق' : 'عهد جدید'} · ${toPersianDigits(book.chapters)} فصل · ${toPersianDigits(bibleBookContentCounts.get(book.usfm) || 0)} محتوای مرتبط`,
-        date: '',
-        dateJalali: '',
-        url: `${basePath}/bible/${book.usfm.toLowerCase()}/`,
-        categories: [],
-        categoryNames: [],
-        tNorm: normalizePersian([book.nameFa, ...(book.aliases || [])].join(' ')),
-        dNorm: normalizePersian(`${book.testament === 'OT' ? 'عهد عتیق' : 'عهد جدید'} کتاب مقدس ${book.usfm}`),
-        cNorm: '',
-        rNorm: normalizePersian([book.nameFa, ...(book.aliases || [])].join(' ')),
-        bibleBooks: [book.usfm],
-      })),
-    ];
+    const searchIndex = allContents.map((item) => ({
+      id: item.id,
+      type: item.content_type,
+      title: item.title,
+      description: item.description,
+      date: item.published_at,
+      dateJalali: formatDualDate(item.published_at).jalali,
+      url: contentUrl(basePath, item),
+      categories: item.categories.map((c) => c.slug),
+      categoryNames: item.categories.map((c) => c.name_fa),
+      tNorm: normalizePersian(item.title),
+      dNorm: normalizePersian(`${item.description} ${item.playlist_title || ''} ${(item.body_markdown || '').slice(0, 600)}`),
+      cNorm: normalizePersian(item.categories.map((c) => c.name_fa).join(' ')),
+      rNorm: normalizePersian(item.bibleReferences.map((r) => r.display_fa).join(' ')),
+      bibleBooks: Array.from(new Set(item.bibleReferences.map((r) => r.book_code).filter(Boolean))),
+    }));
     writeFileEnsuringDir(
       path.join(outDir, 'data', 'search-index.json'),
       JSON.stringify(searchIndex)

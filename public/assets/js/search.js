@@ -385,7 +385,11 @@
 
       const matched = [];
       for (const item of index) {
-        if (state.type !== 'all' && item.type !== state.type) continue;
+        if (state.type === 'bible') {
+          if (!(item.bibleBooks && item.bibleBooks.length > 0)) continue;
+        } else if (state.type !== 'all' && item.type !== state.type) {
+          continue;
+        }
         if (state.category !== 'all' && !(item.categories || []).includes(state.category)) continue;
         if (state.book !== 'all' && !(item.bibleBooks || []).includes(state.book)) continue;
         if ((from || to) && !item.date) continue;
