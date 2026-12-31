@@ -3094,22 +3094,40 @@ main {
 }
 
 .book-group-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-muted);
-  padding: 0.55rem 0.9rem 0.3rem;
+  color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 13%, var(--bg-surface));
+  border-inline-start: 3px solid var(--brand-primary);
+  border-radius: var(--radius-sm);
+  padding: 0.42rem 0.65rem;
+  margin: 0.35rem 0 0.2rem;
 }
 
 .book-group-heading[hidden] {
   display: none;
 }
 
-.book-group-divider {
-  margin-top: 0.35rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--border-strong);
+.book-group-nt {
+  margin-top: 0.75rem;
+}
+
+.book-group-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  color: var(--text-primary);
 }
 
 .book-popover-empty {

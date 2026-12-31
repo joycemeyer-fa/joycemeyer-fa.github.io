@@ -1134,9 +1134,9 @@ export function buildStaticSite(options = {}) {
                 </div>
                 <div id="book-popover-list" class="book-popover-list">
                   <button type="button" class="drp-preset-btn is-active" data-book="all" data-book-label="همه کتاب‌های کتاب مقدس">همه کتاب‌های کتاب مقدس</button>
-                  <div class="book-group-heading" data-book-group="OT">عهد عتیق (۳۹ کتاب)</div>
+                  <div class="book-group-heading" data-book-group="OT"><span>عهد عتیق</span><span class="book-group-count">۳۹</span></div>
                   ${bibleBooks.filter((b) => b.testament === 'OT').map((b) => `<button type="button" class="drp-preset-btn" data-book="${escapeHtml(b.usfm)}" data-book-testament="OT" data-book-label="${escapeHtml(b.nameFa)}" data-book-chapters="${escapeHtml(String(b.chapters))}" data-book-search="${escapeHtml([b.nameFa, b.usfm, ...(b.aliases || [])].join(' ').toLowerCase())}">${escapeHtml(b.nameFa)}</button>`).join('')}
-                  <div class="book-group-heading book-group-divider" data-book-group="NT">عهد جدید (۲۷ کتاب)</div>
+                  <div class="book-group-heading book-group-nt" data-book-group="NT"><span>عهد جدید</span><span class="book-group-count">۲۷</span></div>
                   ${bibleBooks.filter((b) => b.testament === 'NT').map((b) => `<button type="button" class="drp-preset-btn" data-book="${escapeHtml(b.usfm)}" data-book-testament="NT" data-book-label="${escapeHtml(b.nameFa)}" data-book-chapters="${escapeHtml(String(b.chapters))}" data-book-search="${escapeHtml([b.nameFa, b.usfm, ...(b.aliases || [])].join(' ').toLowerCase())}">${escapeHtml(b.nameFa)}</button>`).join('')}
                   <p id="book-popover-empty" class="book-popover-empty" hidden>کتابی یافت نشد.</p>
                 </div>
