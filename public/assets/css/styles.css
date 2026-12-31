@@ -3306,8 +3306,8 @@ main {
   z-index: 1;
 }
 
-.select-icon-wrap > select {
-  padding-inline-start: 2.25rem;
+.filter-bar .select-icon-wrap > select {
+  padding-inline-start: 2.35rem;
   width: 100%;
 }
 
@@ -4085,12 +4085,12 @@ main {
 }
 
 .bible-filter-bar {
-  display: grid;
-  grid-template-columns: minmax(200px, 1.4fr) minmax(170px, 1.1fr) minmax(145px, 0.9fr) minmax(145px, 0.9fr) auto;
-  gap: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   align-items: center;
-  padding: 0.9rem;
-  margin-bottom: 1.35rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -4099,7 +4099,7 @@ main {
 
 .bible-filter-bar .search-input-wrap {
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 100%;
 }
 
 .bible-filter-bar .search-input-wrap input {
