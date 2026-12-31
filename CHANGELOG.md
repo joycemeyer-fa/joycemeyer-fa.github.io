@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `ae8aef2` – Merge pull request #178 from joycemeyer-fa/feat/book-chapter-count-badges
+- `304226b` – feat(search): show content count badges on Bible chapter buttons
 - `7083e68` – Merge pull request #176 from joycemeyer-fa/fix/book-popover-two-column-chapters
 - `7894a84` – fix(search): two-column Bible book + chapter popover with top search bar
 - `142fea1` – Merge pull request #174 from joycemeyer-fa/feat/search-bible-book-popover
