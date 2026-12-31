@@ -647,6 +647,7 @@ export function buildStaticSite(options = {}) {
               <button type="button" class="btn btn-icon-reset" data-section-reset aria-label="پاک کردن" data-tooltip="پاک کردن" hidden>${renderIcon('trash', 15)}</button>
             </div>
           </div>
+          <div class="search-compare-banner" data-section-compare-banner hidden></div>
         </div>
       `;
       for (let page = 1; page <= totalPages; page += 1) {
