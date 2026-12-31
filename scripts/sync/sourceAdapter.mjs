@@ -478,7 +478,10 @@ export function syncFromJoyceMeyerRepo(db, sourceDir, options = {}) {
       if (seenSourceIds.has(sourceId)) continue;
       seenSourceIds.add(sourceId);
 
-      const isShort = video.kind === 'Short';
+      const isShort =
+        video.kind === 'Short' ||
+        /#shorts?\b/i.test(`${video.title || ''} ${video.description || ''}`) ||
+        /\/shorts\//i.test(video.url || '');
       const contentType = isShort ? 'short' : 'video';
       const title = autoCorrectPersianText(String(video.title).trim());
       const publishedAt = String(video.publishDate || '2026-01-01').trim();

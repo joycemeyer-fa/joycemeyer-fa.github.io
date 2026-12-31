@@ -401,11 +401,22 @@
       const from = rangeOverride ? rangeOverride.from : state.from;
       const to = rangeOverride ? rangeOverride.to : state.to;
 
+      const resolveItemType = (item) => {
+        if (
+          item.type === 'video' &&
+          (/#shorts?\b/i.test(`${item.title || ''} ${item.description || ''}`) || String(item.url || '').includes('/s-'))
+        ) {
+          return 'short';
+        }
+        return item.type;
+      };
+
       const matched = [];
       for (const item of index) {
+        const itemType = resolveItemType(item);
         if (state.type === 'bible') {
           if (!(item.bibleBooks && item.bibleBooks.length > 0)) continue;
-        } else if (state.type !== 'all' && item.type !== state.type) {
+        } else if (state.type !== 'all' && itemType !== state.type) {
           continue;
         }
         if (state.category !== 'all' && !(item.categories || []).includes(state.category)) continue;
@@ -814,23 +825,47 @@
           </div>
         `;
       } else {
+        const play22 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+        const play14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+        const video14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>';
+        const bookOpen14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>';
+        const eye14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+        const cal14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
         resultsEl.innerHTML = `<div class="cards-grid">${slice
-          .map(
-            ({ item }) => `
+          .map(({ item }) => {
+            const itemType =
+              item.type === 'video' &&
+              (/#shorts?\b/i.test(`${item.title || ''} ${item.description || ''}`) || String(item.url || '').includes('/s-'))
+                ? 'short'
+                : item.type;
+            const isVideo = itemType === 'video' || itemType === 'short';
+            const detailUrl = sanitizeUrl(`${BASE_PATH}${item.url}`);
+            const dateStr = item.dateJalali ? `${item.dateJalali} (${item.date})` : toPersianDigits(item.date || '');
+            const primaryCatName = item.categoryNames?.[0] || '';
+            const primaryCatSlug = item.categories?.[0] || '';
+            const videoHeader = isVideo
+              ? `<a class="video-thumb-placeholder" href="${escapeHtml(detailUrl)}" aria-label="مشاهده صفحه ویدیو: ${escapeHtml(item.title)}"><span class="play-circle" aria-hidden="true">${play22}</span><span style="font-size:0.82rem;font-weight:700;opacity:0.95;">صفحه ویدیو</span>${item.durationText ? `<span class="video-duration-pill">${escapeHtml(item.durationText)}</span>` : ''}</a>`
+              : '';
+            const modalButton = isVideo
+              ? `<button type="button" class="btn btn-secondary btn-sm" data-open-video-modal data-video-id="${escapeHtml(item.youtubeId || '')}" data-title="${escapeHtml(item.title)}" data-description="${escapeHtml(item.description)}" data-date="${escapeHtml(dateStr)}" data-category="${escapeHtml(primaryCatName)}" data-source-url="${escapeHtml(item.sourceUrl || '')}" data-detail-url="${escapeHtml(detailUrl)}">${play14} پخش سریع</button>`
+              : `<button type="button" class="btn btn-secondary btn-sm" data-open-content-modal data-title="${escapeHtml(item.title)}" data-body="${escapeHtml(item.description)}" data-date="${escapeHtml(dateStr)}" data-category="${escapeHtml(primaryCatName)}" data-source-url="${escapeHtml(item.sourceUrl || '')}" data-detail-url="${escapeHtml(detailUrl)}">${eye14} نمایش سریع</button>`;
+            return `
             <article class="card">
+              ${videoHeader}
               <div class="card-meta">
-                <span class="badge">${escapeHtml(TYPE_LABELS[item.type] || item.type)}</span>
-                ${item.date ? `<span class="dual-date"><span>${escapeHtml(item.dateJalali || toPersianDigits(item.date))}</span> <bdi dir="ltr" class="date-original">${escapeHtml(item.date)}</bdi></span>` : ''}
-                ${item.categoryNames.length && item.categories?.length ? `<a class="badge badge-neutral" href="${escapeHtml(`${BASE_PATH}/categories/${encodeURIComponent(item.categories[0])}/`)}">${escapeHtml(item.categoryNames[0])}</a>` : item.categoryNames.length ? `<span class="badge badge-neutral">${escapeHtml(item.categoryNames[0])}</span>` : ''}
+                <span class="badge">${escapeHtml(TYPE_LABELS[itemType] || itemType)}</span>
+                ${item.date ? `<span class="dual-date">${cal14} <span>${escapeHtml(item.dateJalali || toPersianDigits(item.date))}</span> <bdi dir="ltr" class="date-original">${escapeHtml(item.date)}</bdi></span>` : ''}
+                ${primaryCatName && primaryCatSlug ? `<a class="badge badge-neutral" href="${escapeHtml(`${BASE_PATH}/categories/${encodeURIComponent(primaryCatSlug)}/`)}">${escapeHtml(primaryCatName)}</a>` : primaryCatName ? `<span class="badge badge-neutral">${escapeHtml(primaryCatName)}</span>` : ''}
               </div>
-              <h3 class="card-title"><a href="${escapeHtml(sanitizeUrl(`${BASE_PATH}${item.url}`))}">${escapeHtml(item.title)}</a></h3>
+              <h3 class="card-title"><a href="${escapeHtml(detailUrl)}">${escapeHtml(item.title)}</a></h3>
               <p class="card-excerpt">${escapeHtml(item.description)}</p>
               <div class="card-actions">
-                <a class="btn btn-primary btn-sm" href="${escapeHtml(sanitizeUrl(`${BASE_PATH}${item.url}`))}">مشاهده</a>
+                <a class="btn btn-primary btn-sm" href="${escapeHtml(detailUrl)}">${isVideo ? video14 : bookOpen14} ${isVideo ? 'صفحه ویدیو' : 'مطالعه کامل'}</a>
+                ${modalButton}
               </div>
             </article>
-          `
-          )
+          `;
+          })
           .join('')}</div>`;
       }
 
