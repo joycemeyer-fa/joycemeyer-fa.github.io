@@ -1041,27 +1041,53 @@ export function buildStaticSite(options = {}) {
                     ${renderIcon('search', 16)}
                     <input type="search" data-bible-q placeholder="فیلتر بر اساس عنوان یا کلمه کلیدی..." aria-label="جستجو در نتایج">
                   </div>
-                  <select data-bible-verse aria-label="فیلتر بر اساس آیه">
-                    <option value="">همه آیات (${toPersianDigits(sortedRefs.length)})</option>
-                    ${sortedRefs
-                      .map((r) => {
-                        const cnt = refCounts.get(r.ref_key) || 0;
-                        return `<option value="${escapeHtml(r.ref_key)}">${escapeHtml(r.display_fa)}${cnt ? ` (${toPersianDigits(cnt)})` : ''}</option>`;
-                      })
-                      .join('')}
-                  </select>
-                  <select data-bible-type aria-label="نوع محتوا">
-                    <option value="">همه انواع</option>
-                    <option value="devotional">تأملات روزانه</option>
-                    <option value="video">ویدیوها</option>
-                    <option value="short">کوتاه (Shorts)</option>
-                    <option value="post">مطالب</option>
-                  </select>
-                  <select data-bible-sort aria-label="مرتب‌سازی">
-                    <option value="date_desc">جدیدترین</option>
-                    <option value="date_asc">قدیمی‌ترین</option>
-                    <option value="title_asc">عنوان (الف–ی)</option>
-                  </select>
+                  <div class="drp-wrap" data-bible-verse-picker>
+                    <button type="button" class="drp-trigger" data-verse-trigger aria-haspopup="dialog" aria-expanded="false">
+                      ${renderIcon('bible', 16)}
+                      <span class="drp-trigger-text">
+                        <span class="drp-trigger-preset" data-verse-label>همه آیات (${toPersianDigits(sortedRefs.length)})</span>
+                      </span>
+                      <span class="drp-trigger-chevron" aria-hidden="true">${renderIcon('chevronDown', 14)}</span>
+                    </button>
+                    <button type="button" class="drp-clear" data-verse-clear aria-label="پاک کردن فیلتر آیه" title="پاک کردن فیلتر آیه" hidden>${renderIcon('x', 14)}</button>
+                    <div class="drp-popover verse-popover" data-verse-popover role="dialog" aria-label="انتخاب آیه" hidden>
+                      <div class="book-popover-head">
+                        <div class="book-popover-search-wrap">
+                          ${renderIcon('search', 15)}
+                          <input type="search" class="book-popover-search" data-verse-search placeholder="جستجوی آیه..." aria-label="جستجوی آیه" autocomplete="off">
+                        </div>
+                        <button type="button" class="drp-close-btn" data-verse-close aria-label="بستن">${renderIcon('x', 14)}</button>
+                      </div>
+                      <div class="verse-popover-list" data-verse-list>
+                        <button type="button" class="drp-preset-btn verse-popover-item is-active" data-verse-value="" data-verse-text="همه آیات (${toPersianDigits(sortedRefs.length)})"><span>همه آیات</span><span class="book-group-count">${toPersianDigits(sortedRefs.length)}</span></button>
+                        ${sortedRefs
+                          .map((r) => {
+                            const cnt = refCounts.get(r.ref_key) || 0;
+                            return `<button type="button" class="drp-preset-btn verse-popover-item" data-verse-value="${escapeHtml(r.ref_key)}" data-verse-text="${escapeHtml(r.display_fa)}${cnt ? ` (${toPersianDigits(cnt)})` : ''}" data-verse-search="${escapeHtml(r.display_fa.toLowerCase())}"><span>${escapeHtml(r.display_fa)}</span>${cnt ? `<span class="book-group-count">${toPersianDigits(cnt)}</span>` : ''}</button>`;
+                          })
+                          .join('')}
+                        <p class="book-popover-empty" data-verse-empty hidden>آیه‌ای یافت نشد.</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="select-icon-wrap">
+                    ${renderIcon('layers', 15)}
+                    <select data-bible-type aria-label="نوع محتوا">
+                      <option value="">همه انواع</option>
+                      <option value="devotional">تأملات روزانه</option>
+                      <option value="video">ویدیوها</option>
+                      <option value="short">کوتاه (Shorts)</option>
+                      <option value="post">مطالب</option>
+                    </select>
+                  </div>
+                  <div class="select-icon-wrap">
+                    ${renderIcon('sliders', 15)}
+                    <select data-bible-sort aria-label="مرتب‌سازی">
+                      <option value="date_desc">جدیدترین</option>
+                      <option value="date_asc">قدیمی‌ترین</option>
+                      <option value="title_asc">عنوان (الف–ی)</option>
+                    </select>
+                  </div>
                   <button type="button" class="btn btn-ghost btn-sm" data-bible-reset hidden>${renderIcon('close', 14)} پاک کردن فیلتر</button>
                 </div>
                 <div class="cards-grid" data-bible-grid>
@@ -1160,26 +1186,36 @@ export function buildStaticSite(options = {}) {
           <form id="global-search-form" class="filter-bar" role="search">
             <label class="sr-only" for="search-q">عبارت جستجو</label>
             <div class="search-input-wrap">
+              ${renderIcon('search', 16)}
               <input id="search-q" type="search" name="q" placeholder="مثلاً: آرامش، بخشش، یوحنا، ایمان..." autocomplete="off" data-live-search-input>
               <div class="live-search-dropdown" data-live-search-dropdown role="listbox" hidden></div>
             </div>
-            <select id="search-type" name="type" aria-label="فیلتر نوع محتوا">
-              <option value="all">همه نوع محتوا</option>
-              <option value="devotional">تأملات روزانه</option>
-              <option value="post">مطالب و پیام‌ها</option>
-              <option value="video">ویدیوها</option>
-              <option value="short">ویدیوهای کوتاه</option>
-              <option value="bible">کتاب مقدس</option>
-            </select>
-            <select id="search-category" name="category" aria-label="فیلتر موضوع">
-              <option value="all">همه موضوعات</option>
-              ${categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name_fa)}</option>`).join('')}
-            </select>
-            <select id="search-sort" name="sort" aria-label="مرتب‌سازی">
-              <option value="relevance">مرتبط‌ترین</option>
-              <option value="date_desc">جدیدترین</option>
-              <option value="date_asc">قدیمی‌ترین</option>
-            </select>
+            <div class="select-icon-wrap">
+              ${renderIcon('layers', 15)}
+              <select id="search-type" name="type" aria-label="فیلتر نوع محتوا">
+                <option value="all">همه نوع محتوا</option>
+                <option value="devotional">تأملات روزانه</option>
+                <option value="post">مطالب و پیام‌ها</option>
+                <option value="video">ویدیوها</option>
+                <option value="short">ویدیوهای کوتاه</option>
+                <option value="bible">کتاب مقدس</option>
+              </select>
+            </div>
+            <div class="select-icon-wrap">
+              ${renderIcon('tag', 15)}
+              <select id="search-category" name="category" aria-label="فیلتر موضوع">
+                <option value="all">همه موضوعات</option>
+                ${categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name_fa)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="select-icon-wrap">
+              ${renderIcon('sliders', 15)}
+              <select id="search-sort" name="sort" aria-label="مرتب‌سازی">
+                <option value="relevance">مرتبط‌ترین</option>
+                <option value="date_desc">جدیدترین</option>
+                <option value="date_asc">قدیمی‌ترین</option>
+              </select>
+            </div>
             <button type="submit" class="btn btn-primary">${renderIcon('search', 16)} جستجو</button>
           </form>
 

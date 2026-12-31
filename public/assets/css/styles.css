@@ -1638,7 +1638,7 @@ main {
 /* Instant Shopping-Style Live Search Dropdown */
 .live-search-dropdown {
   position: absolute;
-  inset-block-start: calc(100% + 6px);
+  inset-block-start: calc(100% + 12px);
   inset-inline-start: 0;
   width: 100%;
   min-width: min(360px, 88vw);
@@ -3246,6 +3246,69 @@ main {
   border-color: var(--brand-primary);
   background: var(--brand-primary);
   color: #0b1117;
+}
+
+.drp-popover.verse-popover {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 2rem));
+}
+
+.drp-popover.verse-popover[hidden] {
+  display: none;
+}
+
+.verse-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0.45rem;
+}
+
+.verse-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.filter-bar .search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.filter-bar .search-input-wrap > svg {
+  position: absolute;
+  inset-inline-start: 0.85rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.filter-bar .search-input-wrap input {
+  padding-inline-start: 2.35rem;
+}
+
+.select-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select-icon-wrap > svg {
+  position: absolute;
+  inset-inline-start: 0.78rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.select-icon-wrap > select {
+  padding-inline-start: 2.25rem;
+  width: 100%;
 }
 
 .book-chapters-empty {
