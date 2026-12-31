@@ -3380,8 +3380,14 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   display: none;
 }
 
-.book-chapter-btn.is-empty {
-  opacity: 0.55;
+.book-chapter-btn.is-empty,
+.drp-preset-btn.is-empty {
+  opacity: 0.42;
+}
+
+.book-chapter-btn.is-empty:disabled,
+.drp-preset-btn.is-empty:disabled {
+  cursor: not-allowed;
 }
 
 .book-chapter-badge {
