@@ -1161,7 +1161,9 @@ export function buildStaticSite(options = {}) {
                       );
                       const refTexts = item.bibleReferences.filter((r) => r.book_code === book.usfm).map((r) => r.display_fa).join(' ');
                       const catSlugs = (item.categories || []).map((c) => c.slug).filter(Boolean);
-                      const searchHay = `${item.title || ''} ${item.excerpt || ''} ${refTexts}`.toLowerCase();
+                      const searchHay = normalizePersian(
+                        `${item.title || ''} ${item.description || ''} ${item.playlist_title || ''} ${(item.body_markdown || '').slice(0, 600)} ${item.ai_summary || ''} ${refTexts}`
+                      );
                       return `<div class="bible-card-slot" data-bible-card data-type="${escapeHtml(item.content_type || '')}" data-date="${escapeHtml(item.published_at || '')}" data-title="${escapeHtml((item.title || '').toLowerCase())}" data-refs="|${escapeHtml(refKeys.join('|'))}|" data-categories="|${escapeHtml(catSlugs.join('|'))}|" data-search="${escapeHtml(searchHay)}">${renderContentCard(basePath, item)}</div>`;
                     })
                     .join('')}
