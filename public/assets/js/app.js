@@ -445,6 +445,72 @@
     window.dispatchEvent(new CustomEvent('bibleTranslationChanged', { detail: { code } }));
   }
 
+  const TRANSLATION_BOOK_NAMES = {
+    NMV: {
+      '1SA': '۱سموئیل',
+      '2SA': '۲سموئیل',
+      '1KI': '۱پادشاهان',
+      '2KI': '۲پادشاهان',
+      '1CH': '۱تواریخ',
+      '2CH': '۲تواریخ',
+      EZR: 'عِزرا',
+      NEH: 'نِحِمیا',
+      EST: 'اِستر',
+      PSA: 'مزمور',
+      ISA: 'اِشعیا',
+      JER: 'اِرمیا',
+      LAM: 'مراثی اِرمیا',
+      EZK: 'حِزقیال',
+      OBA: 'عوبَدیا',
+      HAB: 'حَبَقوق',
+      ZEP: 'صَفَنیا',
+      HAG: 'حَجَّی',
+      MAL: 'مَلاکی',
+      MAT: 'مَتّی',
+      MRK: 'مَرقُس',
+      ACT: 'اعمال',
+      '1CO': '۱قرنتیان',
+      '2CO': '۲قرنتیان',
+      EPH: 'اَفِسسیان',
+      COL: 'کولُسیان',
+      '1TH': '۱تسالونیکیان',
+      '2TH': '۲تسالونیکیان',
+      '1TI': '۱تیموتائوس',
+      '2TI': '۲تیموتائوس',
+      TIT: 'تیتوس',
+      PHM: 'فیلیمون',
+      '1PE': '۱پطرس',
+      '2PE': '۲پطرس',
+      '1JN': '۱یوحنا',
+      '2JN': '۲یوحنا',
+      '3JN': '۳یوحنا',
+    },
+    PCB: {
+      EZR: 'عِزرا',
+      SNG: 'غزل غزلها',
+      LAM: 'مراثی',
+      EZK: 'حِزِقیال',
+      HAG: 'حَجَّی',
+      MRK: 'مَرقُس',
+      TIT: 'تیتوس',
+    },
+    TPV: {
+      JOB: 'ایّوب',
+      SNG: 'غزل غزلها',
+      LAM: 'سوگنامه',
+      MIC: 'میکا',
+      ZEP: 'صَفَنیا',
+      HAG: 'حَجّای',
+      MAT: 'متّی',
+      ACT: 'کارهای رسولان',
+      '1TI': 'اول تیموتاؤس',
+      '2TI': 'دوم تیموتاؤس',
+      TIT: 'تیطُس',
+      PHM: 'فِلیمُون',
+      REV: 'مکاشفهٔ یوحنا',
+    },
+  };
+
   /** Rewrites all dynamic Bible.com links and active translation labels on the page. */
   async function updateDynamicBibleLinks(code) {
     const translations = await loadBibleTranslations();
@@ -460,6 +526,19 @@
     document.querySelectorAll('[data-active-translation-label]').forEach((el) => {
       el.textContent = `${chosen.name_fa} (${chosen.code})`;
     });
+    const overrides = TRANSLATION_BOOK_NAMES[chosen.code] || {};
+    document.querySelectorAll('.book-tile[data-book-usfm]').forEach((tile) => {
+      const usfm = tile.dataset.bookUsfm || '';
+      const baseName = tile.dataset.defaultBookName || '';
+      const nextName = overrides[usfm] || baseName;
+      const labelEl = tile.querySelector('span:first-child');
+      if (labelEl && nextName) labelEl.textContent = nextName;
+      if (nextName) tile.dataset.bookName = nextName;
+    });
+    const bookFilterInput = document.querySelector('[data-bible-book-filter]');
+    if (bookFilterInput && bookFilterInput.value) {
+      bookFilterInput.dispatchEvent(new Event('input', { bubbles: false }));
+    }
   }
 
   /** Initializes click handlers and persisted state for Bible translation selector cards. */
