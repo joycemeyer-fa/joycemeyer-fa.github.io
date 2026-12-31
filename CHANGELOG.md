@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `4499f3f` – Merge pull request #276 from joycemeyer-fa/docs/back-to-top-smooth-rule
+- `f48510c` – Include smooth Back-to-Top button scroll in .agent rule
 - `a42ffbb` – Merge pull request #274 from joycemeyer-fa/docs/smooth-progress-bar-rule
 - `d3b3e37` – Include smooth reading progress bar transition in .agent rule
 - `499173c` – Merge pull request #272 from joycemeyer-fa/docs/smooth-scroll-rule
