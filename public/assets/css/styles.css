@@ -820,35 +820,13 @@ main {
     transform: translateX(-50%) translateY(0);
   }
 
-  .btn-icon-reset[data-tooltip]::after,
-  .code-copy-btn[data-tooltip]::after,
-  .drp-close-btn[data-tooltip]::after,
-  .back-to-top[data-tooltip]::after {
-    left: auto;
-    inset-inline-end: 0;
-    transform: translateY(4px);
-  }
-
-  .btn-icon-reset[data-tooltip]:hover::after,
-  .btn-icon-reset[data-tooltip]:focus-visible::after,
-  .code-copy-btn[data-tooltip]:hover::after,
-  .code-copy-btn[data-tooltip]:focus-visible::after,
-  .drp-close-btn[data-tooltip]:hover::after,
-  .drp-close-btn[data-tooltip]:focus-visible::after,
-  .back-to-top[data-tooltip]:hover::after,
-  .back-to-top[data-tooltip]:focus-visible::after {
-    transform: translateY(0);
-  }
-
   .site-header [data-tooltip]::after,
   .drp-close-btn[data-tooltip]::after,
   .code-copy-btn[data-tooltip]::after,
   #site-modal-close[data-tooltip]::after {
     bottom: auto;
     top: calc(100% + 6px);
-    left: auto;
-    inset-inline-end: 0;
-    transform: translateY(-4px);
+    transform: translateX(-50%) translateY(-4px);
   }
 
   .site-header [data-tooltip]:hover::after,
@@ -859,7 +837,7 @@ main {
   .code-copy-btn[data-tooltip]:focus-visible::after,
   #site-modal-close[data-tooltip]:hover::after,
   #site-modal-close[data-tooltip]:focus-visible::after {
-    transform: translateY(0);
+    transform: translateX(-50%) translateY(0);
   }
 }
 
