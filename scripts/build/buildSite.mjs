@@ -1162,7 +1162,7 @@ export function buildStaticSite(options = {}) {
                 <div class="search-compare-banner" data-bible-compare-banner hidden></div>
                 <div class="cards-grid" data-bible-grid>
                   ${linkedContents
-                    .map((item) => {
+                    .map((item, idx) => {
                       const refKeys = Array.from(
                         new Set(item.bibleReferences.filter((r) => r.book_code === book.usfm && r.ref_key).map((r) => r.ref_key))
                       );
@@ -1171,7 +1171,7 @@ export function buildStaticSite(options = {}) {
                       const searchHay = normalizePersian(
                         `${item.title || ''} ${item.description || ''} ${item.playlist_title || ''} ${(item.body_markdown || '').slice(0, 600)} ${item.ai_summary || ''} ${refTexts}`
                       );
-                      return `<div class="bible-card-slot" data-bible-card data-type="${escapeHtml(item.content_type || '')}" data-date="${escapeHtml(item.published_at || '')}" data-title="${escapeHtml((item.title || '').toLowerCase())}" data-refs="|${escapeHtml(refKeys.join('|'))}|" data-categories="|${escapeHtml(catSlugs.join('|'))}|" data-search="${escapeHtml(searchHay)}">${renderContentCard(basePath, item)}</div>`;
+                      return `<div class="bible-card-slot" data-bible-card data-type="${escapeHtml(item.content_type || '')}" data-date="${escapeHtml(item.published_at || '')}" data-title="${escapeHtml((item.title || '').toLowerCase())}" data-refs="|${escapeHtml(refKeys.join('|'))}|" data-categories="|${escapeHtml(catSlugs.join('|'))}|" data-search="${escapeHtml(searchHay)}"${idx >= 12 ? ' hidden' : ''}>${renderContentCard(basePath, item)}</div>`;
                     })
                     .join('')}
                 </div>
@@ -1179,6 +1179,7 @@ export function buildStaticSite(options = {}) {
                   <p style="margin:0 0 0.75rem;">موردی با این فیلترها پیدا نشد.</p>
                   <button type="button" class="btn btn-secondary btn-sm" data-bible-reset>پاک کردن فیلتر</button>
                 </div>
+                <nav class="pagination" data-bible-pagination aria-label="صفحه‌بندی"></nav>
               </div>
             `;
                   })()
