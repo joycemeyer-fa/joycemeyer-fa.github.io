@@ -10,6 +10,9 @@ const handler = createMcpHttpHandler({
 });
 
 const httpServer = http.createServer(handler);
+httpServer.requestTimeout = 30000;
+httpServer.headersTimeout = 10000;
+httpServer.keepAliveTimeout = 5000;
 
 httpServer.listen(PORT, HOST, () => {
   console.error(`[joycemeyer-fa-mcp] Streamable HTTP listening on http://${HOST}:${PORT}/mcp`);

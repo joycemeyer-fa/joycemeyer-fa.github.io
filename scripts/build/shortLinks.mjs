@@ -291,7 +291,7 @@ export function renderShortLinkRedirectHtml({ siteConfig, basePath, link }) {
     .btn { display: inline-block; margin-top: 1rem; padding: 0.65rem 1.25rem; border-radius: 999px; background: #38bdf8; color: #0f172a; font-weight: 700; text-decoration: none; }
     p { color: #cbd5e1; line-height: 1.6; }
   </style>
-  <script>window.location.replace(${JSON.stringify(targetRelative)});</script>
+  <script>window.location.replace(${JSON.stringify(targetRelative).replace(/</g, '\\u003c')});</script>
 </head>
 <body>
   <main class="card">

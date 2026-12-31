@@ -63,6 +63,7 @@ function copyDirectoryRecursive(src, dest) {
   if (!fs.existsSync(src)) return;
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === '.DS_Store') continue;
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
@@ -753,8 +754,8 @@ export function buildStaticSite(options = {}) {
                 <strong>منبع و حق نشر:</strong>
                 <p style="margin:0.35rem 0 0.65rem;">${escapeHtml(item.copyright_notice_fa || 'منبع اصلی: Joyce Meyer Ministries Farsi')}</p>
                 <div class="source-actions">
-                  ${item.devotional_url && item.devotional_url.trim() !== (item.external_url || '').trim() ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(item.devotional_url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده تأمل در وب‌سایت اصلی</a>` : ''}
-                  ${item.external_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(item.external_url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} ${isVideo ? 'مشاهده در یوتیوب' : 'مشاهده منبع اصلی'}</a>` : item.devotional_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(item.devotional_url)}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده منبع اصلی</a>` : ''}
+                  ${item.devotional_url && item.devotional_url.trim() !== (item.external_url || '').trim() ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sanitizeSafeUrl(item.devotional_url))}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده تأمل در وب‌سایت اصلی</a>` : ''}
+                  ${item.external_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sanitizeSafeUrl(item.external_url))}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} ${isVideo ? 'مشاهده در یوتیوب' : 'مشاهده منبع اصلی'}</a>` : item.devotional_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(sanitizeSafeUrl(item.devotional_url))}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مشاهده منبع اصلی</a>` : ''}
                 </div>
               </div>
             </article>
