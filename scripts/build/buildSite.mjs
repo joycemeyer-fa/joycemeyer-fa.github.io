@@ -1104,7 +1104,8 @@ export function buildStaticSite(options = {}) {
                 <div class="filter-bar bible-filter-bar" role="region" aria-label="فیلتر بر اساس آیه، نوع محتوا و مرتب‌سازی">
                   <div class="search-input-wrap">
                     ${renderIcon('search', 16)}
-                    <input type="search" data-bible-q placeholder="فیلتر بر اساس عنوان یا کلمه کلیدی..." aria-label="جستجو در نتایج">
+                    <input type="search" data-bible-q placeholder="فیلتر بر اساس عنوان یا کلمه کلیدی..." aria-label="جستجو در نتایج" autocomplete="off" data-live-search-input>
+                    <div class="live-search-dropdown" data-live-search-dropdown role="listbox" hidden></div>
                   </div>
                   <div class="select-icon-wrap">
                     ${renderIcon('layers', 15)}
@@ -1134,7 +1135,7 @@ export function buildStaticSite(options = {}) {
                     </select>
                   </div>
                   <button type="button" class="btn btn-primary" data-bible-submit>${renderIcon('search', 16)} جستجو</button>
-                  <button type="button" class="btn btn-ghost btn-sm" data-bible-reset hidden>${renderIcon('close', 14)} پاک کردن فیلتر</button>
+                  <button type="button" class="btn btn-ghost btn-icon-reset" data-bible-reset aria-label="پاک کردن فیلترها" title="پاک کردن فیلترها" hidden>${renderIcon('trash', 16)}</button>
                 </div>
                 <div class="search-compare-banner" data-bible-compare-banner hidden></div>
                 <div class="cards-grid" data-bible-grid>
@@ -1267,6 +1268,7 @@ export function buildStaticSite(options = {}) {
               </select>
             </div>
             <button type="submit" class="btn btn-primary">${renderIcon('search', 16)} جستجو</button>
+            <button type="button" id="search-reset" class="btn btn-ghost btn-icon-reset" aria-label="پاک کردن فیلترها" title="پاک کردن فیلترها" hidden>${renderIcon('trash', 16)}</button>
           </form>
 
           <p id="search-summary" style="color:var(--text-secondary);margin-bottom:1rem;font-weight:600;"></p>

@@ -733,6 +733,21 @@
 
     function runSearch(state) {
       updateTriggerDisplay(state);
+      const resetBtn = document.getElementById('search-reset');
+      if (resetBtn) {
+        const dirty = Boolean(
+          state.q ||
+            state.type !== 'all' ||
+            state.category !== 'all' ||
+            state.sort !== 'relevance' ||
+            state.from ||
+            state.to ||
+            state.compare !== 'none' ||
+            state.book !== 'all' ||
+            state.chapter > 0
+        );
+        resetBtn.hidden = !dirty;
+      }
       const primaryMatched = filterItems(state);
       const compRange = resolveCompareRange(state.from, state.to, state.compare);
       const compMatched = compRange ? filterItems(state, compRange) : null;
@@ -1093,6 +1108,29 @@
     typeSelect.addEventListener('change', triggerUpdate);
     categorySelect.addEventListener('change', triggerUpdate);
     sortSelect.addEventListener('change', triggerUpdate);
+    document.getElementById('search-reset')?.addEventListener('click', () => {
+      queryInput.value = '';
+      typeSelect.value = 'all';
+      categorySelect.value = 'all';
+      sortSelect.value = 'relevance';
+      currentState = {
+        ...currentState,
+        q: '',
+        type: 'all',
+        category: 'all',
+        book: 'all',
+        chapter: 0,
+        sort: 'relevance',
+        preset: 'allTime',
+        from: '',
+        to: '',
+        compare: 'none',
+        showCompareResults: false,
+        page: 1,
+      };
+      [typeSelect, categorySelect, sortSelect].forEach((sel) => sel.dispatchEvent(new Event('change', { bubbles: true })));
+      if (drpPopover && !drpPopover.hidden) renderPopover();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', initSearchPage);
