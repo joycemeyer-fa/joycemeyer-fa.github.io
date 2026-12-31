@@ -1545,6 +1545,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   direction: ltr;
   text-align: left;
   white-space: pre;
@@ -4331,6 +4333,12 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 @media (max-width: 1024px) {
+  .api-output-pre {
+    max-height: min(360px, 52dvh);
+  }
+  #api-response-output {
+    height: min(360px, 52dvh);
+  }
   .bible-filter-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4340,6 +4348,12 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 @media (max-width: 640px) {
+  .api-output-pre {
+    max-height: min(300px, 48dvh);
+  }
+  #api-response-output {
+    height: min(300px, 48dvh);
+  }
   .bible-filter-bar {
     grid-template-columns: 1fr;
   }
