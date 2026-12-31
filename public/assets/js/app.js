@@ -267,6 +267,7 @@
         'aria-label',
         theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'
       );
+      toggleBtn.setAttribute('data-tooltip', theme === 'dark' ? 'حالت روشن' : 'حالت تاریک');
       toggleBtn.innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
     }
     const consent = getConsent();
