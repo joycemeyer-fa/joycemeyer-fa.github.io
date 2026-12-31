@@ -314,6 +314,7 @@
     const bookCloseBtn = document.getElementById('book-popover-close');
     const bookListEl = document.getElementById('book-popover-list');
     const bookEmptyEl = document.getElementById('book-popover-empty');
+    const bookChaptersEl = document.getElementById('book-popover-chapters');
 
     const drpTrigger = document.getElementById('drp-trigger');
     const drpClear = document.getElementById('drp-clear');
@@ -357,6 +358,7 @@
         type: params.get('type') || 'all',
         category: params.get('category') || 'all',
         book: params.get('book') || 'all',
+        chapter: Number(params.get('chapter')) || 0,
         sort: params.get('sort') || 'relevance',
         preset,
         from,
@@ -373,6 +375,7 @@
       if (state.type !== 'all') params.set('type', state.type);
       if (state.category !== 'all') params.set('category', state.category);
       if (state.book !== 'all') params.set('book', state.book);
+      if (state.book !== 'all' && state.chapter) params.set('chapter', String(state.chapter));
       if (state.sort !== 'relevance') params.set('sort', state.sort);
       if (state.preset && state.preset !== 'allTime') params.set('preset', state.preset);
       if (state.from) params.set('from', state.from);
@@ -401,6 +404,7 @@
         }
         if (state.category !== 'all' && !(item.categories || []).includes(state.category)) continue;
         if (state.book !== 'all' && !(item.bibleBooks || []).includes(state.book)) continue;
+        if (state.book !== 'all' && state.chapter && !(item.bibleChapters || []).includes(`${state.book}.${state.chapter}`)) continue;
         if ((from || to) && !item.date) continue;
         if (from && item.date < from) continue;
         if (to && item.date > to) continue;
@@ -848,11 +852,12 @@
       bookTrigger.setAttribute('aria-expanded', 'false');
     }
 
-    function updateBookDisplay(bookCode) {
+    function updateBookDisplay(bookCode, chapterNum = 0) {
       if (!bookTrigger || !bookTriggerLabel) return;
       const isFiltered = Boolean(bookCode && bookCode !== 'all');
       const activeBtn = bookListEl ? bookListEl.querySelector(`[data-book="${CSS.escape(bookCode || 'all')}"]`) : null;
-      bookTriggerLabel.textContent = (activeBtn && activeBtn.dataset.bookLabel) || 'همه کتاب‌های کتاب مقدس';
+      const baseLabel = (activeBtn && activeBtn.dataset.bookLabel) || 'همه کتاب‌های کتاب مقدس';
+      bookTriggerLabel.textContent = isFiltered && chapterNum > 0 ? `${baseLabel} ${toPersianDigits(chapterNum)}` : baseLabel;
       bookTrigger.classList.toggle('is-filtered', isFiltered);
       if (bookClear) bookClear.hidden = !isFiltered;
       if (bookListEl) {
@@ -860,6 +865,41 @@
           btn.classList.toggle('is-active', btn.dataset.book === (bookCode || 'all'));
         });
       }
+      renderBookChapters(bookCode, chapterNum);
+    }
+
+    function renderBookChapters(bookCode, activeChapter = 0) {
+      if (!bookChaptersEl) return;
+      if (!bookCode || bookCode === 'all') {
+        bookChaptersEl.innerHTML = '<p class="book-chapters-empty">برای انتخاب فصل، یک کتاب را از فهرست انتخاب کنید.</p>';
+        return;
+      }
+      const bookBtn = bookListEl ? bookListEl.querySelector(`[data-book="${CSS.escape(bookCode)}"]`) : null;
+      const bookLabel = (bookBtn && bookBtn.dataset.bookLabel) || bookCode;
+      const chaptersCount = Number((bookBtn && bookBtn.dataset.bookChapters) || 0);
+      const gridHtml = Array.from({ length: chaptersCount }, (_, i) => {
+        const ch = i + 1;
+        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}" data-chapter="${ch}">${toPersianDigits(ch)}</button>`;
+      }).join('');
+
+      bookChaptersEl.innerHTML = `
+        <div class="book-chapters-head">
+          <h4 class="book-chapters-title">${escapeHtml(bookLabel)} · ${toPersianDigits(chaptersCount)} فصل</h4>
+          <button type="button" class="book-chapters-all${!activeChapter ? ' is-active' : ''}" data-chapter="0">همه فصل‌ها</button>
+        </div>
+        <div class="book-chapters-grid">${gridHtml}</div>
+      `;
+
+      bookChaptersEl.querySelectorAll('[data-chapter]').forEach((chBtn) => {
+        chBtn.addEventListener('click', () => {
+          const nextChapter = Number(chBtn.dataset.chapter) || 0;
+          currentState = { ...currentState, book: bookCode, chapter: nextChapter, page: 1 };
+          updateBookDisplay(bookCode, nextChapter);
+          closeBookPopover();
+          writeParams(currentState);
+          runSearch(currentState);
+        });
+      });
     }
 
     function syncBookPickerVisibility(typeValue) {
@@ -891,15 +931,15 @@
     typeSelect.value = currentState.type;
     categorySelect.value = currentState.category;
     sortSelect.value = currentState.sort;
-    updateBookDisplay(currentState.book);
+    updateBookDisplay(currentState.book, currentState.chapter);
     syncBookPickerVisibility(currentState.type);
     runSearch(currentState);
 
     if (bookClear) {
       bookClear.addEventListener('click', (e) => {
         e.stopPropagation();
-        currentState = { ...currentState, book: 'all', page: 1 };
-        updateBookDisplay('all');
+        currentState = { ...currentState, book: 'all', chapter: 0, page: 1 };
+        updateBookDisplay('all', 0);
         writeParams(currentState);
         runSearch(currentState);
       });
@@ -942,9 +982,9 @@
         bookListEl.querySelectorAll('[data-book]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const nextBook = btn.dataset.book || 'all';
-            currentState = { ...currentState, book: nextBook, page: 1 };
-            updateBookDisplay(nextBook);
-            closeBookPopover();
+            currentState = { ...currentState, book: nextBook, chapter: 0, page: 1 };
+            updateBookDisplay(nextBook, 0);
+            if (nextBook === 'all') closeBookPopover();
             writeParams(currentState);
             runSearch(currentState);
           });
@@ -1004,7 +1044,8 @@
     const triggerUpdate = () => {
       const nextType = typeSelect.value;
       const nextBook = nextType === 'bible' ? currentState.book : 'all';
-      if (nextType !== 'bible') updateBookDisplay('all');
+      const nextChapter = nextType === 'bible' ? currentState.chapter : 0;
+      if (nextType !== 'bible') updateBookDisplay('all', 0);
       syncBookPickerVisibility(nextType);
       currentState = {
         ...currentState,
@@ -1012,6 +1053,7 @@
         type: nextType,
         category: categorySelect.value,
         book: nextBook,
+        chapter: nextChapter,
         sort: sortSelect.value,
         page: 1,
       };

@@ -264,6 +264,7 @@ export function buildStaticSite(options = {}) {
       cNorm: normalizePersian(item.categories.map((c) => c.name_fa).join(' ')),
       rNorm: normalizePersian(item.bibleReferences.map((r) => r.display_fa).join(' ')),
       bibleBooks: Array.from(new Set(item.bibleReferences.map((r) => r.book_code).filter(Boolean))),
+      bibleChapters: Array.from(new Set(item.bibleReferences.filter((r) => r.book_code && r.chapter).map((r) => `${r.book_code}.${r.chapter}`))),
     }));
     writeFileEnsuringDir(
       path.join(outDir, 'data', 'search-index.json'),
@@ -1133,9 +1134,10 @@ export function buildStaticSite(options = {}) {
                 </div>
                 <div id="book-popover-list" class="book-popover-list">
                   <button type="button" class="drp-preset-btn is-active" data-book="all" data-book-label="همه کتاب‌های کتاب مقدس">همه کتاب‌های کتاب مقدس</button>
-                  ${bibleBooks.map((b) => `<button type="button" class="drp-preset-btn" data-book="${escapeHtml(b.usfm)}" data-book-label="${escapeHtml(b.nameFa)}" data-book-search="${escapeHtml([b.nameFa, b.usfm, ...(b.aliases || [])].join(' ').toLowerCase())}">${escapeHtml(b.nameFa)}</button>`).join('')}
+                  ${bibleBooks.map((b) => `<button type="button" class="drp-preset-btn" data-book="${escapeHtml(b.usfm)}" data-book-label="${escapeHtml(b.nameFa)}" data-book-chapters="${escapeHtml(String(b.chapters))}" data-book-search="${escapeHtml([b.nameFa, b.usfm, ...(b.aliases || [])].join(' ').toLowerCase())}">${escapeHtml(b.nameFa)}</button>`).join('')}
                   <p id="book-popover-empty" class="book-popover-empty" hidden>کتابی یافت نشد.</p>
                 </div>
+                <div id="book-popover-chapters" class="book-popover-chapters"></div>
               </div>
             </div>
             <div id="date-range-picker" class="drp-wrap">
