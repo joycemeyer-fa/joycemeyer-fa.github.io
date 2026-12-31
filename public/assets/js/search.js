@@ -302,6 +302,7 @@
     const queryInput = document.getElementById('search-q');
     const typeSelect = document.getElementById('search-type');
     const categorySelect = document.getElementById('search-category');
+    const bookSelect = document.getElementById('search-book');
     const sortSelect = document.getElementById('search-sort');
 
     const drpTrigger = document.getElementById('drp-trigger');
@@ -345,6 +346,7 @@
         q: params.get('q') || '',
         type: params.get('type') || 'all',
         category: params.get('category') || 'all',
+        book: params.get('book') || 'all',
         sort: params.get('sort') || 'relevance',
         preset,
         from,
@@ -360,6 +362,7 @@
       if (state.q) params.set('q', state.q);
       if (state.type !== 'all') params.set('type', state.type);
       if (state.category !== 'all') params.set('category', state.category);
+      if (state.book !== 'all') params.set('book', state.book);
       if (state.sort !== 'relevance') params.set('sort', state.sort);
       if (state.preset && state.preset !== 'allTime') params.set('preset', state.preset);
       if (state.from) params.set('from', state.from);
@@ -383,6 +386,7 @@
       for (const item of index) {
         if (state.type !== 'all' && item.type !== state.type) continue;
         if (state.category !== 'all' && !(item.categories || []).includes(state.category)) continue;
+        if (state.book !== 'all' && !(item.bibleBooks || []).includes(state.book)) continue;
         if (from && item.date < from) continue;
         if (to && item.date > to) continue;
 
@@ -812,6 +816,7 @@
     queryInput.value = currentState.q;
     typeSelect.value = currentState.type;
     categorySelect.value = currentState.category;
+    if (bookSelect) bookSelect.value = currentState.book;
     sortSelect.value = currentState.sort;
     runSearch(currentState);
 
@@ -856,6 +861,7 @@
         q: queryInput.value.trim(),
         type: typeSelect.value,
         category: categorySelect.value,
+        book: bookSelect ? bookSelect.value : 'all',
         sort: sortSelect.value,
         page: 1,
       };
@@ -869,6 +875,7 @@
     });
     typeSelect.addEventListener('change', triggerUpdate);
     categorySelect.addEventListener('change', triggerUpdate);
+    if (bookSelect) bookSelect.addEventListener('change', triggerUpdate);
     sortSelect.addEventListener('change', triggerUpdate);
   }
 
