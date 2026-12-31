@@ -1354,14 +1354,45 @@
         });
       };
 
+      const SELECT_OPT_ICONS = {
+        layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        devotional: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8"/><path d="M8 11h6"/>',
+        video: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/>',
+        short: '<polygon points="7,4 20,12 7,20" fill="currentColor" stroke="none"/>',
+        post: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+        bible: '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a2 2 0 0 1 2 2v15a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 21z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a2 2 0 0 0-2 2v15a1.5 1.5 0 0 1 1.5-1.5h7A2.5 2.5 0 0 1 22 21z"/>',
+        tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/>',
+        sparkles: '<path d="m12 3 1.8 4.8L19 9.5l-5.2 1.7L12 16l-1.8-4.8L5 9.5l5.2-1.7L12 3z"/>',
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>',
+      };
+
+      const resolveOptionIcon = (optVal) => {
+        if (sel.id === 'search-type' || sel.hasAttribute('data-bible-type')) {
+          return SELECT_OPT_ICONS[optVal] ? optVal : 'layers';
+        }
+        if (sel.id === 'search-category') return 'tag';
+        if (sel.id === 'search-sort' || sel.hasAttribute('data-bible-sort')) {
+          if (optVal === 'relevance') return 'sparkles';
+          if (optVal === 'title_asc') return 'sliders';
+          return 'calendar';
+        }
+        return '';
+      };
+
       Array.from(sel.options).forEach((opt) => {
         const optBtn = document.createElement('button');
         optBtn.type = 'button';
         optBtn.className = 'custom-select-option';
         optBtn.setAttribute('role', 'option');
         optBtn.dataset.value = opt.value;
+        const iconKey = resolveOptionIcon(opt.value);
+        const iconSvg = iconKey && SELECT_OPT_ICONS[iconKey]
+          ? `<svg class="custom-select-opt-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SELECT_OPT_ICONS[iconKey]}</svg>`
+          : '';
         optBtn.innerHTML =
-          '<svg class="custom-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+          '<svg class="custom-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>' +
+          iconSvg;
         const txt = document.createElement('span');
         txt.textContent = opt.textContent;
         optBtn.appendChild(txt);
