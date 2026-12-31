@@ -146,12 +146,12 @@ export function renderLayout({
         <form class="header-search-form" action="${withBase(basePath, '/search/')}" method="get" role="search">
           <label class="sr-only" for="header-search-input">جستجو در وب‌سایت</label>
           <input id="header-search-input" type="search" name="q" placeholder="جستجو..." autocomplete="off" data-live-search-input>
-          <button type="submit" aria-label="جستجو">${renderIcon('search', 16)}</button>
+          <button type="submit" aria-label="جستجو" data-tooltip="جستجو">${renderIcon('search', 16)}</button>
           <div class="live-search-dropdown" data-live-search-dropdown role="listbox" hidden></div>
         </form>
 
-        <a class="icon-btn" href="${withBase(basePath, '/search/')}" aria-label="صفحه جستجو">${renderIcon('search', 18)}</a>
-        <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="تغییر حالت روشنایی">${renderIcon('moon', 18)}</button>
+        <a class="icon-btn" href="${withBase(basePath, '/search/')}" aria-label="صفحه جستجو" data-tooltip="جستجو">${renderIcon('search', 18)}</a>
+        <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="تغییر حالت روشنایی" data-tooltip="تغییر پوسته">${renderIcon('moon', 18)}</button>
         <button id="mobile-menu-open" type="button" class="icon-btn mobile-menu-btn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-drawer">${renderIcon('menu', 18)}</button>
       </div>
     </div>
@@ -257,14 +257,14 @@ export function renderLayout({
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="site-modal-title">
       <div class="modal-header">
         <h2 id="site-modal-title" class="modal-title"></h2>
-        <button id="site-modal-close" type="button" class="icon-btn" aria-label="بستن پنجره">${renderIcon('close', 18)}</button>
+        <button id="site-modal-close" type="button" class="icon-btn" aria-label="بستن پنجره" data-tooltip="بستن">${renderIcon('close', 18)}</button>
       </div>
       <div id="site-modal-body" class="modal-body"></div>
       <div id="site-modal-footer" class="modal-footer"></div>
     </div>
   </div>
 
-  <button id="back-to-top-btn" type="button" class="back-to-top" aria-label="بازگشت به بالای صفحه">${renderIcon('arrowUp', 20)}</button>
+  <button id="back-to-top-btn" type="button" class="back-to-top" aria-label="بازگشت به بالای صفحه" data-tooltip="بازگشت به بالا">${renderIcon('arrowUp', 20)}</button>
 
   <!-- Persian Cookie Consent Banner (Adapted from amirargani.github.io) -->
   <section id="cookie-banner" class="cookie-banner" role="region" aria-label="تنظیمات کوکی و حریم خصوصی" hidden>
