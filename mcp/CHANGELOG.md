@@ -4,6 +4,7 @@
 
 ## 2026-12-31
 
+- fix: harden security, validation, and workflow reliability (`8165f92`)
 - fix: render FA Bible book names in /bible/<usfm>/, pin LanguageTool digest, restrict MCP CORS (`77bc96d`)
 - fix: harden MCP validation/enum parity, sanitize jq dates, and sync *.md docs (`00a849f`)
 - Harden MCP date validation, previewServer error handling, URL sanitization, and JAR checksum (`1f679a2`)
