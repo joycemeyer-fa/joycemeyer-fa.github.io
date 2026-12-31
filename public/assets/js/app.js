@@ -2269,6 +2269,24 @@
     initModals();
     initScrollEnhancements();
     initLiveSearchDropdowns();
+    (function initDesktopTooltips() {
+      const upgradeTitle = (el) => {
+        if (!el || el.tagName === 'IFRAME' || el.hasAttribute('data-tooltip')) return;
+        const t = el.getAttribute('title');
+        if (!t) return;
+        el.setAttribute('data-tooltip', t);
+        el.removeAttribute('title');
+      };
+      document.querySelectorAll('[title]:not(iframe)').forEach(upgradeTitle);
+      document.addEventListener('mouseover', (e) => {
+        const target = e.target.closest?.('[title]:not(iframe)');
+        if (target) upgradeTitle(target);
+      });
+      document.addEventListener('focusin', (e) => {
+        const target = e.target.closest?.('[title]:not(iframe)');
+        if (target) upgradeTitle(target);
+      });
+    })();
     initBibleBookFilter();
     initBibleBookContentFilter();
     initShortLinkSharing();

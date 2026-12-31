@@ -770,32 +770,55 @@ main {
   border-color: var(--brand-primary);
 }
 
-.btn-icon-reset[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  inset-inline-end: 0;
-  padding: 0.32rem 0.6rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-md);
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.14s ease, transform 0.14s ease;
-  z-index: 30;
-}
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+  :where([data-tooltip]:not(.code-copy-btn)) {
+    position: relative;
+  }
 
-.btn-icon-reset[data-tooltip]:hover::after,
-.btn-icon-reset[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  transform: translateY(0);
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 0.32rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 60;
+  }
+
+  [data-tooltip]:hover::after,
+  [data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .btn-icon-reset[data-tooltip]::after,
+  .code-copy-btn[data-tooltip]::after,
+  .drp-close-btn[data-tooltip]::after {
+    left: auto;
+    inset-inline-end: 0;
+    transform: translateY(4px);
+  }
+
+  .btn-icon-reset[data-tooltip]:hover::after,
+  .btn-icon-reset[data-tooltip]:focus-visible::after,
+  .code-copy-btn[data-tooltip]:hover::after,
+  .code-copy-btn[data-tooltip]:focus-visible::after,
+  .drp-close-btn[data-tooltip]:hover::after,
+  .drp-close-btn[data-tooltip]:focus-visible::after {
+    transform: translateY(0);
+  }
 }
 
 input[type="search"]::-webkit-search-cancel-button {
