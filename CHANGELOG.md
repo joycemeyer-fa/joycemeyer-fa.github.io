@@ -5,6 +5,11 @@ All notable changes to `joycemeyer-fa.github.io` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- AUTO-CHANGELOG-ABOVE -->
+## [Commits] - 2027-01-01
+
+- `bcecf30` – Merge pull request #327 from joycemeyer-fa/feat/bible-translation-book-names
+- `250924a` – Update /bible/ book names dynamically per selected Bible.com translation
+
 ## [Commits] - 2026-12-31
 
 - `a734b45` – Merge pull request #325 from joycemeyer-fa/docs/update-section-filters-readme
