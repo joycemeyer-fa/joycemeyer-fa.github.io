@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `2307b04` – Merge pull request #164 from joycemeyer-fa/fix/fa-ltr-copyright-notices
+- `9a2e089` – fix(fa): align English Bible copyright notices LTR on /copyright/ and Bible modal
 - `aea28fd` – Merge pull request #162 from joycemeyer-fa/fix/badge-centering
 - `4059a27` – fix(css): center .badge and .badge-accent text vertically and horizontally
 - `40695b2` – Merge pull request #160 from joycemeyer-fa/fix/fa-bible-ref-farsi-words
