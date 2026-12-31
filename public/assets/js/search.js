@@ -1047,6 +1047,9 @@
     });
     updateBookDisplay(currentState.book, currentState.chapter);
     syncBookPickerVisibility(currentState.type);
+    window.addEventListener('bibleTranslationChanged', () => {
+      updateBookDisplay(currentState.book, currentState.chapter);
+    });
     runSearch(currentState);
 
     if (bookClear) {

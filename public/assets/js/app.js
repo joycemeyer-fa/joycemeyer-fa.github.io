@@ -535,6 +535,15 @@
       if (labelEl && nextName) labelEl.textContent = nextName;
       if (nextName) tile.dataset.bookName = nextName;
     });
+    document.querySelectorAll('.book-popover-list [data-default-book-name]').forEach((btn) => {
+      const usfm = btn.dataset.bookUsfm || btn.dataset.book || '';
+      const baseName = btn.dataset.defaultBookName || '';
+      const nextName = overrides[usfm] || baseName;
+      if (nextName) {
+        btn.textContent = nextName;
+        if (btn.dataset.bookLabel !== undefined) btn.dataset.bookLabel = nextName;
+      }
+    });
     const bookFilterInput = document.querySelector('[data-bible-book-filter]');
     if (bookFilterInput && bookFilterInput.value) {
       bookFilterInput.dispatchEvent(new Event('input', { bubbles: false }));
@@ -3493,6 +3502,10 @@
     });
 
     updateDateTrigger();
+    window.addEventListener('bibleTranslationChanged', () => {
+      updateBookDisplay(selectedBook, selectedChapter);
+      if (bookPopover && !bookPopover.hidden) renderBookChapters(selectedBook, selectedChapter);
+    });
   }
 
     initBibleBookFilter();
