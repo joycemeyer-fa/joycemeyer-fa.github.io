@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `a5317c5` – Merge pull request #196 from joycemeyer-fa/feat/shorts-and-relevance-icons
+- `3e6b5ee` – feat(ui): use YouTube Shorts and target Relevance icons in dropdowns
 - `fc7a379` – Merge pull request #194 from joycemeyer-fa/fix/custom-select-trigger-icon-sync
 - `abca2af` – fix(ui): sync .select-icon-wrap trigger icon with selected option
 - `839e259` – Merge pull request #192 from joycemeyer-fa/feat/category-and-sort-option-icons
