@@ -274,7 +274,7 @@ export function buildStaticSite(options = {}) {
       categories: item.categories.map((c) => c.slug),
       categoryNames: item.categories.map((c) => c.name_fa),
       tNorm: normalizePersian(item.title),
-      dNorm: normalizePersian(`${item.description} ${item.playlist_title || ''} ${(item.body_markdown || '').slice(0, 600)}`),
+      dNorm: normalizePersian(`${item.description} ${item.playlist_title || ''} ${(item.body_markdown || '').slice(0, 600)} ${item.ai_summary || ''}`),
       cNorm: normalizePersian(item.categories.map((c) => c.name_fa).join(' ')),
       rNorm: normalizePersian(item.bibleReferences.map((r) => r.display_fa).join(' ')),
       bibleBooks: Array.from(new Set(item.bibleReferences.map((r) => r.book_code).filter(Boolean))),
