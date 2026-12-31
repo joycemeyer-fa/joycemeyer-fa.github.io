@@ -1613,6 +1613,16 @@
     const typeSel = root.querySelector('[data-bible-type]');
     const catSel = root.querySelector('[data-bible-category]');
     const sortSel = root.querySelector('[data-bible-sort]');
+    const submitBtn = root.querySelector('[data-bible-submit]');
+    const datePicker = root.querySelector('[data-bible-date-picker]');
+    const dateTrigger = datePicker ? datePicker.querySelector('[data-bible-date-trigger]') : null;
+    const dateLabel = datePicker ? datePicker.querySelector('[data-bible-date-label]') : null;
+    const dateClear = datePicker ? datePicker.querySelector('[data-bible-date-clear]') : null;
+    const datePopover = datePicker ? datePicker.querySelector('[data-bible-date-popover]') : null;
+    const dateFromInput = datePicker ? datePicker.querySelector('[data-date-from]') : null;
+    const dateToInput = datePicker ? datePicker.querySelector('[data-date-to]') : null;
+    const dateApplyBtn = datePicker ? datePicker.querySelector('[data-bible-date-apply]') : null;
+    const datePresetBtns = datePicker ? Array.from(datePicker.querySelectorAll('[data-bible-preset]')) : [];
     const countEl = root.querySelector('[data-bible-count]');
     const emptyEl = root.querySelector('[data-bible-empty]');
     const resetBtns = Array.from(root.querySelectorAll('[data-bible-reset]'));
@@ -1625,6 +1635,75 @@
 
     let selectedVerse = '';
     const defaultVerseText = verseLabel ? verseLabel.textContent : '';
+    let dateFrom = '';
+    let dateTo = '';
+    const defaultDateText = dateLabel ? dateLabel.textContent : '';
+
+    function closeDatePopover() {
+      if (!datePopover || !dateTrigger) return;
+      datePopover.hidden = true;
+      dateTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function isoDateLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function computePresetRange(preset) {
+      const now = new Date();
+      const today = isoDateLocal(now);
+      if (preset === '7d' || preset === '30d' || preset === '90d') {
+        const days = parseInt(preset, 10) - 1;
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+        return { from: isoDateLocal(start), to: today };
+      }
+      if (preset === 'month') {
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        return { from: isoDateLocal(start), to: today };
+      }
+      if (preset === 'year') {
+        const start = new Date(now.getFullYear(), 0, 1);
+        return { from: isoDateLocal(start), to: today };
+      }
+      return { from: '', to: '' };
+    }
+
+    function setDateRange(from, to, activePreset) {
+      let f = (from || '').trim();
+      let t = (to || '').trim();
+      if (f && t && f > t) {
+        const tmp = f;
+        f = t;
+        t = tmp;
+      }
+      dateFrom = f;
+      dateTo = t;
+      if (dateFromInput) dateFromInput.value = dateFrom;
+      if (dateToInput) dateToInput.value = dateTo;
+      const presetBtn = activePreset
+        ? datePresetBtns.find((btn) => btn.dataset.biblePreset === activePreset)
+        : null;
+      if (dateLabel) {
+        if (presetBtn && activePreset !== 'all') {
+          dateLabel.textContent = presetBtn.textContent.trim();
+        } else if (dateFrom || dateTo) {
+          dateLabel.textContent = `${fmtNum(dateFrom || '…')} – ${fmtNum(dateTo || '…')}`;
+        } else {
+          dateLabel.textContent = defaultDateText;
+        }
+      }
+      const hasRange = Boolean(dateFrom || dateTo);
+      if (dateTrigger) dateTrigger.classList.toggle('is-filtered', hasRange);
+      if (dateClear) dateClear.hidden = !hasRange;
+      datePresetBtns.forEach((btn) => {
+        const p = btn.dataset.biblePreset || '';
+        const isActive = activePreset ? p === activePreset : !hasRange && p === 'all';
+        btn.classList.toggle('is-active', isActive);
+      });
+    }
 
     function closeVersePopover() {
       if (!versePopover || !verseTrigger) return;
@@ -1670,6 +1749,9 @@
     if (params.get('verse') && verseList && verseList.querySelector(`[data-verse-value="${CSS.escape(params.get('verse'))}"]`)) {
       setSelectedVerse(params.get('verse'));
     }
+    if (params.get('from') || params.get('to')) {
+      setDateRange(params.get('from') || '', params.get('to') || '');
+    }
     if (typeSel && params.get('type') && Array.from(typeSel.options).some((o) => o.value === params.get('type'))) {
       typeSel.value = params.get('type');
     }
@@ -1680,20 +1762,36 @@
       sortSel.value = params.get('sort');
     }
 
+    const scoreCard = (card, nq) => {
+      if (!nq) return 0;
+      const t = (card.dataset.title || '').toLowerCase();
+      const s = (card.dataset.search || '').toLowerCase();
+      let sc = 0;
+      if (t === nq) sc += 100;
+      else if (t.startsWith(nq)) sc += 60;
+      else if (t.includes(nq)) sc += 30;
+      if (s.includes(nq)) sc += 10;
+      return sc;
+    };
+
     const apply = (syncUrl) => {
       const q = (qInput?.value || '').trim().toLowerCase();
       const verse = selectedVerse;
       const type = typeSel?.value || '';
       const cat = catSel?.value || '';
-      const sort = sortSel?.value || 'date_desc';
+      const sort = sortSel?.value || 'relevance';
 
       const visible = [];
       cards.forEach((card) => {
         const matchQ = !q || (card.dataset.search || '').includes(q);
         const matchV = !verse || (card.dataset.refs || '').includes(`|${verse}|`);
+        const cardDate = (card.dataset.date || '').slice(0, 10);
+        const matchD =
+          (!dateFrom || (cardDate && cardDate >= dateFrom)) &&
+          (!dateTo || (cardDate && cardDate <= dateTo));
         const matchT = !type || card.dataset.type === type;
         const matchC = !cat || (card.dataset.categories || '').includes(`|${cat}|`);
-        const ok = matchQ && matchV && matchT && matchC;
+        const ok = matchQ && matchV && matchD && matchT && matchC;
         card.hidden = !ok;
         if (ok) visible.push(card);
       });
@@ -1701,13 +1799,17 @@
       visible.sort((a, b) => {
         if (sort === 'date_asc') return (a.dataset.date || '').localeCompare(b.dataset.date || '');
         if (sort === 'title_asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        if (sort === 'relevance' && q) {
+          const diff = scoreCard(b, q) - scoreCard(a, q);
+          if (diff !== 0) return diff;
+        }
         return (b.dataset.date || '').localeCompare(a.dataset.date || '');
       });
       visible.forEach((card) => grid.appendChild(card));
 
       if (countEl) countEl.textContent = tpl.replace('{n}', fmtNum(visible.length));
       if (emptyEl) emptyEl.hidden = visible.length > 0;
-      const dirty = Boolean(q || verse || type || cat || sort !== 'date_desc');
+      const dirty = Boolean(q || verse || dateFrom || dateTo || type || cat || sort !== 'relevance');
       resetBtns.forEach((btn) => {
         if (btn.closest('.bible-filter-bar')) btn.hidden = !dirty;
       });
@@ -1716,9 +1818,11 @@
         const next = new URLSearchParams();
         if (q) next.set('q', q);
         if (verse) next.set('verse', verse);
+        if (dateFrom) next.set('from', dateFrom);
+        if (dateTo) next.set('to', dateTo);
         if (type) next.set('type', type);
         if (cat) next.set('category', cat);
-        if (sort !== 'date_desc') next.set('sort', sort);
+        if (sort !== 'relevance') next.set('sort', sort);
         const qs = next.toString();
         window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
       }
@@ -1775,12 +1879,73 @@
       });
     }
 
+    if (dateClear) {
+      dateClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setDateRange('', '', 'all');
+        apply(true);
+      });
+      dateClear.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          setDateRange('', '', 'all');
+          apply(true);
+        }
+      });
+    }
+
+    if (dateTrigger && datePopover) {
+      datePopover.addEventListener('click', (e) => e.stopPropagation());
+      dateTrigger.addEventListener('click', () => {
+        const opening = datePopover.hidden;
+        closeVersePopover();
+        datePopover.hidden = !opening;
+        dateTrigger.setAttribute('aria-expanded', String(opening));
+      });
+      datePresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.biblePreset || 'all';
+          const range = computePresetRange(preset);
+          setDateRange(range.from, range.to, preset);
+          closeDatePopover();
+          apply(true);
+        });
+      });
+      if (dateApplyBtn) {
+        dateApplyBtn.addEventListener('click', () => {
+          setDateRange(dateFromInput?.value || '', dateToInput?.value || '');
+          closeDatePopover();
+          apply(true);
+        });
+      }
+      document.addEventListener('click', (e) => {
+        if (!datePopover.hidden && e.target.isConnected && !e.target.closest('[data-bible-date-picker]')) {
+          closeDatePopover();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !datePopover.hidden) {
+          closeDatePopover();
+          dateTrigger.focus();
+        }
+      });
+    }
+
     qInput?.addEventListener('input', () => apply(true));
+    qInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        apply(true);
+      }
+    });
+    submitBtn?.addEventListener('click', () => apply(true));
     [typeSel, catSel, sortSel].forEach((el) => el?.addEventListener('change', () => apply(true)));
     resetBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
         if (qInput) qInput.value = '';
         setSelectedVerse('');
+        setDateRange('', '', 'all');
         if (typeSel) {
           typeSel.value = '';
           typeSel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1790,7 +1955,7 @@
           catSel.dispatchEvent(new Event('change', { bubbles: true }));
         }
         if (sortSel) {
-          sortSel.value = 'date_desc';
+          sortSel.value = 'relevance';
           sortSel.dispatchEvent(new Event('change', { bubbles: true }));
         }
         apply(true);
