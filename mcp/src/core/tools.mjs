@@ -143,7 +143,7 @@ export async function executeSearchContent({
       title: item.title,
       type: item.type || item.contentType,
       date: item.publishedAt || item.date,
-      url: `${SITE_URL}${item.url || item.path || ''}`,
+      url: item.url?.startsWith('http') ? item.url : `${SITE_URL}${item.url || item.path || ''}`,
       description: item.description,
     }));
   const compRange = resolveMcpCompareRange(range.from, range.to, safeCompare);
@@ -200,7 +200,7 @@ export function registerJoyceMeyerTools(server) {
     'get_daily_verse_and_inspiration',
     'Get the Farsi Verse of the Day (Bible.com synced) and Daily Inspiration.',
     {
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional YYYY-MM-DD date'),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isValidIsoDate, 'Invalid ISO calendar date (YYYY-MM-DD)').optional().describe('Optional YYYY-MM-DD date'),
     },
     async ({ date }) => {
       try {
@@ -256,7 +256,7 @@ export function registerJoyceMeyerTools(server) {
     'get_resources',
     'Get official Joyce Meyer Farsi resources (ebooks, audiobooks, audio archive, study guides).',
     {
-      category: z.string().optional().describe('Optional resource key e.g. ebooks, audiobooks, audio'),
+      category: z.string().max(100).optional().describe('Optional resource key e.g. ebooks, audiobooks, audio'),
     },
     async ({ category }) => {
       try {
@@ -329,7 +329,7 @@ export function registerJoyceMeyerTools(server) {
     'list_categories_and_filter',
     'List all available content categories with counts, and optionally filter items by category.',
     {
-      category: z.string().optional().describe('Optional category name to filter items'),
+      category: z.string().max(100).optional().describe('Optional category name to filter items'),
       limit: z.number().int().min(1).max(500).optional().default(10).describe('Max items to return (min: 1, max: 500, default: 10)'),
       offset: z.number().int().min(0).optional().default(0).describe('Start offset for pagination (min: 0)'),
     },
@@ -374,7 +374,7 @@ export function registerJoyceMeyerTools(server) {
     'get_share_and_qr_links',
     'Generate social share links (Telegram, WhatsApp, Facebook, LinkedIn, X, Email) and QR code PNG URL for a ShortLink or URL.',
     {
-      input: z.string().min(1).describe('ShortLink code (e.g. LVbVm), /s/<code>/, or full URL'),
+      input: z.string().min(1).max(500).describe('ShortLink code (e.g. LVbVm), /s/<code>/, or full URL'),
     },
     async ({ input }) => {
       try {

@@ -289,8 +289,8 @@ export function renderMultiLangExplorer({ title, subtitle, copyLabel, copyMsg, c
   return `
     <div class="api-console" data-code-tabs data-active-case="${escapeHtml(firstCase.caseId)}" data-active-lang="${escapeHtml(firstEx.id)}" style="margin-bottom:1.5rem;">
       <div>
-        <strong style="display:block;font-size:1rem;">${title}</strong>
-        <span style="font-size:0.82rem;color:var(--text-muted);">${subtitle}</span>
+        <strong style="display:block;font-size:1rem;">${escapeHtml(title)}</strong>
+        <span style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(subtitle)}</span>
       </div>
       ${cases.length > 1 ? `<div class="filter-bar" style="margin:0;padding:0.55rem 0.75rem;"><div class="select-icon-wrap" style="flex:1;min-width:220px;">${renderIcon('braces', 15)}<select data-code-case aria-label="API Example">${cases.map((c) => `<option value="${escapeHtml(c.caseId)}">${escapeHtml(c.caseLabel)}</option>`).join('')}</select></div></div>` : ''}
       <div class="code-tabs" dir="ltr" role="tablist" aria-label="Programming languages">
