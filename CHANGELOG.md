@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `d6ee264` – Merge pull request #246 from joycemeyer-fa/docs/inner-scroll-and-tooltip-rules
+- `50d9d28` – Add inner scroll, modal, cookie toast, and tooltip rules to .agent
 - `ceb0b73` – Merge pull request #244 from joycemeyer-fa/fix/tooltip-font-and-bible-live-search
 - `d80b5db` – Ensure tooltip font consistency and scope Bible live search to current book
 - `86fd875` – Merge pull request #242 from joycemeyer-fa/docs/cls-prevention-rule
