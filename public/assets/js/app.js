@@ -861,7 +861,7 @@
               <div class="notice-box notice-box-warning">
                 <strong>وضعیت نمایش متن (${escapeHtml(active.name_fa)}):</strong>
                 <p style="margin:0.4rem 0 0;">${escapeHtml(active.copyright_text_fa)}</p>
-                <p style="margin:0.4rem 0 0;font-size:0.8rem;"><bdi dir="ltr">${escapeHtml(active.required_copyright_text)}</bdi></p>
+                <p dir="ltr" style="margin:0.4rem 0 0;font-size:0.8rem;text-align:left;">${escapeHtml(active.required_copyright_text)}</p>
               </div>
             `,
             footer: `

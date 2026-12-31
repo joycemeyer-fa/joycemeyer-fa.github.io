@@ -1433,7 +1433,7 @@ export function buildStaticSite(options = {}) {
                 </h3>
                 <p style="margin:0 0 0.45rem;font-size:0.84rem;color:var(--text-secondary);"><strong>ناشر:</strong> ${escapeHtml(t.publisher)}</p>
                 <p style="margin:0 0 0.45rem;font-size:0.82rem;color:var(--text-secondary);">${escapeHtml(t.copyright_text_fa)}</p>
-                <p style="margin:0;font-size:0.76rem;color:var(--text-muted);"><bdi dir="ltr">${escapeHtml(t.required_copyright_text)}</bdi></p>
+                <p dir="ltr" style="margin:0;font-size:0.76rem;color:var(--text-muted);text-align:left;">${escapeHtml(t.required_copyright_text)}</p>
               </div>
             `
               )
