@@ -218,6 +218,9 @@ export function buildStaticSite(options = {}) {
           title: item.title,
           description: item.description,
           url: contentUrl(basePath, item),
+      durationText: item.duration_text ? toPersianDigits(item.duration_text) : '',
+      youtubeId: item.youtube_video_id || '',
+      sourceUrl: item.devotional_url || item.external_url || '',
         };
       })
       .filter(Boolean);
@@ -271,6 +274,9 @@ export function buildStaticSite(options = {}) {
       date: item.published_at,
       dateJalali: formatDualDate(item.published_at).jalali,
       url: contentUrl(basePath, item),
+      durationText: item.duration_text ? toPersianDigits(item.duration_text) : '',
+      youtubeId: item.youtube_video_id || '',
+      sourceUrl: item.devotional_url || item.external_url || '',
       categories: item.categories.map((c) => c.slug),
       categoryNames: item.categories.map((c) => c.name_fa),
       tNorm: normalizePersian(item.title),
