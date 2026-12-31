@@ -1627,6 +1627,7 @@
     if (!grid || !cards.length) return;
 
     const tpl = root.dataset.countTpl || '{n}';
+    const bookUsfm = root.dataset.bookUsfm || '';
     const useFa = root.dataset.faDigits === '1';
     const fmtNum = (n) => (useFa ? String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : String(n));
 
@@ -1986,7 +1987,12 @@
       const visible = [];
       cards.forEach((card) => {
         const matchQ = !q || (card.dataset.search || '').includes(q);
-        const matchV = !verse || (card.dataset.refs || '').includes(`|${verse}|`);
+        const cardRefs = card.dataset.refs || '';
+        const matchV =
+          !verse ||
+          (verse.includes('.')
+            ? cardRefs.includes(`|${verse}|`)
+            : cardRefs.includes(`|${bookUsfm}.${verse}.`) || cardRefs.includes(`|${bookUsfm}.${verse}|`));
         const cardDate = (card.dataset.date || '').slice(0, 10);
         const matchD =
           (!dateFrom || (cardDate && cardDate >= dateFrom)) &&
