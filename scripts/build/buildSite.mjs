@@ -2586,14 +2586,14 @@ export function buildStaticSite(options = {}) {
                   </div>
                   <nav aria-label="فهرست مطالب">
                     <ul class="docs-toc-list">
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#api-quickstart">۱. شروع سریع API</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#date-limit-offset">۲. تاریخ، Limit و Offset</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#code-examples">۳. ۱۴ زبان برنامه‌نویسی</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#batch-parallel">۴. دریافت موازی</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-usage">۵. سرور MCP</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#schemas-caching">۶. ساختار و کش</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-tools-tests">۷. ابزارها و تست‌ها</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#dev-notes">۸. معماری، امنیت و سوالات متداول</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#api-quickstart">${renderIcon('sparkles', 15)} ۱. شروع سریع API</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#date-limit-offset">${renderIcon('calendar', 15)} ۲. تاریخ، Limit و Offset</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#code-examples">${renderIcon('code', 15)} ۳. ۱۴ زبان برنامه‌نویسی</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#batch-parallel">${renderIcon('layers', 15)} ۴. دریافت موازی</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-usage">${renderIcon('mcp', 15)} ۵. سرور MCP</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#schemas-caching">${renderIcon('fileText', 15)} ۶. ساختار و کش</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-tools-tests">${renderIcon('check', 15)} ۷. ابزارها و تست‌ها</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#dev-notes">${renderIcon('shield', 15)} ۸. معماری، امنیت و سوالات متداول</a></li>
                     </ul>
                   </nav>
                 </aside>
