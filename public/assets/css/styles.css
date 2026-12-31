@@ -3786,6 +3786,11 @@ main {
 
 .bible-filter-bar .search-input-wrap {
   min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bible-filter-bar .search-input-wrap input {
+  width: 100%;
 }
 
 .bible-filter-bar .custom-select {

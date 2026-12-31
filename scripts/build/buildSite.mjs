@@ -263,6 +263,7 @@ export function buildStaticSite(options = {}) {
       dNorm: normalizePersian(`${item.description} ${item.playlist_title || ''} ${(item.body_markdown || '').slice(0, 600)}`),
       cNorm: normalizePersian(item.categories.map((c) => c.name_fa).join(' ')),
       rNorm: normalizePersian(item.bibleReferences.map((r) => r.display_fa).join(' ')),
+      bibleBooks: Array.from(new Set(item.bibleReferences.map((r) => r.book_code).filter(Boolean))),
     }));
     writeFileEnsuringDir(
       path.join(outDir, 'data', 'search-index.json'),
@@ -1034,7 +1035,7 @@ export function buildStaticSite(options = {}) {
                   <h2 style="font-size:1.15rem;margin:0;">تأملات و ویدیوهای مرتبط با ${escapeHtml(book.nameFa)}</h2>
                   <span class="badge" data-bible-count>${toPersianDigits(linkedContents.length)} از ${toPersianDigits(linkedContents.length)} مورد</span>
                 </div>
-                <div class="bible-filter-bar" role="region" aria-label="فیلتر بر اساس آیه، نوع محتوا و مرتب‌سازی">
+                <div class="filter-bar bible-filter-bar" role="region" aria-label="فیلتر بر اساس آیه، نوع محتوا و مرتب‌سازی">
                   <div class="search-input-wrap">
                     ${renderIcon('search', 16)}
                     <input type="search" data-bible-q placeholder="فیلتر بر اساس عنوان یا کلمه کلیدی..." aria-label="جستجو در نتایج">
@@ -1143,6 +1144,10 @@ export function buildStaticSite(options = {}) {
             <select id="search-category" name="category" aria-label="فیلتر موضوع">
               <option value="all">همه موضوعات</option>
               ${categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name_fa)}</option>`).join('')}
+            </select>
+            <select id="search-book" name="book" aria-label="فیلتر کتاب کتاب مقدس">
+              <option value="all">همه کتاب‌های کتاب مقدس</option>
+              ${bibleBooks.map((b) => `<option value="${escapeHtml(b.usfm)}">${escapeHtml(b.nameFa)}</option>`).join('')}
             </select>
             <select id="search-sort" name="sort" aria-label="مرتب‌سازی">
               <option value="relevance">مرتبط‌ترین</option>
