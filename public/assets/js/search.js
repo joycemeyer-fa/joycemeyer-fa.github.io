@@ -949,6 +949,9 @@
     typeSelect.value = currentState.type;
     categorySelect.value = currentState.category;
     sortSelect.value = currentState.sort;
+    [typeSelect, categorySelect, sortSelect].forEach((sel) => {
+      if (sel) sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     updateBookDisplay(currentState.book, currentState.chapter);
     syncBookPickerVisibility(currentState.type);
     runSearch(currentState);
