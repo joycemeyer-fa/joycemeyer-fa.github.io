@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `fc78676` – Merge pull request #236 from joycemeyer-fa/feat/icon-button-desktop-tooltips
+- `0eb498a` – Add desktop-only CSS tooltips to header, modal, back-to-top, and popover close buttons
 - `4a1d861` – Merge pull request #234 from joycemeyer-fa/fix/mobile-tablet-filter-buttons-inline
 - `d12d14e` – Keep Search and Reset buttons side-by-side on mobile and tablet
 - `61a9a22` – Merge pull request #232 from joycemeyer-fa/feat/desktop-only-css-tooltips
