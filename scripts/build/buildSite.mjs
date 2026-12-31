@@ -2586,14 +2586,14 @@ export function buildStaticSite(options = {}) {
                   </div>
                   <nav aria-label="فهرست مطالب">
                     <ul class="docs-toc-list">
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#api-quickstart">${renderIcon('zap', 15)} ۱. شروع سریع API</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#date-limit-offset">${renderIcon('calendarRange', 15)} ۲. تاریخ، Limit و Offset</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#code-examples">${renderIcon('globe', 15)} ۳. ۱۴ زبان برنامه‌نویسی</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#batch-parallel">${renderIcon('batchCards', 15)} ۴. دریافت موازی</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-usage">${renderIcon('mcp', 15)} ۵. سرور MCP</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#schemas-caching">${renderIcon('database', 15)} ۶. ساختار و کش</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-tools-tests">${renderIcon('flaskConical', 15)} ۷. ابزارها و تست‌ها</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#dev-notes">${renderIcon('shieldCheck', 15)} ۸. معماری، امنیت و سوالات متداول</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#api-quickstart"><span class="docs-toc-icon">${renderIcon('zap', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۱. شروع سریع API</span><span class="docs-toc-sub">شروع سریع و آسان</span></span></a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#date-limit-offset"><span class="docs-toc-icon">${renderIcon('calendarRange', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۲. تاریخ، Limit و Offset</span><span class="docs-toc-sub">بازه زمانی و صفحه‌بندی</span></span></a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#code-examples"><span class="docs-toc-icon">${renderIcon('globe', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۳. ۱۴ زبان برنامه‌نویسی</span><span class="docs-toc-sub">پشتیبانی چندزبانه</span></span></a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#batch-parallel"><span class="docs-toc-icon">${renderIcon('batchCards', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۴. دریافت موازی</span><span class="docs-toc-sub">چند درخواست هم‌زمان</span></span></a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-usage"><span class="docs-toc-icon">${renderIcon('mcp', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۵. سرور MCP</span><span class="docs-toc-sub">اتصال و یکپارچه‌سازی</span></span></a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#schemas-caching"><span class="docs-toc-icon">${renderIcon('database', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۶. ساختار و کش</span><span class="docs-toc-sub">ساختار داده و ذخیره</span></span></a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-tools-tests"><span class="docs-toc-icon">${renderIcon('flaskConical', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۷. ابزارها و تست‌ها</span><span class="docs-toc-sub">آزمایش و اعتبارسنجی</span></span></a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#dev-notes"><span class="docs-toc-icon">${renderIcon('shieldCheck', 15)}</span><span class="docs-toc-text"><span class="docs-toc-title">۸. معماری، امنیت و سوالات متداول</span><span class="docs-toc-sub">امنیت و پایداری</span></span></a></li>
                     </ul>
                   </nav>
                 </aside>
