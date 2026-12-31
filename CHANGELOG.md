@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `b98e81b` – Merge pull request #323 from joycemeyer-fa/fix/fa-psalm-mazamir
+- `ce88d51` – Use مزامیر (matching bible.com/fa) for PSA citations and autocorrect
 - `67a7c5c` – Merge pull request #321 from joycemeyer-fa/fix/bible-psalm-citation-autocorrect
 - `848479e` – Use singular مزمور for PSA citations and autocorrect
 - `bba2dda` – Merge pull request #319 from joycemeyer-fa/feat/faceted-bible-book-availability
