@@ -1347,6 +1347,13 @@
       const sync = () => {
         const selectedOpt = sel.options[sel.selectedIndex] || sel.options[0];
         labelSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
+        const wrapIcon = sel.closest('.select-icon-wrap')?.querySelector(':scope > svg');
+        if (wrapIcon && selectedOpt) {
+          const iconKey = resolveOptionIcon(selectedOpt);
+          if (iconKey && SELECT_OPT_ICONS[iconKey]) {
+            wrapIcon.innerHTML = SELECT_OPT_ICONS[iconKey];
+          }
+        }
         inner.querySelectorAll('.custom-select-option').forEach((btn, idx) => {
           const isSel = idx === sel.selectedIndex;
           btn.classList.toggle('is-selected', isSel);
