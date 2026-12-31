@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `188ff77` – Merge pull request #220 from joycemeyer-fa/fix/css-cache-bust-and-heading-overlap
+- `043979a` – Bump styles.css cache version and fix sticky heading overlap in book popover
 - `1f3263c` – Merge pull request #218 from joycemeyer-fa/fix/mobile-popover-modal-scroll
 - `5e26dbe` – Improve mobile modal layout and inner scrolling for date and book popovers
 - `20c479f` – Merge pull request #216 from joycemeyer-fa/feat/bible-compare-mode
