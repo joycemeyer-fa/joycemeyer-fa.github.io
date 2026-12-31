@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `1312de7` – Merge pull request #260 from joycemeyer-fa/feat/docs-lucide-sidebar-icons
+- `c6a8ed9` – Use Lucide-style chapter icons in Docs sidebar
 - `4aff00f` – Merge pull request #258 from joycemeyer-fa/feat/docs-sidebar-icons-and-count-tag
 - `9e45fd6` – Use bible icon for daily.json, add Docs sidebar icons, and style search count as tag
 - `06ac02b` – Merge pull request #256 from joycemeyer-fa/fix/mobile-codeblock-scroll-and-daily-verse-icon
