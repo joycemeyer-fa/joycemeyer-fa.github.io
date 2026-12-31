@@ -1150,9 +1150,11 @@
           .join('');
 
         const localGrid = bibleRoot?.querySelector('[data-bible-grid]');
-        const visibleLocalCount = localGrid
-          ? localGrid.querySelectorAll('[data-bible-card]:not([hidden])').length
-          : matches.length;
+        const visibleLocalCount = bibleRoot?.dataset.matchedCount
+          ? Number(bibleRoot.dataset.matchedCount)
+          : localGrid
+            ? localGrid.querySelectorAll('[data-bible-card]:not([hidden])').length
+            : matches.length;
         const footerHtml = bookUsfm
           ? `<button type="button" data-live-search-stay>نمایش همه ${toFaDigits(visibleLocalCount)} نتیجه در همین صفحه</button>`
           : `<a href="${escapeHtml(`${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>`;
@@ -1687,10 +1689,12 @@
     const countEl = root.querySelector('[data-bible-count]');
     const compareBannerEl = root.querySelector('[data-bible-compare-banner]');
     const emptyEl = root.querySelector('[data-bible-empty]');
+    const paginationEl = root.querySelector('[data-bible-pagination]');
     const resetBtns = Array.from(root.querySelectorAll('[data-bible-reset]'));
     const cards = Array.from(root.querySelectorAll('[data-bible-card]'));
     if (!grid || !cards.length) return;
 
+    const PAGE_SIZE = 12;
     const tpl = root.dataset.countTpl || '{n}';
     const bookUsfm = root.dataset.bookUsfm || '';
     const useFa = root.dataset.faDigits === '1';
@@ -1703,6 +1707,7 @@
     let dateTo = '';
     let dateCompare = 'none';
     let showCompareResults = false;
+    let currentPage = 1;
     let drpActiveEndpoint = 'from';
 
     const MONTHS_FA = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
@@ -2057,6 +2062,7 @@
     }
 
     const params = new URLSearchParams(window.location.search);
+    if (params.get('page')) currentPage = Math.max(1, parseInt(params.get('page'), 10) || 1);
     if (qInput && params.get('q')) qInput.value = params.get('q');
     if (params.get('verse') && verseList && verseList.querySelector(`[data-verse-value="${CSS.escape(params.get('verse'))}"]`)) {
       setSelectedVerse(params.get('verse'));
@@ -2089,7 +2095,8 @@
       return sc;
     };
 
-    const apply = (syncUrl) => {
+    const apply = (syncUrl, keepPage = false) => {
+      if (!keepPage) currentPage = 1;
       const q = normalizeLivePersian(qInput?.value || '');
       const qTerms = q.split(' ').filter(Boolean);
       const verse = selectedVerse;
@@ -2162,11 +2169,6 @@
       }
 
       const visible = showCompareResults && compVisible ? compVisible : primaryVisible;
-      const visibleSet = new Set(visible);
-      cards.forEach((card) => {
-        card.hidden = !visibleSet.has(card);
-      });
-
       visible.sort((a, b) => {
         if (sort === 'date_asc') return (a.dataset.date || '').localeCompare(b.dataset.date || '');
         if (sort === 'title_asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'fa');
@@ -2178,6 +2180,46 @@
         return (b.dataset.date || '').localeCompare(a.dataset.date || '');
       });
       visible.forEach((card) => grid.appendChild(card));
+
+      root.dataset.matchedCount = String(visible.length);
+      const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const pageSlice = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      const pageSet = new Set(pageSlice);
+      cards.forEach((card) => {
+        card.hidden = !pageSet.has(card);
+      });
+
+      if (paginationEl) {
+        if (totalPages <= 1) {
+          paginationEl.innerHTML = '';
+        } else {
+          const chevronLeft = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+          const chevronRight = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+          const buttons = [];
+          if (currentPage > 1) {
+            buttons.push(`<button type="button" class="page-link" data-bible-page="${currentPage - 1}">${chevronRight} قبلی</button>`);
+          }
+          const start = Math.max(1, currentPage - 2);
+          const end = Math.min(totalPages, currentPage + 2);
+          for (let p = start; p <= end; p += 1) {
+            buttons.push(
+              `<button type="button" class="page-link" data-bible-page="${p}" ${p === currentPage ? 'aria-current="page"' : ''}>${fmtNum(p)}</button>`
+            );
+          }
+          if (currentPage < totalPages) {
+            buttons.push(`<button type="button" class="page-link" data-bible-page="${currentPage + 1}">بعدی ${chevronLeft}</button>`);
+          }
+          paginationEl.innerHTML = buttons.join('');
+          paginationEl.querySelectorAll('[data-bible-page]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              currentPage = Number(btn.dataset.biblePage);
+              apply(true, true);
+              grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          });
+        }
+      }
 
       if (countEl) countEl.textContent = tpl.replace('{n}', fmtNum(visible.length));
       if (emptyEl) emptyEl.hidden = visible.length > 0;
@@ -2196,6 +2238,7 @@
         if (type) next.set('type', type);
         if (cat) next.set('category', cat);
         if (sort !== 'relevance') next.set('sort', sort);
+        if (currentPage > 1) next.set('page', String(currentPage));
         const qs = next.toString();
         window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
       }
@@ -2323,7 +2366,7 @@
         apply(true);
       })
     );
-    apply(false);
+    apply(false, true);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
