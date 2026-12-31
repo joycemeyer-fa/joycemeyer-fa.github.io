@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `b6a9164` – Merge pull request #240 from joycemeyer-fa/fix/layout-shift-stability
+- `748c715` – Prevent layout shifts on load and update design/performance docs
 - `07692df` – Merge pull request #238 from joycemeyer-fa/fix/tooltip-downward-position
 - `8ddd087` – Open close and copy button tooltips downward to avoid container clipping
 - `fc78676` – Merge pull request #236 from joycemeyer-fa/feat/icon-button-desktop-tooltips
