@@ -1501,7 +1501,7 @@ export function buildStaticSite(options = {}) {
         html: `
           <div class="about-jm-hero">
             <figure class="about-jm-portrait" style="margin:0;">
-              <img src="${withBase(basePath, '/assets/images/joyce-meyer-editorial.jpg')}" alt="تصویر هنری از جویس مایر در حال مطالعه کتاب مقدس" loading="eager">
+              <img src="${withBase(basePath, '/assets/images/joyce-meyer-editorial.jpg')}" alt="تصویر هنری از جویس مایر در حال مطالعه کتاب مقدس" width="1152" height="864" loading="eager">
             </figure>
             <div>
               <span class="badge badge-accent">${renderIcon('user', 14)} معلم کتاب مقدس و نویسنده مسیحی</span>
