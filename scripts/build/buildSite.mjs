@@ -2055,7 +2055,7 @@ export function buildStaticSite(options = {}) {
       </nav>
       <div class="dev-portal-tabs" role="navigation" aria-label="پورتال توسعه‌دهندگان">
         <div class="dev-portal-tab-group">
-          <a class="dev-portal-tab${activeKey === 'api' ? ' is-active' : ''}" href="${withBase(basePath, '/api/')}"${activeKey === 'api' ? ' aria-current="page"' : ''}>${renderIcon('code', 15)} <bdi dir="ltr">API v1</bdi></a>
+          <a class="dev-portal-tab${activeKey === 'api' ? ' is-active' : ''}" href="${withBase(basePath, '/api/')}"${activeKey === 'api' ? ' aria-current="page"' : ''}>${renderIcon('plugZap', 15)} <bdi dir="ltr">API v1</bdi></a>
           <a class="dev-portal-tab${activeKey === 'mcp' ? ' is-active' : ''}" href="${withBase(basePath, '/mcp/')}"${activeKey === 'mcp' ? ' aria-current="page"' : ''}>${renderIcon('mcp', 15)} <bdi dir="ltr">MCP</bdi></a>
           <a class="dev-portal-tab${activeKey === 'docs' ? ' is-active' : ''}" href="${withBase(basePath, '/docs/')}"${activeKey === 'docs' ? ' aria-current="page"' : ''}>${renderIcon('book-open', 15)} <bdi dir="ltr">Docs</bdi></a>
         </div>
@@ -2082,7 +2082,7 @@ export function buildStaticSite(options = {}) {
             <div class="filter-bar" style="margin:0;padding:0.75rem;">
               <label class="sr-only" for="api-endpoint-select">انتخاب Endpoint</label>
               <div class="select-icon-wrap" style="flex:1 1 100%;min-width:240px;">
-                ${renderIcon('code', 15)}
+                ${renderIcon('braces', 15)}
                 <select id="api-endpoint-select">
                   ${apiEndpoints
                     .map(
@@ -2589,7 +2589,7 @@ export function buildStaticSite(options = {}) {
                       <li><a class="docs-toc-link" data-docs-toc-link href="#api-quickstart">${renderIcon('zap', 15)} ۱. شروع سریع API</a></li>
                       <li><a class="docs-toc-link" data-docs-toc-link href="#date-limit-offset">${renderIcon('calendarRange', 15)} ۲. تاریخ، Limit و Offset</a></li>
                       <li><a class="docs-toc-link" data-docs-toc-link href="#code-examples">${renderIcon('globe', 15)} ۳. ۱۴ زبان برنامه‌نویسی</a></li>
-                      <li><a class="docs-toc-link" data-docs-toc-link href="#batch-parallel">${renderIcon('layers', 15)} ۴. دریافت موازی</a></li>
+                      <li><a class="docs-toc-link" data-docs-toc-link href="#batch-parallel">${renderIcon('batchCards', 15)} ۴. دریافت موازی</a></li>
                       <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-usage">${renderIcon('mcp', 15)} ۵. سرور MCP</a></li>
                       <li><a class="docs-toc-link" data-docs-toc-link href="#schemas-caching">${renderIcon('database', 15)} ۶. ساختار و کش</a></li>
                       <li><a class="docs-toc-link" data-docs-toc-link href="#mcp-tools-tests">${renderIcon('flaskConical', 15)} ۷. ابزارها و تست‌ها</a></li>
