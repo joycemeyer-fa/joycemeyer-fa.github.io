@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `f7beea3` – Merge pull request #305 from joycemeyer-fa/feat/section-collapsible-filters
+- `e8663ff` – Add collapsible section filters on /devotionals/, /videos/, and /posts/
 - `ea21c4a` – Merge pull request #303 from joycemeyer-fa/feat/bible-pagination
 - `9f6b2bf` – feat(bible): add 12-per-page pagination to /bible/&lt;usfm&gt;/ matching /videos/
 - `6ac9f86` – Merge pull request #301 from joycemeyer-fa/fix/search-shorts-and-cards
