@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `3796701` – Merge pull request #317 from joycemeyer-fa/fix/fa-section-rtl-jalali-date
+- `f27a16b` – Right-align section date picker in RTL and use Jalali calendar
 - `d7d7c31` – Merge pull request #315 from joycemeyer-fa/fix/sync-all-live-search-filters
 - `58aa58c` – Sync live-search dropdown with active filters on /search/ and /bible/&lt;usfm&gt;/
 - `284d26a` – Merge pull request #313 from joycemeyer-fa/fix/section-live-search-count
