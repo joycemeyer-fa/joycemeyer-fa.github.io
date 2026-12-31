@@ -30,7 +30,14 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
       return;
     }
 
-    const parsedUrl = new URL(req.url || '/', 'http://localhost');
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(req.url || '/', 'http://localhost');
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Bad Request' }));
+      return;
+    }
     const pathname = parsedUrl.pathname;
     const isHealthOrRoot = pathname === '/' || pathname === '/health';
     const isMcpRoute = pathname === '/mcp' || pathname === '/api/mcp';
@@ -52,7 +59,8 @@ export function createMcpHttpHandler({ serverName, version = '1.0.0' }) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(payload));
       } catch (err) {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
+        const status = err?.statusCode === 400 ? 400 : 500;
+        res.writeHead(status, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err?.message || 'Search failed' }));
       }
       return;

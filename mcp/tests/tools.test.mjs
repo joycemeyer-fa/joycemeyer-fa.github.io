@@ -44,6 +44,10 @@ test('Vercel/HTTP handler serves health check and 404 on unknown paths', async (
   const notFoundRes = createMockRes();
   await vercelHandler({ method: 'GET', url: '/unknown', headers: {} }, notFoundRes);
   assert.equal(notFoundRes.statusCode, 404);
+
+  const badDateRes = createMockRes();
+  await vercelHandler({ method: 'GET', url: '/api/v1/search?from=2026-02-31', headers: {} }, badDateRes);
+  assert.equal(badDateRes.statusCode, 400);
 });
 
 test('Cloudflare Worker handler serves health check and 404 on unknown paths', async () => {

@@ -44,7 +44,7 @@ Uses a single unified 9-category Persian taxonomy aligned with `amirargani/Joyce
 
 Both features run independently (`daily_highlights` and `daily_bible_verses`) using a **7-day rolling pre-generation** strategy to eliminate GitHub Actions cron jitter:
 
-1. Configured timezone (default: `Europe/Berlin`, configurable in `config/site.json`).
+1. Configured timezone (`Europe/Berlin` in `config/site.json` for build/sync; `Asia/Tehran` in client/MCP search date presets).
 2. For each date in `[today - 1, today, ..., today + 5]`:
    - If already recorded in SQLite, keep the existing selection (guaranteeing all visitors see the same item all day).
    - Otherwise, select from eligible pool $P$ (`status = 'published'`, copyright approved/valid).
@@ -64,7 +64,7 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
   - Job-level concurrency: `build-and-verify` (`cancel-in-progress: false`) and `deploy` (`cancel-in-progress: false`).
   - Permissions: `contents: write`, `pages: write`, `id-token: write`.
 - **`.github/workflows/auto-changelog.yml`**:
-  - Automatically runs `npm run changelog` on `main` pushes and commits `CHANGELOG.md` (`[skip ci]`).
+  - Automatically runs `npm run changelog` on `main` pushes and commits `CHANGELOG.md` and `mcp/CHANGELOG.md` (`[skip ci]`).
 - **`.github/workflows/ci.yml`**:
   - Runs on pull requests: executes `npm run db:migrate && npm test && npm run build` (plus MCP `npm test`) so the SQLite schema is initialized before the static build check.
 - **`.github/workflows/verify-docs-examples.yml`** (`runs-on: ubuntu-24.04` for `swift-actions/setup-swift@v2`):
