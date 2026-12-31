@@ -3359,6 +3359,11 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
+.book-chapter-btn[hidden],
+.book-chapters-all[hidden] {
+  display: none;
+}
+
 .book-chapter-btn.is-empty {
   opacity: 0.55;
 }
