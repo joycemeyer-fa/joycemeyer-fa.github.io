@@ -770,9 +770,8 @@
         e.preventDefault();
         openModal({
           title: 'توسعه‌دهندگان و هوش مصنوعی',
-          subtitle: 'API & MCP & DOC',
+          subtitle: 'رابط مناسب برای نیاز خود را انتخاب کنید:',
           bodyHtml: `
-            <p style="margin:0 0 1rem;color:var(--text-secondary);">رابط مناسب برای نیاز خود را انتخاب کنید:</p>
             <div style="display:grid;grid-template-columns:1fr;gap:0.85rem;">
               <a href="${escapeHtml(BASE_PATH)}/api/" class="card" style="text-decoration:none;color:inherit;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">REST JSON · v1.0</bdi></span></div>

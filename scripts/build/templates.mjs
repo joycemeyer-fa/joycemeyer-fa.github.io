@@ -258,7 +258,7 @@ export function renderLayout({
       <div class="modal-header">
         <div class="modal-header-text">
           <h2 id="site-modal-title" class="modal-title"></h2>
-          <p id="site-modal-subtitle" class="modal-subtitle" dir="ltr" hidden></p>
+          <p id="site-modal-subtitle" class="modal-subtitle" hidden></p>
         </div>
         <button id="site-modal-close" type="button" class="icon-btn" aria-label="بستن پنجره" data-tooltip="بستن">${renderIcon('close', 18)}</button>
       </div>
