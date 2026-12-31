@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `20c479f` – Merge pull request #216 from joycemeyer-fa/feat/bible-compare-mode
+- `59b50c9` – Add compare mode and compare banner to Bible book date range picker
 - `dd60407` – Merge pull request #214 from joycemeyer-fa/feat/bible-chapter-grid-popover
 - `ce3196b` – Use chapter tile grid in right pane of Bible book popover
 - `b13ef59` – Merge pull request #212 from joycemeyer-fa/feat/bible-two-col-verse-popover
