@@ -1541,6 +1541,100 @@
     setActiveToc(sections[0].id);
   }
 
+  function initBibleBookContentFilter() {
+    const root = document.querySelector('[data-bible-filter-root]');
+    if (!root) return;
+    const grid = root.querySelector('[data-bible-grid]');
+    const qInput = root.querySelector('[data-bible-q]');
+    const verseSel = root.querySelector('[data-bible-verse]');
+    const typeSel = root.querySelector('[data-bible-type]');
+    const sortSel = root.querySelector('[data-bible-sort]');
+    const countEl = root.querySelector('[data-bible-count]');
+    const emptyEl = root.querySelector('[data-bible-empty]');
+    const resetBtns = Array.from(root.querySelectorAll('[data-bible-reset]'));
+    const cards = Array.from(root.querySelectorAll('[data-bible-card]'));
+    if (!grid || !cards.length) return;
+
+    const tpl = root.dataset.countTpl || '{n}';
+    const useFa = root.dataset.faDigits === '1';
+    const fmtNum = (n) => (useFa ? String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : String(n));
+
+    const params = new URLSearchParams(window.location.search);
+    if (qInput && params.get('q')) qInput.value = params.get('q');
+    if (verseSel && params.get('verse') && Array.from(verseSel.options).some((o) => o.value === params.get('verse'))) {
+      verseSel.value = params.get('verse');
+    }
+    if (typeSel && params.get('type') && Array.from(typeSel.options).some((o) => o.value === params.get('type'))) {
+      typeSel.value = params.get('type');
+    }
+    if (sortSel && params.get('sort') && Array.from(sortSel.options).some((o) => o.value === params.get('sort'))) {
+      sortSel.value = params.get('sort');
+    }
+
+    const apply = (syncUrl) => {
+      const q = (qInput?.value || '').trim().toLowerCase();
+      const verse = verseSel?.value || '';
+      const type = typeSel?.value || '';
+      const sort = sortSel?.value || 'date_desc';
+
+      const visible = [];
+      cards.forEach((card) => {
+        const matchQ = !q || (card.dataset.search || '').includes(q);
+        const matchV = !verse || (card.dataset.refs || '').includes(`|${verse}|`);
+        const matchT = !type || card.dataset.type === type;
+        const ok = matchQ && matchV && matchT;
+        card.hidden = !ok;
+        if (ok) visible.push(card);
+      });
+
+      visible.sort((a, b) => {
+        if (sort === 'date_asc') return (a.dataset.date || '').localeCompare(b.dataset.date || '');
+        if (sort === 'title_asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        return (b.dataset.date || '').localeCompare(a.dataset.date || '');
+      });
+      visible.forEach((card) => grid.appendChild(card));
+
+      if (countEl) countEl.textContent = tpl.replace('{n}', fmtNum(visible.length));
+      if (emptyEl) emptyEl.hidden = visible.length > 0;
+      const dirty = Boolean(q || verse || type || sort !== 'date_desc');
+      resetBtns.forEach((btn) => {
+        if (btn.closest('.bible-filter-bar')) btn.hidden = !dirty;
+      });
+
+      if (syncUrl) {
+        const next = new URLSearchParams();
+        if (q) next.set('q', q);
+        if (verse) next.set('verse', verse);
+        if (type) next.set('type', type);
+        if (sort !== 'date_desc') next.set('sort', sort);
+        const qs = next.toString();
+        window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+      }
+    };
+
+    qInput?.addEventListener('input', () => apply(true));
+    [verseSel, typeSel, sortSel].forEach((el) => el?.addEventListener('change', () => apply(true)));
+    resetBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (qInput) qInput.value = '';
+        if (verseSel) {
+          verseSel.value = '';
+          verseSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (typeSel) {
+          typeSel.value = '';
+          typeSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (sortSel) {
+          sortSel.value = 'date_desc';
+          sortSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        apply(true);
+      })
+    );
+    apply(false);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initCookieConsent();
     initThemeToggle();
@@ -1551,6 +1645,7 @@
     initScrollEnhancements();
     initLiveSearchDropdowns();
     initBibleBookFilter();
+    initBibleBookContentFilter();
     initShortLinkSharing();
     syncDailyCardsForTimezone();
     syncLiveStats();
