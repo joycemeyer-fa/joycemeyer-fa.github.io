@@ -1427,7 +1427,7 @@
           return 'code';
         }
         if (sel.hasAttribute('data-code-case')) {
-          const map = { daily: 'sparkles', search: 'search', devotionals: 'devotional', bible: 'bible', shortlinks: 'link', resources: 'compass', qr: 'qr', share: 'share', multi: 'layers' };
+          const map = { daily: 'bible', search: 'search', devotionals: 'devotional', bible: 'bible', shortlinks: 'link', resources: 'compass', qr: 'qr', share: 'share', multi: 'layers' };
           return map[optVal] || 'code';
         }
         return '';
