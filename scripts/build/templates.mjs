@@ -218,9 +218,9 @@ export function renderLayout({
             <li><a href="${withBase(basePath, '/copyright/')}">${renderIcon('copyright', 15)} <span>حق نشر و مجوزها</span></a></li>
             <li><a href="${withBase(basePath, '/privacy/')}">${renderIcon('shield', 15)} <span>حریم خصوصی</span></a></li>
             <li><a href="${withBase(basePath, '/cookies/')}">${renderIcon('cookie', 15)} <span>تنظیمات کوکی‌ها</span></a></li>
-            <li><a href="${withBase(basePath, '/api/')}">${renderIcon('code', 15)} <span>توسعه‌دهندگان و API</span></a></li>
+            <li><a href="${withBase(basePath, '/api/')}">${renderIcon('plugZap', 15)} <span>توسعه‌دهندگان و API</span></a></li>
             <li><a href="${withBase(basePath, '/mcp/')}">${renderIcon('mcp', 15)} <span>راهنمای MCP</span></a></li>
-            <li><a href="${withBase(basePath, '/docs/')}">${renderIcon('book-open', 15)} <span>مستندات API و MCP</span></a></li>
+            <li><a href="${withBase(basePath, '/docs/')}">${renderIcon('library', 15)} <span>مستندات API و MCP</span></a></li>
             <li><a href="${withBase(basePath, '/imprint/')}">${renderIcon('fileText', 15)} <span>شناسنامه حقوقی</span></a></li>
             <li><a href="${withBase(basePath, '/contact/')}">${renderIcon('mail', 15)} <span>تماس با ما</span></a></li>
           </ul>
