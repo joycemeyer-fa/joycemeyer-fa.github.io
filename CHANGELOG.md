@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `bba2dda` – Merge pull request #319 from joycemeyer-fa/feat/faceted-bible-book-availability
+- `66c8326` – Dynamically disable empty Bible books and chapters based on active filters
 - `3796701` – Merge pull request #317 from joycemeyer-fa/fix/fa-section-rtl-jalali-date
 - `f27a16b` – Right-align section date picker in RTL and use Jalali calendar
 - `d7d7c31` – Merge pull request #315 from joycemeyer-fa/fix/sync-all-live-search-filters
