@@ -4428,3 +4428,25 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 #search-results {
   min-height: 520px;
 }
+
+/* Collapsible section filter panel (/devotionals/, /videos/, /posts/) */
+.section-filter-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.section-filter-toggle[aria-expanded="true"] {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+}
+
+.section-filter-collapse {
+  margin-block-end: 1.25rem;
+}
+
+.section-filter-collapse[hidden] {
+  display: none;
+}
