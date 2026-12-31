@@ -55,8 +55,10 @@
       const ep = endpointSelect.value;
       if (!LIST_ENDPOINTS.has(ep)) return { data: parsed, countInfo: '' };
       const supportsDate = DATE_ENDPOINTS.has(ep);
-      const fromVal = supportsDate ? (fromInput?.value?.trim() || '') : '';
-      const toVal = supportsDate ? (toInput?.value?.trim() || '') : '';
+      const rawFrom = supportsDate ? (fromInput?.value?.trim() || '') : '';
+      const rawTo = supportsDate ? (toInput?.value?.trim() || '') : '';
+      const fromVal = /^\d{4}-\d{2}-\d{2}$/.test(rawFrom) ? rawFrom : '';
+      const toVal = /^\d{4}-\d{2}-\d{2}$/.test(rawTo) ? rawTo : '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
       const limitVal = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(500, Math.max(1, Math.trunc(rawLimit))) : 0;
       const rawOffset = offsetInput?.value ? Number(offsetInput.value) : 0;
@@ -208,8 +210,10 @@
       const ep = endpointSelect.value;
       if (!LIST_ENDPOINTS.has(ep)) return { fromVal: '', toVal: '', limitVal: 0, offsetVal: 0 };
       const supportsDate = DATE_ENDPOINTS.has(ep);
-      const fromVal = supportsDate ? (fromInput?.value?.trim() || '') : '';
-      const toVal = supportsDate ? (toInput?.value?.trim() || '') : '';
+      const rawFrom = supportsDate ? (fromInput?.value?.trim() || '') : '';
+      const rawTo = supportsDate ? (toInput?.value?.trim() || '') : '';
+      const fromVal = /^\d{4}-\d{2}-\d{2}$/.test(rawFrom) ? rawFrom : '';
+      const toVal = /^\d{4}-\d{2}-\d{2}$/.test(rawTo) ? rawTo : '';
       const rawLimit = limitInput?.value ? Number(limitInput.value) : 0;
       const limitVal = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(500, Math.max(1, Math.trunc(rawLimit))) : 0;
       const rawOffset = offsetInput?.value ? Number(offsetInput.value) : 0;

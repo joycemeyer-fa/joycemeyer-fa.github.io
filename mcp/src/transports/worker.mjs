@@ -34,7 +34,12 @@ export function createWorkerHandler({ serverName, version = '1.0.0' }) {
         return new Response(null, { status: 204, headers: CORS_HEADERS });
       }
 
-      const parsedUrl = new URL(request.url);
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(request.url);
+      } catch {
+        return jsonResponse({ error: 'Bad Request' }, 400);
+      }
       const { pathname, searchParams: sp } = parsedUrl;
       const isHealthOrRoot = pathname === '/' || pathname === '/health';
       const isMcpRoute = pathname === '/mcp' || pathname === '/api/mcp';
@@ -54,7 +59,7 @@ export function createWorkerHandler({ serverName, version = '1.0.0' }) {
           });
           return jsonResponse(payload, 200);
         } catch (err) {
-          return jsonResponse({ error: err?.message || 'Search failed' }, 500);
+          return jsonResponse({ error: err?.message || 'Search failed' }, err?.statusCode === 400 ? 400 : 500);
         }
       }
 
