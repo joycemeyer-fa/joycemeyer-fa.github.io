@@ -800,6 +800,7 @@ main {
     color: var(--text-primary);
     border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
     font-size: 0.78rem;
     font-weight: 600;
     line-height: 1.2;

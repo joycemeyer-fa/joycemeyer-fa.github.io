@@ -1079,10 +1079,15 @@
         }
 
         const index = await getLiveSearchIndex();
+        const bibleRoot = input.closest('[data-bible-filter-root]');
+        const bookUsfm = bibleRoot?.dataset.bookUsfm || '';
+        const scopedIndex = bookUsfm
+          ? index.filter((it) => Array.isArray(it.bibleBooks) && it.bibleBooks.includes(bookUsfm))
+          : index;
         const terms = norm.split(' ').filter(Boolean);
         const matches = [];
 
-        for (const item of index) {
+        for (const item of scopedIndex) {
           let score = 0;
           let allOk = true;
           for (const term of terms) {
@@ -1124,7 +1129,9 @@
           )
           .join('');
 
-        const searchAllUrl = `${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`;
+        const searchAllUrl = bookUsfm
+          ? `${BASE_PATH}/search/?q=${encodeURIComponent(raw)}&type=bible&book=${encodeURIComponent(bookUsfm)}`
+          : `${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`;
         dropdown.innerHTML = `
           <div class="live-search-dropdown-inner">
             ${itemsHtml}
