@@ -1617,12 +1617,9 @@
     const datePicker = root.querySelector('[data-bible-date-picker]');
     const dateTrigger = datePicker ? datePicker.querySelector('[data-bible-date-trigger]') : null;
     const dateLabel = datePicker ? datePicker.querySelector('[data-bible-date-label]') : null;
+    const dateRangeLabel = datePicker ? datePicker.querySelector('[data-bible-date-range]') : null;
     const dateClear = datePicker ? datePicker.querySelector('[data-bible-date-clear]') : null;
     const datePopover = datePicker ? datePicker.querySelector('[data-bible-date-popover]') : null;
-    const dateFromInput = datePicker ? datePicker.querySelector('[data-date-from]') : null;
-    const dateToInput = datePicker ? datePicker.querySelector('[data-date-to]') : null;
-    const dateApplyBtn = datePicker ? datePicker.querySelector('[data-bible-date-apply]') : null;
-    const datePresetBtns = datePicker ? Array.from(datePicker.querySelectorAll('[data-bible-preset]')) : [];
     const countEl = root.querySelector('[data-bible-count]');
     const emptyEl = root.querySelector('[data-bible-empty]');
     const resetBtns = Array.from(root.querySelectorAll('[data-bible-reset]'));
@@ -1635,9 +1632,123 @@
 
     let selectedVerse = '';
     const defaultVerseText = verseLabel ? verseLabel.textContent : '';
+    let datePreset = 'allTime';
     let dateFrom = '';
     let dateTo = '';
-    const defaultDateText = dateLabel ? dateLabel.textContent : '';
+    let drpActiveEndpoint = 'from';
+
+    const MONTHS_FA = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    const DOW_FA = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    const DRP_PRESETS = [
+      { id: 'today', label: 'امروز' },
+      { id: 'yesterday', label: 'دیروز' },
+      { id: 'last7', label: '۷ روز گذشته' },
+      { id: 'last30', label: '۳۰ روز گذشته' },
+      { id: 'last90', label: '۹۰ روز گذشته' },
+      { id: 'lastMonth', label: 'ماه گذشته' },
+      { id: 'lastYear', label: 'سال گذشته' },
+      { id: 'weekToDate', label: 'هفته جاری' },
+      { id: 'monthToDate', label: 'ماه جاری' },
+      { id: 'yearToDate', label: 'امسال' },
+      { id: 'allTime', label: 'همه زمان‌ها' },
+    ];
+    const divInt = (a, b) => Math.trunc(a / b);
+    const isJLeap = (jy) => {
+      const r = ((((jy - (jy > 0 ? 474 : 473)) % 2820) + 2820) % 2820) + 474;
+      return (((r + 38) * 682) % 2816) < 682;
+    };
+    const jMonthDays = (jy, jm) => (jm <= 6 ? 31 : jm <= 11 ? 30 : isJLeap(jy) ? 30 : 29);
+    function g2j(gy, gm, gd) {
+      const gdm = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      const gy2 = gm > 2 ? gy + 1 : gy;
+      let days = 355666 + 365 * gy + divInt(gy2 + 3, 4) - divInt(gy2 + 99, 100) + divInt(gy2 + 399, 400) + gd;
+      for (let i = 0; i < gm - 1; i += 1) days += gdm[i];
+      let jy = -1595 + 33 * divInt(days, 12053);
+      days %= 12053;
+      jy += 4 * divInt(days, 1461);
+      days %= 1461;
+      if (days > 365) { jy += divInt(days - 1, 365); days = (days - 1) % 365; }
+      const jm = days < 186 ? 1 + divInt(days, 31) : 7 + divInt(days - 186, 30);
+      const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+      return { y: jy, m: jm, d: jd };
+    }
+    function j2g(jy, jm, jd) {
+      const jy1 = jy + 1595;
+      let days = -355668 + 365 * jy1 + divInt(jy1, 33) * 8 + divInt((jy1 % 33) + 3, 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+      let gy = 400 * divInt(days, 146097);
+      days %= 146097;
+      if (days > 36524) { days -= 1; gy += 100 * divInt(days, 36524); days %= 36524; if (days >= 365) days += 1; }
+      gy += 4 * divInt(days, 1461);
+      days %= 1461;
+      if (days > 365) { gy += divInt(days - 1, 365); days = (days - 1) % 365; }
+      let gd = days + 1;
+      const salA = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 1;
+      while (gm <= 12 && gd > salA[gm]) { gd -= salA[gm]; gm += 1; }
+      return { y: gy, m: gm, d: gd };
+    }
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const toIso = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
+    const parseIso = (s) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+      return m ? { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) } : null;
+    };
+    const isoToJ = (iso) => { const p = parseIso(iso); return p ? g2j(p.y, p.m, p.d) : null; };
+    const jToIso = (jy, jm, jd) => { const g = j2g(jy, jm, jd); return toIso(g.y, g.m, g.d); };
+    const addDaysIso = (iso, delta) => {
+      const p = parseIso(iso);
+      if (!p) return '';
+      const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + delta));
+      return toIso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    };
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const todayJ = isoToJ(todayIso);
+    const contentDates = new Set(cards.map((c) => (c.dataset.date || '').slice(0, 10)).filter(Boolean));
+    const jYears = Array.from(contentDates).map((d) => isoToJ(d)?.y).filter(Boolean);
+    const minJYear = Math.min(...jYears, todayJ.y - 3);
+    let viewJYear = todayJ.y;
+    let viewJMonth = todayJ.m;
+
+    const formatDisplayDate = (iso) => {
+      const j = isoToJ(iso);
+      return j ? fmtNum(`${j.d} ${MONTHS_FA[j.m - 1]} ${j.y}`) : '';
+    };
+    const formatShortRange = (from, to) => {
+      const jf = isoToJ(from);
+      const jt = isoToJ(to);
+      if (!jf && !jt) return '';
+      if (jf && jt) {
+        if (from === to) return fmtNum(`${jf.d} ${MONTHS_FA[jf.m - 1]} ${jf.y}`);
+        if (jf.y === jt.y) return fmtNum(`${jf.d} ${MONTHS_FA[jf.m - 1]} تا ${jt.d} ${MONTHS_FA[jt.m - 1]} ${jt.y}`);
+        return fmtNum(`${jf.d} ${MONTHS_FA[jf.m - 1]} ${jf.y} تا ${jt.d} ${MONTHS_FA[jt.m - 1]} ${jt.y}`);
+      }
+      return jf ? `از ${formatDisplayDate(from)}` : `تا ${formatDisplayDate(to)}`;
+    };
+
+    function resolvePresetRange(id) {
+      const j = todayJ;
+      switch (id) {
+        case 'today': return { from: todayIso, to: todayIso };
+        case 'yesterday': { const y = addDaysIso(todayIso, -1); return { from: y, to: y }; }
+        case 'last7': return { from: addDaysIso(todayIso, -6), to: todayIso };
+        case 'last30': return { from: addDaysIso(todayIso, -29), to: todayIso };
+        case 'last90': return { from: addDaysIso(todayIso, -89), to: todayIso };
+        case 'lastMonth': {
+          const lm = j.m === 1 ? 12 : j.m - 1;
+          const ly = j.m === 1 ? j.y - 1 : j.y;
+          return { from: jToIso(ly, lm, 1), to: jToIso(ly, lm, jMonthDays(ly, lm)) };
+        }
+        case 'lastYear': return { from: jToIso(j.y - 1, 1, 1), to: jToIso(j.y - 1, 12, jMonthDays(j.y - 1, 12)) };
+        case 'weekToDate': {
+          const p = parseIso(todayIso);
+          const dow = (new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay() + 1) % 7;
+          return { from: addDaysIso(todayIso, -dow), to: todayIso };
+        }
+        case 'monthToDate': return { from: jToIso(j.y, j.m, 1), to: todayIso };
+        case 'yearToDate': return { from: jToIso(j.y, 1, 1), to: todayIso };
+        default: return { from: '', to: '' };
+      }
+    }
 
     function closeDatePopover() {
       if (!datePopover || !dateTrigger) return;
@@ -1645,33 +1756,20 @@
       dateTrigger.setAttribute('aria-expanded', 'false');
     }
 
-    function isoDateLocal(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    function updateDateTrigger() {
+      if (!dateTrigger || !dateLabel) return;
+      const presetObj = DRP_PRESETS.find((pr) => pr.id === datePreset);
+      const hasFilter = Boolean(dateFrom || dateTo);
+      dateLabel.textContent = presetObj ? presetObj.label : 'بازه دلخواه';
+      if (dateRangeLabel) {
+        dateRangeLabel.textContent = hasFilter ? formatShortRange(dateFrom, dateTo) : '';
+        dateRangeLabel.hidden = !hasFilter;
+      }
+      dateTrigger.classList.toggle('is-filtered', hasFilter);
+      if (dateClear) dateClear.hidden = !hasFilter;
     }
 
-    function computePresetRange(preset) {
-      const now = new Date();
-      const today = isoDateLocal(now);
-      if (preset === '7d' || preset === '30d' || preset === '90d') {
-        const days = parseInt(preset, 10) - 1;
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
-        return { from: isoDateLocal(start), to: today };
-      }
-      if (preset === 'month') {
-        const start = new Date(now.getFullYear(), now.getMonth(), 1);
-        return { from: isoDateLocal(start), to: today };
-      }
-      if (preset === 'year') {
-        const start = new Date(now.getFullYear(), 0, 1);
-        return { from: isoDateLocal(start), to: today };
-      }
-      return { from: '', to: '' };
-    }
-
-    function setDateRange(from, to, activePreset) {
+    function setDateRange(from, to, presetId) {
       let f = (from || '').trim();
       let t = (to || '').trim();
       if (f && t && f > t) {
@@ -1681,27 +1779,131 @@
       }
       dateFrom = f;
       dateTo = t;
-      if (dateFromInput) dateFromInput.value = dateFrom;
-      if (dateToInput) dateToInput.value = dateTo;
-      const presetBtn = activePreset
-        ? datePresetBtns.find((btn) => btn.dataset.biblePreset === activePreset)
-        : null;
-      if (dateLabel) {
-        if (presetBtn && activePreset !== 'all') {
-          dateLabel.textContent = presetBtn.textContent.trim();
-        } else if (dateFrom || dateTo) {
-          dateLabel.textContent = `${fmtNum(dateFrom || '…')} – ${fmtNum(dateTo || '…')}`;
-        } else {
-          dateLabel.textContent = defaultDateText;
-        }
+      datePreset = presetId || (dateFrom || dateTo ? 'custom' : 'allTime');
+      if (dateFrom) {
+        const jf = isoToJ(dateFrom);
+        if (jf) { viewJYear = jf.y; viewJMonth = jf.m; }
       }
+      updateDateTrigger();
+    }
+
+    function renderDrpMonth(jy, jm) {
+      const firstIso = jToIso(jy, jm, 1);
+      const fp = parseIso(firstIso);
+      const firstDow = (new Date(Date.UTC(fp.y, fp.m - 1, fp.d)).getUTCDay() + 1) % 7;
+      const totalDays = jMonthDays(jy, jm);
+      const prevM = jm === 1 ? 12 : jm - 1;
+      const prevY = jm === 1 ? jy - 1 : jy;
+      const prevTotal = jMonthDays(prevY, prevM);
+      const cells = [];
+      for (let i = firstDow - 1; i >= 0; i -= 1) {
+        const d = prevTotal - i;
+        cells.push({ iso: jToIso(prevY, prevM, d), day: d, outside: true });
+      }
+      for (let d = 1; d <= totalDays; d += 1) cells.push({ iso: jToIso(jy, jm, d), day: d, outside: false });
+      let nextD = 1;
+      const nextM = jm === 12 ? 1 : jm + 1;
+      const nextY = jm === 12 ? jy + 1 : jy;
+      while (cells.length % 7 !== 0) {
+        cells.push({ iso: jToIso(nextY, nextM, nextD), day: nextD, outside: true });
+        nextD += 1;
+      }
+      return `<div class="drp-cal"><div class="drp-cal-title">${MONTHS_FA[jm - 1]} ${fmtNum(jy)}</div><div class="drp-cal-grid">${DOW_FA.map((d) => `<span class="drp-dow">${d}</span>`).join('')}${cells.map((c) => {
+        const cls = ['drp-day', c.outside ? 'is-outside' : '', dateFrom && c.iso === dateFrom ? 'is-start' : '', dateTo && c.iso === dateTo ? 'is-end' : '', dateFrom && dateTo && c.iso > dateFrom && c.iso < dateTo ? 'is-in-range' : '', c.iso === todayIso ? 'is-today' : '', contentDates.has(c.iso) ? 'has-content' : ''].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-drp-day="${c.iso}">${fmtNum(c.day)}</button>`;
+      }).join('')}</div></div>`;
+    }
+
+    function renderDatePopover() {
+      if (!datePopover) return;
+      const nextM = viewJMonth === 12 ? 1 : viewJMonth + 1;
+      const nextY = viewJMonth === 12 ? viewJYear + 1 : viewJYear;
       const hasRange = Boolean(dateFrom || dateTo);
-      if (dateTrigger) dateTrigger.classList.toggle('is-filtered', hasRange);
-      if (dateClear) dateClear.hidden = !hasRange;
-      datePresetBtns.forEach((btn) => {
-        const p = btn.dataset.biblePreset || '';
-        const isActive = activePreset ? p === activePreset : !hasRange && p === 'all';
-        btn.classList.toggle('is-active', isActive);
+      const yearOptions = [];
+      for (let y = todayJ.y; y >= minJYear; y -= 1) {
+        yearOptions.push(`<option value="${y}" ${y === viewJYear ? 'selected' : ''}>${fmtNum(y)}</option>`);
+      }
+      datePopover.innerHTML = `
+        <div class="drp-sidebar">
+          <div class="drp-sidebar-title">انتخاب سریع</div>
+          ${DRP_PRESETS.map((pr) => `<button type="button" class="drp-preset-btn ${datePreset === pr.id ? 'is-active' : ''}" data-drp-preset="${pr.id}">${pr.label}</button>`).join('')}
+        </div>
+        <div class="drp-main">
+          <div class="drp-main-head">
+            <div class="drp-section-title">بازه دلخواه</div>
+            <div class="drp-main-actions">
+              <button type="button" class="drp-clear-inline" data-drp-clear ${!hasRange ? 'hidden' : ''}>پاک کردن تاریخ</button>
+              <button type="button" class="drp-close-btn" data-drp-close aria-label="بستن" title="بستن">✕</button>
+            </div>
+          </div>
+          <div class="drp-range-inputs">
+            <button type="button" class="drp-date-pill ${drpActiveEndpoint === 'from' ? 'is-active' : ''}" data-drp-endpoint="from">${dateFrom ? formatDisplayDate(dateFrom) : 'تاریخ شروع'}</button>
+            <button type="button" class="drp-date-pill ${drpActiveEndpoint === 'to' ? 'is-active' : ''}" data-drp-endpoint="to">${dateTo ? formatDisplayDate(dateTo) : 'تاریخ پایان'}</button>
+          </div>
+          <div class="drp-cal-nav">
+            <button type="button" class="drp-nav-btn" data-drp-nav="-1" aria-label="ماه قبل">◀</button>
+            <div class="drp-nav-selects">
+              <select data-drp-month aria-label="ماه">${MONTHS_FA.map((mn, idx) => `<option value="${idx + 1}" ${idx + 1 === viewJMonth ? 'selected' : ''}>${mn}</option>`).join('')}</select>
+              <select data-drp-year aria-label="سال">${yearOptions.join('')}</select>
+            </div>
+            <button type="button" class="drp-nav-btn" data-drp-nav="1" aria-label="ماه بعد">▶</button>
+          </div>
+          <div class="drp-calendars">${renderDrpMonth(viewJYear, viewJMonth)}${renderDrpMonth(nextY, nextM)}</div>
+        </div>
+      `;
+      datePopover.querySelectorAll('[data-drp-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.drpPreset;
+          const r = resolvePresetRange(id);
+          setDateRange(r.from, r.to, id);
+          apply(true);
+          renderDatePopover();
+        });
+      });
+      datePopover.querySelectorAll('[data-drp-clear]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          drpActiveEndpoint = 'from';
+          setDateRange('', '', 'allTime');
+          apply(true);
+          renderDatePopover();
+        });
+      });
+      datePopover.querySelectorAll('[data-drp-close]').forEach((btn) => {
+        btn.addEventListener('click', () => { closeDatePopover(); dateTrigger?.focus(); });
+      });
+      datePopover.querySelectorAll('[data-drp-endpoint]').forEach((btn) => {
+        btn.addEventListener('click', () => { drpActiveEndpoint = btn.dataset.drpEndpoint; renderDatePopover(); });
+      });
+      datePopover.querySelectorAll('[data-drp-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          let m = viewJMonth + Number(btn.dataset.drpNav);
+          let y = viewJYear;
+          if (m < 1) { m = 12; y -= 1; } else if (m > 12) { m = 1; y += 1; }
+          viewJYear = y; viewJMonth = m;
+          renderDatePopover();
+        });
+      });
+      const monthSel = datePopover.querySelector('[data-drp-month]');
+      const yearSel = datePopover.querySelector('[data-drp-year]');
+      if (monthSel) monthSel.addEventListener('change', () => { viewJMonth = Number(monthSel.value); renderDatePopover(); });
+      if (yearSel) yearSel.addEventListener('change', () => { viewJYear = Number(yearSel.value); renderDatePopover(); });
+      if (typeof window.initCustomSelects === 'function') window.initCustomSelects(datePopover);
+      datePopover.querySelectorAll('[data-drp-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.dataset.drpDay;
+          let from = dateFrom;
+          let to = dateTo;
+          if (drpActiveEndpoint === 'from' || !from || (from && to && clicked < from)) {
+            from = clicked; to = clicked; drpActiveEndpoint = 'to';
+          } else {
+            to = clicked;
+            if (to < from) { const tmp = from; from = to; to = tmp; }
+            drpActiveEndpoint = 'from';
+          }
+          setDateRange(from, to, 'custom');
+          apply(true);
+          renderDatePopover();
+        });
       });
     }
 
@@ -1798,7 +2000,8 @@
 
       visible.sort((a, b) => {
         if (sort === 'date_asc') return (a.dataset.date || '').localeCompare(b.dataset.date || '');
-        if (sort === 'title_asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        if (sort === 'title_asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'fa');
+        if (sort === 'title_desc') return (b.dataset.title || '').localeCompare(a.dataset.title || '', 'fa');
         if (sort === 'relevance' && q) {
           const diff = scoreCard(b, q) - scoreCard(a, q);
           if (diff !== 0) return diff;
@@ -1882,16 +2085,10 @@
     if (dateClear) {
       dateClear.addEventListener('click', (e) => {
         e.stopPropagation();
-        setDateRange('', '', 'all');
+        drpActiveEndpoint = 'from';
+        setDateRange('', '', 'allTime');
         apply(true);
-      });
-      dateClear.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          e.stopPropagation();
-          setDateRange('', '', 'all');
-          apply(true);
-        }
+        if (datePopover && !datePopover.hidden) renderDatePopover();
       });
     }
 
@@ -1902,23 +2099,8 @@
         closeVersePopover();
         datePopover.hidden = !opening;
         dateTrigger.setAttribute('aria-expanded', String(opening));
+        if (opening) renderDatePopover();
       });
-      datePresetBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const preset = btn.dataset.biblePreset || 'all';
-          const range = computePresetRange(preset);
-          setDateRange(range.from, range.to, preset);
-          closeDatePopover();
-          apply(true);
-        });
-      });
-      if (dateApplyBtn) {
-        dateApplyBtn.addEventListener('click', () => {
-          setDateRange(dateFromInput?.value || '', dateToInput?.value || '');
-          closeDatePopover();
-          apply(true);
-        });
-      }
       document.addEventListener('click', (e) => {
         if (!datePopover.hidden && e.target.isConnected && !e.target.closest('[data-bible-date-picker]')) {
           closeDatePopover();
@@ -1945,7 +2127,8 @@
       btn.addEventListener('click', () => {
         if (qInput) qInput.value = '';
         setSelectedVerse('');
-        setDateRange('', '', 'all');
+        drpActiveEndpoint = 'from';
+        setDateRange('', '', 'allTime');
         if (typeSel) {
           typeSel.value = '';
           typeSel.dispatchEvent(new Event('change', { bubbles: true }));

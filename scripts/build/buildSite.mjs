@@ -1066,36 +1066,17 @@ export function buildStaticSite(options = {}) {
                       </div>
                     </div>
                   </div>
-                  <div class="search-date-picker" data-bible-date-picker>
-                    <button type="button" class="drp-trigger" data-bible-date-trigger aria-expanded="false" aria-haspopup="dialog" aria-label="انتخاب بازه زمانی">
-                      <span class="drp-trigger-icon">${renderIcon('calendar', 16)}</span>
-                      <span class="drp-trigger-label" data-bible-date-label>همه زمان‌ها</span>
-                      <span class="drp-trigger-clear" data-bible-date-clear role="button" tabindex="0" aria-label="پاک کردن بازه زمانی" hidden>${renderIcon('close', 13)}</span>
-                      <span class="drp-trigger-chevron">${renderIcon('chevron-down', 14)}</span>
+                  <div class="drp-wrap" data-bible-date-picker>
+                    <button type="button" class="drp-trigger" data-bible-date-trigger aria-haspopup="dialog" aria-expanded="false">
+                      ${renderIcon('calendar', 16)}
+                      <span class="drp-trigger-text">
+                        <span class="drp-trigger-preset" data-bible-date-label>همه زمان‌ها</span>
+                        <span class="drp-trigger-range" data-bible-date-range hidden></span>
+                      </span>
+                      <span class="drp-trigger-chevron" aria-hidden="true">${renderIcon('chevronDown', 14)}</span>
                     </button>
-                    <div class="drp-popover bible-date-popover" data-bible-date-popover role="dialog" aria-label="انتخاب بازه زمانی" hidden>
-                      <div class="bible-date-presets">
-                        <button type="button" class="drp-preset is-active" data-bible-preset="all">همه زمان‌ها</button>
-                        <button type="button" class="drp-preset" data-bible-preset="7d">۷ روز گذشته</button>
-                        <button type="button" class="drp-preset" data-bible-preset="30d">۳۰ روز گذشته</button>
-                        <button type="button" class="drp-preset" data-bible-preset="90d">۹۰ روز گذشته</button>
-                        <button type="button" class="drp-preset" data-bible-preset="month">این ماه</button>
-                        <button type="button" class="drp-preset" data-bible-preset="year">امسال</button>
-                      </div>
-                      <div class="bible-date-custom">
-                        <div class="bible-date-fields">
-                          <label class="bible-date-field">
-                            <span>از</span>
-                            <input type="date" data-date-from aria-label="تاریخ شروع" />
-                          </label>
-                          <label class="bible-date-field">
-                            <span>تا</span>
-                            <input type="date" data-date-to aria-label="تاریخ پایان" />
-                          </label>
-                        </div>
-                        <button type="button" class="btn btn-primary btn-sm" data-bible-date-apply>اعمال</button>
-                      </div>
-                    </div>
+                    <button type="button" class="drp-clear" data-bible-date-clear aria-label="پاک کردن فیلتر تاریخ" title="پاک کردن فیلتر تاریخ" hidden>${renderIcon('x', 14)}</button>
+                    <div class="drp-popover" data-bible-date-popover role="dialog" aria-label="انتخاب بازه زمانی" hidden></div>
                   </div>
                 </div>
                 <div class="filter-bar bible-filter-bar" role="region" aria-label="فیلتر بر اساس آیه، نوع محتوا و مرتب‌سازی">
@@ -1127,6 +1108,7 @@ export function buildStaticSite(options = {}) {
                       <option value="date_desc">جدیدترین</option>
                       <option value="date_asc">قدیمی‌ترین</option>
                       <option value="title_asc">عنوان (الف–ی)</option>
+                      <option value="title_desc">عنوان (ی–الف)</option>
                     </select>
                   </div>
                   <button type="button" class="btn btn-primary" data-bible-submit>${renderIcon('search', 16)} جستجو</button>
@@ -1257,6 +1239,8 @@ export function buildStaticSite(options = {}) {
                 <option value="relevance">مرتبط‌ترین</option>
                 <option value="date_desc">جدیدترین</option>
                 <option value="date_asc">قدیمی‌ترین</option>
+                <option value="title_asc">عنوان (الف–ی)</option>
+                <option value="title_desc">عنوان (ی–الف)</option>
               </select>
             </div>
             <button type="submit" class="btn btn-primary">${renderIcon('search', 16)} جستجو</button>
