@@ -1114,6 +1114,30 @@ export function buildStaticSite(options = {}) {
           </div>
 
           <div class="search-date-bar">
+            <div id="bible-book-picker" class="drp-wrap" hidden>
+              <button type="button" id="book-trigger" class="drp-trigger" aria-haspopup="dialog" aria-expanded="false">
+                ${renderIcon('bible', 16)}
+                <span class="drp-trigger-text">
+                  <span class="drp-trigger-preset" id="book-trigger-label">همه کتاب‌های کتاب مقدس</span>
+                </span>
+                <span class="drp-trigger-chevron" aria-hidden="true">${renderIcon('chevronDown', 14)}</span>
+              </button>
+              <button type="button" id="book-clear" class="drp-clear" aria-label="پاک کردن فیلتر کتاب" title="پاک کردن فیلتر کتاب" hidden>${renderIcon('x', 14)}</button>
+              <div id="book-popover" class="drp-popover book-popover" role="dialog" aria-label="انتخاب کتاب کتاب مقدس" hidden>
+                <div class="book-popover-head">
+                  <div class="book-popover-search-wrap">
+                    ${renderIcon('search', 15)}
+                    <input id="book-popover-search" type="search" class="book-popover-search" placeholder="جستجوی نام کتاب..." aria-label="جستجوی نام کتاب" autocomplete="off">
+                  </div>
+                  <button type="button" id="book-popover-close" class="drp-close-btn" aria-label="بستن">${renderIcon('x', 14)}</button>
+                </div>
+                <div id="book-popover-list" class="book-popover-list">
+                  <button type="button" class="drp-preset-btn is-active" data-book="all" data-book-label="همه کتاب‌های کتاب مقدس">همه کتاب‌های کتاب مقدس</button>
+                  ${bibleBooks.map((b) => `<button type="button" class="drp-preset-btn" data-book="${escapeHtml(b.usfm)}" data-book-label="${escapeHtml(b.nameFa)}" data-book-search="${escapeHtml([b.nameFa, b.usfm, ...(b.aliases || [])].join(' ').toLowerCase())}">${escapeHtml(b.nameFa)}</button>`).join('')}
+                  <p id="book-popover-empty" class="book-popover-empty" hidden>کتابی یافت نشد.</p>
+                </div>
+              </div>
+            </div>
             <div id="date-range-picker" class="drp-wrap">
               <button type="button" id="drp-trigger" class="drp-trigger" aria-haspopup="dialog" aria-expanded="false">
                 ${renderIcon('calendar', 16)}
@@ -1145,10 +1169,6 @@ export function buildStaticSite(options = {}) {
             <select id="search-category" name="category" aria-label="فیلتر موضوع">
               <option value="all">همه موضوعات</option>
               ${categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name_fa)}</option>`).join('')}
-            </select>
-            <select id="search-book" name="book" aria-label="فیلتر کتاب کتاب مقدس">
-              <option value="all">همه کتاب‌های کتاب مقدس</option>
-              ${bibleBooks.map((b) => `<option value="${escapeHtml(b.usfm)}">${escapeHtml(b.nameFa)}</option>`).join('')}
             </select>
             <select id="search-sort" name="sort" aria-label="مرتب‌سازی">
               <option value="relevance">مرتبط‌ترین</option>

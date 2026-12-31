@@ -303,8 +303,17 @@
     const queryInput = document.getElementById('search-q');
     const typeSelect = document.getElementById('search-type');
     const categorySelect = document.getElementById('search-category');
-    const bookSelect = document.getElementById('search-book');
     const sortSelect = document.getElementById('search-sort');
+
+    const bookPickerWrap = document.getElementById('bible-book-picker');
+    const bookTrigger = document.getElementById('book-trigger');
+    const bookTriggerLabel = document.getElementById('book-trigger-label');
+    const bookClear = document.getElementById('book-clear');
+    const bookPopover = document.getElementById('book-popover');
+    const bookSearchInput = document.getElementById('book-popover-search');
+    const bookCloseBtn = document.getElementById('book-popover-close');
+    const bookListEl = document.getElementById('book-popover-list');
+    const bookEmptyEl = document.getElementById('book-popover-empty');
 
     const drpTrigger = document.getElementById('drp-trigger');
     const drpClear = document.getElementById('drp-clear');
@@ -829,12 +838,132 @@
       }
     }
 
+    if (currentState.book !== 'all' && currentState.type === 'all') {
+      currentState.type = 'bible';
+    }
+
+    function closeBookPopover() {
+      if (!bookPopover || !bookTrigger) return;
+      bookPopover.hidden = true;
+      bookTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function updateBookDisplay(bookCode) {
+      if (!bookTrigger || !bookTriggerLabel) return;
+      const isFiltered = Boolean(bookCode && bookCode !== 'all');
+      const activeBtn = bookListEl ? bookListEl.querySelector(`[data-book="${CSS.escape(bookCode || 'all')}"]`) : null;
+      bookTriggerLabel.textContent = (activeBtn && activeBtn.dataset.bookLabel) || 'همه کتاب‌های کتاب مقدس';
+      bookTrigger.classList.toggle('is-filtered', isFiltered);
+      if (bookClear) bookClear.hidden = !isFiltered;
+      if (bookListEl) {
+        bookListEl.querySelectorAll('[data-book]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.book === (bookCode || 'all'));
+        });
+      }
+    }
+
+    function syncBookPickerVisibility(typeValue) {
+      if (!bookPickerWrap) return;
+      const visible = typeValue === 'bible';
+      bookPickerWrap.hidden = !visible;
+      if (!visible) closeBookPopover();
+    }
+
+    function filterBookOptions(rawQuery) {
+      if (!bookListEl) return;
+      const q = normalizePersian(rawQuery || '');
+      let visibleCount = 0;
+      bookListEl.querySelectorAll('[data-book]').forEach((btn) => {
+        if (btn.dataset.book === 'all') {
+          btn.hidden = Boolean(q);
+          if (!btn.hidden) visibleCount += 1;
+          return;
+        }
+        const hay = normalizePersian(btn.dataset.bookSearch || btn.textContent || '');
+        const match = !q || hay.includes(q);
+        btn.hidden = !match;
+        if (match) visibleCount += 1;
+      });
+      if (bookEmptyEl) bookEmptyEl.hidden = visibleCount > 0;
+    }
+
     queryInput.value = currentState.q;
     typeSelect.value = currentState.type;
     categorySelect.value = currentState.category;
-    if (bookSelect) bookSelect.value = currentState.book;
     sortSelect.value = currentState.sort;
+    updateBookDisplay(currentState.book);
+    syncBookPickerVisibility(currentState.type);
     runSearch(currentState);
+
+    if (bookClear) {
+      bookClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentState = { ...currentState, book: 'all', page: 1 };
+        updateBookDisplay('all');
+        writeParams(currentState);
+        runSearch(currentState);
+      });
+    }
+
+    if (bookTrigger && bookPopover) {
+      bookPopover.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      bookTrigger.addEventListener('click', () => {
+        const opening = bookPopover.hidden;
+        if (opening && drpPopover && !drpPopover.hidden) {
+          drpPopover.hidden = true;
+          if (drpTrigger) drpTrigger.setAttribute('aria-expanded', 'false');
+        }
+        bookPopover.hidden = !opening;
+        bookTrigger.setAttribute('aria-expanded', String(opening));
+        if (opening && bookSearchInput) {
+          bookSearchInput.value = '';
+          filterBookOptions('');
+          bookSearchInput.focus();
+        }
+      });
+
+      if (bookCloseBtn) {
+        bookCloseBtn.addEventListener('click', () => {
+          closeBookPopover();
+          bookTrigger.focus();
+        });
+      }
+
+      if (bookSearchInput) {
+        bookSearchInput.addEventListener('input', () => {
+          filterBookOptions(bookSearchInput.value);
+        });
+      }
+
+      if (bookListEl) {
+        bookListEl.querySelectorAll('[data-book]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextBook = btn.dataset.book || 'all';
+            currentState = { ...currentState, book: nextBook, page: 1 };
+            updateBookDisplay(nextBook);
+            closeBookPopover();
+            writeParams(currentState);
+            runSearch(currentState);
+          });
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!bookPopover.hidden && e.target.isConnected && !e.target.closest('#bible-book-picker')) {
+          closeBookPopover();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !bookPopover.hidden) {
+          closeBookPopover();
+          bookTrigger.focus();
+        }
+      });
+    }
 
     if (drpClear) {
       drpClear.addEventListener('click', (e) => {
@@ -850,6 +979,7 @@
 
       drpTrigger.addEventListener('click', () => {
         const opening = drpPopover.hidden;
+        if (opening) closeBookPopover();
         drpPopover.hidden = !opening;
         drpTrigger.setAttribute('aria-expanded', String(opening));
         if (opening) renderPopover();
@@ -872,12 +1002,16 @@
     }
 
     const triggerUpdate = () => {
+      const nextType = typeSelect.value;
+      const nextBook = nextType === 'bible' ? currentState.book : 'all';
+      if (nextType !== 'bible') updateBookDisplay('all');
+      syncBookPickerVisibility(nextType);
       currentState = {
         ...currentState,
         q: queryInput.value.trim(),
-        type: typeSelect.value,
+        type: nextType,
         category: categorySelect.value,
-        book: bookSelect ? bookSelect.value : 'all',
+        book: nextBook,
         sort: sortSelect.value,
         page: 1,
       };
@@ -891,7 +1025,6 @@
     });
     typeSelect.addEventListener('change', triggerUpdate);
     categorySelect.addEventListener('change', triggerUpdate);
-    if (bookSelect) bookSelect.addEventListener('change', triggerUpdate);
     sortSelect.addEventListener('change', triggerUpdate);
   }
 
