@@ -1393,7 +1393,7 @@
         if (sel.id === 'search-type' || sel.hasAttribute('data-bible-type')) {
           return SELECT_OPT_ICONS[optVal] ? optVal : 'layers';
         }
-        if (sel.id === 'search-category') return 'tag';
+        if (sel.id === 'search-category' || sel.hasAttribute('data-bible-category')) return 'tag';
         if (sel.id === 'search-sort' || sel.hasAttribute('data-bible-sort')) {
           if (optVal === 'relevance') return 'relevance';
           if (optVal === 'date_desc') return 'arrowUp';
@@ -1611,6 +1611,7 @@
     const verseList = versePicker ? versePicker.querySelector('[data-verse-list]') : null;
     const verseEmpty = versePicker ? versePicker.querySelector('[data-verse-empty]') : null;
     const typeSel = root.querySelector('[data-bible-type]');
+    const catSel = root.querySelector('[data-bible-category]');
     const sortSel = root.querySelector('[data-bible-sort]');
     const countEl = root.querySelector('[data-bible-count]');
     const emptyEl = root.querySelector('[data-bible-empty]');
@@ -1672,6 +1673,9 @@
     if (typeSel && params.get('type') && Array.from(typeSel.options).some((o) => o.value === params.get('type'))) {
       typeSel.value = params.get('type');
     }
+    if (catSel && params.get('category') && Array.from(catSel.options).some((o) => o.value === params.get('category'))) {
+      catSel.value = params.get('category');
+    }
     if (sortSel && params.get('sort') && Array.from(sortSel.options).some((o) => o.value === params.get('sort'))) {
       sortSel.value = params.get('sort');
     }
@@ -1680,6 +1684,7 @@
       const q = (qInput?.value || '').trim().toLowerCase();
       const verse = selectedVerse;
       const type = typeSel?.value || '';
+      const cat = catSel?.value || '';
       const sort = sortSel?.value || 'date_desc';
 
       const visible = [];
@@ -1687,7 +1692,8 @@
         const matchQ = !q || (card.dataset.search || '').includes(q);
         const matchV = !verse || (card.dataset.refs || '').includes(`|${verse}|`);
         const matchT = !type || card.dataset.type === type;
-        const ok = matchQ && matchV && matchT;
+        const matchC = !cat || (card.dataset.categories || '').includes(`|${cat}|`);
+        const ok = matchQ && matchV && matchT && matchC;
         card.hidden = !ok;
         if (ok) visible.push(card);
       });
@@ -1701,7 +1707,7 @@
 
       if (countEl) countEl.textContent = tpl.replace('{n}', fmtNum(visible.length));
       if (emptyEl) emptyEl.hidden = visible.length > 0;
-      const dirty = Boolean(q || verse || type || sort !== 'date_desc');
+      const dirty = Boolean(q || verse || type || cat || sort !== 'date_desc');
       resetBtns.forEach((btn) => {
         if (btn.closest('.bible-filter-bar')) btn.hidden = !dirty;
       });
@@ -1711,6 +1717,7 @@
         if (q) next.set('q', q);
         if (verse) next.set('verse', verse);
         if (type) next.set('type', type);
+        if (cat) next.set('category', cat);
         if (sort !== 'date_desc') next.set('sort', sort);
         const qs = next.toString();
         window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
@@ -1769,7 +1776,7 @@
     }
 
     qInput?.addEventListener('input', () => apply(true));
-    [typeSel, sortSel].forEach((el) => el?.addEventListener('change', () => apply(true)));
+    [typeSel, catSel, sortSel].forEach((el) => el?.addEventListener('change', () => apply(true)));
     resetBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
         if (qInput) qInput.value = '';
@@ -1777,6 +1784,10 @@
         if (typeSel) {
           typeSel.value = '';
           typeSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (catSel) {
+          catSel.value = '';
+          catSel.dispatchEvent(new Event('change', { bubbles: true }));
         }
         if (sortSel) {
           sortSel.value = 'date_desc';

@@ -1083,6 +1083,13 @@ export function buildStaticSite(options = {}) {
                     </select>
                   </div>
                   <div class="select-icon-wrap">
+                    ${renderIcon('tag', 15)}
+                    <select data-bible-category aria-label="فیلتر موضوع">
+                      <option value="" data-icon="categories">همه موضوعات</option>
+                      ${categories.map((c) => `<option value="${escapeHtml(c.slug)}" data-icon="${escapeHtml(c.icon || 'tag')}">${escapeHtml(c.name_fa)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="select-icon-wrap">
                     ${renderIcon('sliders', 15)}
                     <select data-bible-sort aria-label="مرتب‌سازی">
                       <option value="date_desc">جدیدترین</option>
@@ -1099,8 +1106,9 @@ export function buildStaticSite(options = {}) {
                         new Set(item.bibleReferences.filter((r) => r.book_code === book.usfm && r.ref_key).map((r) => r.ref_key))
                       );
                       const refTexts = item.bibleReferences.filter((r) => r.book_code === book.usfm).map((r) => r.display_fa).join(' ');
+                      const catSlugs = (item.categories || []).map((c) => c.slug).filter(Boolean);
                       const searchHay = `${item.title || ''} ${item.excerpt || ''} ${refTexts}`.toLowerCase();
-                      return `<div class="bible-card-slot" data-bible-card data-type="${escapeHtml(item.content_type || '')}" data-date="${escapeHtml(item.published_at || '')}" data-title="${escapeHtml((item.title || '').toLowerCase())}" data-refs="|${escapeHtml(refKeys.join('|'))}|" data-search="${escapeHtml(searchHay)}">${renderContentCard(basePath, item)}</div>`;
+                      return `<div class="bible-card-slot" data-bible-card data-type="${escapeHtml(item.content_type || '')}" data-date="${escapeHtml(item.published_at || '')}" data-title="${escapeHtml((item.title || '').toLowerCase())}" data-refs="|${escapeHtml(refKeys.join('|'))}|" data-categories="|${escapeHtml(catSlugs.join('|'))}|" data-search="${escapeHtml(searchHay)}">${renderContentCard(basePath, item)}</div>`;
                     })
                     .join('')}
                 </div>
