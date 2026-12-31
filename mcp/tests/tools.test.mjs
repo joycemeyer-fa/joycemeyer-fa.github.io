@@ -48,6 +48,13 @@ test('Vercel/HTTP handler serves health check and 404 on unknown paths', async (
   const badDateRes = createMockRes();
   await vercelHandler({ method: 'GET', url: '/api/v1/search?from=2026-02-31', headers: {} }, badDateRes);
   assert.equal(badDateRes.statusCode, 400);
+
+  const authCorsRes = await workerHandler.fetch(
+    new Request('https://example.com/mcp', { method: 'POST', headers: {} }),
+    { MCP_BEARER_TOKEN: 'secret-token' }
+  );
+  assert.equal(authCorsRes.status, 401);
+  assert.equal(authCorsRes.headers.get('Access-Control-Allow-Origin'), null);
 });
 
 test('Cloudflare Worker handler serves health check and 404 on unknown paths', async () => {

@@ -41,7 +41,7 @@ jobs:
 
       - name: Start self-hosted LanguageTool Docker container
         run: |
-          docker run -d --name languagetool --rm -p 127.0.0.1:8010:8010 erikvl87/languagetool:latest
+          docker run -d --name languagetool --rm -p 127.0.0.1:8010:8010 erikvl87/languagetool@sha256:4010609d184061db012accb65526349cddc7c15166c150b8b6bf69e465ffd731
           for i in $(seq 1 45); do
             if curl -fsS http://127.0.0.1:8010/v2/languages >/dev/null 2>&1; then
               echo "LanguageTool container is ready."

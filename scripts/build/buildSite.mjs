@@ -1077,12 +1077,12 @@ export function buildStaticSite(options = {}) {
                       <div class="book-popover-list">
                         <div class="book-group-heading"><span>عهد عتیق</span><span class="book-group-count">۳۹</span></div>
                         ${otBooks.map((b) => b.usfm === book.usfm
-                          ? `<button type="button" class="drp-preset-btn is-active" data-book-active="1">${escapeHtml(b.nameLocal)}</button>`
-                          : `<button type="button" class="drp-preset-btn is-disabled" disabled aria-disabled="true">${escapeHtml(b.nameLocal)}</button>`).join('')}
+                          ? `<button type="button" class="drp-preset-btn is-active" data-book-active="1">${escapeHtml(b.nameFa)}</button>`
+                          : `<button type="button" class="drp-preset-btn is-disabled" disabled aria-disabled="true">${escapeHtml(b.nameFa)}</button>`).join('')}
                         <div class="book-group-heading book-group-nt"><span>عهد جدید</span><span class="book-group-count">۲۷</span></div>
                         ${ntBooks.map((b) => b.usfm === book.usfm
-                          ? `<button type="button" class="drp-preset-btn is-active" data-book-active="1">${escapeHtml(b.nameLocal)}</button>`
-                          : `<button type="button" class="drp-preset-btn is-disabled" disabled aria-disabled="true">${escapeHtml(b.nameLocal)}</button>`).join('')}
+                          ? `<button type="button" class="drp-preset-btn is-active" data-book-active="1">${escapeHtml(b.nameFa)}</button>`
+                          : `<button type="button" class="drp-preset-btn is-disabled" disabled aria-disabled="true">${escapeHtml(b.nameFa)}</button>`).join('')}
                       </div>
                       <div class="book-popover-chapters" data-verse-list>
                         <div class="book-chapters-head">
