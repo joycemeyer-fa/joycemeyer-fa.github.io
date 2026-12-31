@@ -481,6 +481,7 @@
   function initModals() {
     const backdrop = document.getElementById('site-modal-backdrop');
     const titleEl = document.getElementById('site-modal-title');
+    const subtitleEl = document.getElementById('site-modal-subtitle');
     const bodyEl = document.getElementById('site-modal-body');
     const footerEl = document.getElementById('site-modal-footer');
     const closeBtn = document.getElementById('site-modal-close');
@@ -503,9 +504,13 @@
     }
 
     /** Opens the accessible modal dialog, locks background scroll, and pushes browser history state. */
-    function openModal({ title, bodyHtml, footerHtml, onMount }) {
+    function openModal({ title, subtitle, bodyHtml, footerHtml, onMount }) {
       lastFocusedElement = document.activeElement;
       titleEl.textContent = title || '';
+      if (subtitleEl) {
+        subtitleEl.textContent = subtitle || '';
+        subtitleEl.hidden = !subtitle;
+      }
       bodyEl.innerHTML = bodyHtml;
       footerEl.innerHTML = footerHtml || '';
       footerEl.hidden = !footerHtml;
@@ -765,6 +770,7 @@
         e.preventDefault();
         openModal({
           title: 'توسعه‌دهندگان و هوش مصنوعی',
+          subtitle: 'API & MCP & DOC',
           bodyHtml: `
             <p style="margin:0 0 1rem;color:var(--text-secondary);">رابط مناسب برای نیاز خود را انتخاب کنید:</p>
             <div style="display:grid;grid-template-columns:1fr;gap:0.85rem;">

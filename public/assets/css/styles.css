@@ -2033,11 +2033,30 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   border-block-end: 1px solid var(--border-subtle);
 }
 
+.modal-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
 .modal-title {
   margin: 0;
   font-size: 1.12rem;
   font-weight: 800;
   line-height: 1.4;
+}
+
+.modal-subtitle {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.modal-subtitle[hidden] {
+  display: none;
 }
 
 .modal-body {
