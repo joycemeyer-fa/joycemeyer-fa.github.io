@@ -1036,11 +1036,7 @@ export function buildStaticSite(options = {}) {
                   <h2 style="font-size:1.15rem;margin:0;">تأملات و ویدیوهای مرتبط با ${escapeHtml(book.nameFa)}</h2>
                   <span class="badge" data-bible-count>${toPersianDigits(linkedContents.length)} از ${toPersianDigits(linkedContents.length)} مورد</span>
                 </div>
-                <div class="filter-bar bible-filter-bar" role="region" aria-label="فیلتر بر اساس آیه، نوع محتوا و مرتب‌سازی">
-                  <div class="search-input-wrap">
-                    ${renderIcon('search', 16)}
-                    <input type="search" data-bible-q placeholder="فیلتر بر اساس عنوان یا کلمه کلیدی..." aria-label="جستجو در نتایج">
-                  </div>
+                <div class="search-date-bar">
                   <div class="drp-wrap" data-bible-verse-picker>
                     <button type="button" class="drp-trigger" data-verse-trigger aria-haspopup="dialog" aria-expanded="false">
                       ${renderIcon('bible', 16)}
@@ -1069,6 +1065,12 @@ export function buildStaticSite(options = {}) {
                         <p class="book-popover-empty" data-verse-empty hidden>آیه‌ای یافت نشد.</p>
                       </div>
                     </div>
+                  </div>
+                </div>
+                <div class="filter-bar bible-filter-bar" role="region" aria-label="فیلتر بر اساس آیه، نوع محتوا و مرتب‌سازی">
+                  <div class="search-input-wrap">
+                    ${renderIcon('search', 16)}
+                    <input type="search" data-bible-q placeholder="فیلتر بر اساس عنوان یا کلمه کلیدی..." aria-label="جستجو در نتایج">
                   </div>
                   <div class="select-icon-wrap">
                     ${renderIcon('layers', 15)}
