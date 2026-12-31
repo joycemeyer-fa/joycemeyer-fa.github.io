@@ -767,7 +767,7 @@
           title: 'رابط برنامه‌نویسی (API & MCP & DOC)',
           bodyHtml: `
             <p style="margin:0 0 1rem;color:var(--text-secondary);">مسیر مورد نظر خود را برای دریافت داده‌ها یا اتصال به دستیارهای هوش مصنوعی انتخاب کنید:</p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
+            <div style="display:grid;grid-template-columns:1fr;gap:0.85rem;">
               <a href="${escapeHtml(BASE_PATH)}/api/" class="card" style="text-decoration:none;color:inherit;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">REST JSON · v1.0</bdi></span></div>
                 <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;"><bdi dir="ltr">Public JSON API</bdi></h3>
