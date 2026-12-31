@@ -43,10 +43,10 @@ function upsertVotdEntry(db, dateIso, usfmPath, timezone) {
   const chapter = Number(chStr);
   const verseStart = Number(vStartStr);
   const verseEnd = vEndStr ? Number(vEndStr) : null;
-  const versePart = verseEnd
-    ? `${toPersianDigits(verseStart)}-${toPersianDigits(verseEnd)}`
-    : toPersianDigits(verseStart);
-  const displayFa = `${book.nameFa} ${toPersianDigits(chapter)}:${versePart}`;
+  const displayFa =
+    verseEnd !== null && verseEnd !== verseStart
+      ? `${book.nameFa}، فصل ${toPersianDigits(chapter)} آیات ${toPersianDigits(verseStart)} تا ${toPersianDigits(verseEnd)}`
+      : `${book.nameFa}، فصل ${toPersianDigits(chapter)} آیه ${toPersianDigits(verseStart)}`;
 
   db.prepare(`
     INSERT INTO bible_references (
