@@ -3093,6 +3093,25 @@ main {
   display: none;
 }
 
+.book-group-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 0.55rem 0.9rem 0.3rem;
+}
+
+.book-group-heading[hidden] {
+  display: none;
+}
+
+.book-group-divider {
+  margin-top: 0.35rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-strong);
+}
+
 .book-popover-empty {
   margin: 0.75rem 0.5rem;
   font-size: 0.86rem;
