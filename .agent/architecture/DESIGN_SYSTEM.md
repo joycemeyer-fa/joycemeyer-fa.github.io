@@ -40,7 +40,8 @@
   - Always set `font-family: inherit` on interactive `<button>` classes (`.page-link`, `.btn`) so they match `<a>` typography (`Vazirmatn`).
 - **Desktop-Only Tooltips, Bible Filter Parity & CLS Stability:**
   - Desktop-only `[data-tooltip]` CSS tooltips (`@media (hover: hover) and (pointer: fine)`, hidden on `<= 1024px`), with `data-tooltip-pos="bottom"` for close/copy buttons.
-  - Bible book pages (`/bible/<usfm>/`) share `/search/` filter bar parity, two-column `.book-popover` with chapter tile grid, compare mode, mobile modal popovers with inner scrolling, and icon-only `.btn-icon-reset` buttons.
+  - Bible book pages (`/bible/<usfm>/`) share `/search/` filter bar parity, scoped live search (`data-book-usfm`), two-column `.book-popover` with chapter tile grid (`.book-chapter-btn[hidden] { display: none; }`), compare mode, mobile modal popovers with inner scrolling, and icon-only `.btn-icon-reset` buttons.
+  - Developer Portal (`/api/`, `/mcp/`, `/docs/`): `plugZap` (API), `mcp` (MCP), `library` (Docs), `braces` & per-option dropdown icons (`bible` for `daily`/`daily.json`), `310px` `.docs-sidebar` with circular `.docs-toc-icon` badges + 2-line title/subtitle, `#docs-search-status .badge`, responsive codeblock inner scroll (`.api-output-pre`), smooth in-page `#hash` scrolling + `#reading-progress` sync.
   - CLS stability: `html { scrollbar-gutter: stable; }`, matching `line-height: 1.4; min-height: 44px` on `.filter-bar select` and `.custom-select-trigger`, and reserved `min-height` on `#search-summary` (`1.5rem`) and `#search-results` (`520px`).
   - Keep `.share-bar > .share-buttons` (Official Channels) horizontal on all viewports (`display: contents` is scoped strictly to `.share-actions-row > ...`).
   - Keep `-webkit-tap-highlight-color: transparent` on `a, button, summary, [role="button"]` (preserving `:focus-visible` outlines) and deduplicate `.source-actions` buttons when `devotional_url` and `external_url` match.
