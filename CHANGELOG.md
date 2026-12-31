@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `249394a` – Merge pull request #280 from joycemeyer-fa/fix/fa-bible-books-cors-and-docker
+- `77bc96d` – fix: render FA Bible book names in /bible/&lt;usfm&gt;/, pin LanguageTool digest, restrict MCP CORS
 - `eab6695` – Merge pull request #279 from joycemeyer-fa/fix/security-audit-and-docs-sync
 - `00a849f` – fix: harden MCP validation/enum parity, sanitize jq dates, and sync *.md docs
 - `8f1cd13` – Merge pull request #278 from joycemeyer-fa/docs/sync-agent-specs-and-design
