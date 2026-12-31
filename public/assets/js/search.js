@@ -334,6 +334,12 @@
     }
 
     const contentDates = new Set(index.map((it) => it.date).filter(Boolean));
+    const chapterCounts = new Map();
+    for (const it of index) {
+      for (const chKey of it.bibleChapters || []) {
+        chapterCounts.set(chKey, (chapterCounts.get(chKey) || 0) + 1);
+      }
+    }
     const jalaliYears = index
       .map((it) => (it.date ? isoToJalali(it.date)?.y : null))
       .filter(Boolean);
@@ -879,7 +885,9 @@
       const chaptersCount = Number((bookBtn && bookBtn.dataset.bookChapters) || 0);
       const gridHtml = Array.from({ length: chaptersCount }, (_, i) => {
         const ch = i + 1;
-        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}" data-chapter="${ch}">${toPersianDigits(ch)}</button>`;
+        const cnt = chapterCounts.get(`${bookCode}.${ch}`) || 0;
+        const badgeHtml = cnt > 0 ? `<span class="book-chapter-badge">${toPersianDigits(cnt)}</span>` : '';
+        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-chapter="${ch}">${toPersianDigits(ch)}${badgeHtml}</button>`;
       }).join('');
 
       bookChaptersEl.innerHTML = `
