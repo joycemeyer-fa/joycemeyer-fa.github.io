@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `7083e68` – Merge pull request #176 from joycemeyer-fa/fix/book-popover-two-column-chapters
+- `7894a84` – fix(search): two-column Bible book + chapter popover with top search bar
 - `142fea1` – Merge pull request #174 from joycemeyer-fa/feat/search-bible-book-popover
 - `259e776` – feat(search): move Bible book picker next to date picker with searchable popover
 - `a494ab8` – Merge pull request #172 from joycemeyer-fa/fix/search-type-bible-linked-content
