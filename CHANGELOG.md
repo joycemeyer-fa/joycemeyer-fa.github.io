@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `a734b45` – Merge pull request #325 from joycemeyer-fa/docs/update-section-filters-readme
+- `48fbab7` – Document collapsible section filters and faceted Bible picker in README.md
 - `b98e81b` – Merge pull request #323 from joycemeyer-fa/fix/fa-psalm-mazamir
 - `ce88d51` – Use مزامیر (matching bible.com/fa) for PSA citations and autocorrect
 - `67a7c5c` – Merge pull request #321 from joycemeyer-fa/fix/bible-psalm-citation-autocorrect
