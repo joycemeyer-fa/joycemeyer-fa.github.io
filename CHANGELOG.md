@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `47fd2d7` – Merge pull request #188 from joycemeyer-fa/fix/custom-select-icon-padding
+- `268c1e1` – fix(css): apply icon padding and flex sizing to .custom-select-trigger
 - `5dc9085` – Merge pull request #186 from joycemeyer-fa/fix/select-icon-padding-and-bible-layout
 - `42d7e03` – fix(search,bible): fix select icon padding and match /search/ layout on /bible/
 - `f59a5a6` – Merge pull request #184 from joycemeyer-fa/feat/filter-icons-and-verse-popover
