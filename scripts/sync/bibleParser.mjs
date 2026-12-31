@@ -161,10 +161,11 @@ export function extractBibleReferences(text) {
       const refKey = passagePath;
 
       if (!results.has(refKey)) {
+        const citationName = book.usfm === 'PSA' ? 'مزمور' : book.nameFa;
         const displayFa =
           verseStart === null
-            ? `${book.nameFa}، فصل ${toPersianDigits(chapter)}`
-            : `${book.nameFa}، فصل ${toPersianDigits(chapter)} ${
+            ? `${citationName}، فصل ${toPersianDigits(chapter)}`
+            : `${citationName}، فصل ${toPersianDigits(chapter)} ${
                 verseEnd
                   ? `آیات ${toPersianDigits(verseStart)} تا ${toPersianDigits(verseEnd)}`
                   : `آیه ${toPersianDigits(verseStart)}`
