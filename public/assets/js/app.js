@@ -1017,6 +1017,7 @@
     post: 'مطلب',
     video: 'ویدیو',
     short: 'ویدیو کوتاه',
+    bible: 'کتاب مقدس',
   };
 
   /** Normalizes Persian/Arabic characters, diacritics, ZWNJ, and digits for instant search matching. */

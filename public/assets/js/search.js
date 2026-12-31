@@ -289,6 +289,7 @@
     post: 'مطلب',
     video: 'ویدیو',
     short: 'ویدیو کوتاه',
+    bible: 'کتاب مقدس',
   };
 
   async function initSearchPage() {
@@ -387,6 +388,7 @@
         if (state.type !== 'all' && item.type !== state.type) continue;
         if (state.category !== 'all' && !(item.categories || []).includes(state.category)) continue;
         if (state.book !== 'all' && !(item.bibleBooks || []).includes(state.book)) continue;
+        if ((from || to) && !item.date) continue;
         if (from && item.date < from) continue;
         if (to && item.date > to) continue;
 
@@ -412,11 +414,21 @@
       }
 
       if (state.sort === 'date_asc') {
-        matched.sort((a, b) => a.item.date.localeCompare(b.item.date));
+        matched.sort((a, b) => {
+          if (!a.item.date && !b.item.date) return 0;
+          if (!a.item.date) return 1;
+          if (!b.item.date) return -1;
+          return a.item.date.localeCompare(b.item.date);
+        });
       } else if (state.sort === 'date_desc' || terms.length === 0) {
-        matched.sort((a, b) => b.item.date.localeCompare(a.item.date));
+        matched.sort((a, b) => {
+          if (!a.item.date && !b.item.date) return 0;
+          if (!a.item.date) return 1;
+          if (!b.item.date) return -1;
+          return b.item.date.localeCompare(a.item.date);
+        });
       } else {
-        matched.sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date));
+        matched.sort((a, b) => b.score - a.score || (b.item.date || '').localeCompare(a.item.date || ''));
       }
       return matched;
     }
@@ -766,7 +778,7 @@
             <article class="card">
               <div class="card-meta">
                 <span class="badge">${escapeHtml(TYPE_LABELS[item.type] || item.type)}</span>
-                <span class="dual-date"><span>${escapeHtml(item.dateJalali || toPersianDigits(item.date))}</span> <bdi dir="ltr" class="date-original">${escapeHtml(item.date)}</bdi></span>
+                ${item.date ? `<span class="dual-date"><span>${escapeHtml(item.dateJalali || toPersianDigits(item.date))}</span> <bdi dir="ltr" class="date-original">${escapeHtml(item.date)}</bdi></span>` : ''}
                 ${item.categoryNames.length && item.categories?.length ? `<a class="badge badge-neutral" href="${escapeHtml(`${BASE_PATH}/categories/${encodeURIComponent(item.categories[0])}/`)}">${escapeHtml(item.categoryNames[0])}</a>` : item.categoryNames.length ? `<span class="badge badge-neutral">${escapeHtml(item.categoryNames[0])}</span>` : ''}
               </div>
               <h3 class="card-title"><a href="${escapeHtml(sanitizeUrl(`${BASE_PATH}${item.url}`))}">${escapeHtml(item.title)}</a></h3>
