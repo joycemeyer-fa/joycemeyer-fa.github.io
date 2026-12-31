@@ -1101,10 +1101,46 @@
         const index = await getLiveSearchIndex();
         const bibleRoot = input.closest('[data-bible-filter-root]');
         const sectionRoot = input.closest('[data-section-filter-root]');
+        const searchForm = input.closest('#search-form');
         const bookUsfm = bibleRoot?.dataset.bookUsfm || '';
         const sectionScope = sectionRoot?.dataset.sectionScope || '';
+        const matchesActiveFilters = (it, { typeFilter, bookFilter, chapterFilter, catFilter, fromFilter, toFilter, verseFilter, bookCode }) => {
+          const itType =
+            it.type === 'video' &&
+            (/#shorts?\b/i.test(`${it.title || ''} ${it.description || ''}`) || String(it.url || '').includes('/s-'))
+              ? 'short'
+              : it.type;
+          if (typeFilter === 'bible') {
+            if (!(it.bibleBooks && it.bibleBooks.length > 0)) return false;
+          } else if (typeFilter && typeFilter !== 'all' && itType !== typeFilter) {
+            return false;
+          }
+          if (bookFilter && bookFilter !== 'all' && !(it.bibleBooks || []).includes(bookFilter)) return false;
+          if (bookFilter && bookFilter !== 'all' && chapterFilter > 0 && !(it.bibleChapters || []).includes(`${bookFilter}.${chapterFilter}`)) return false;
+          if (verseFilter && bookCode) {
+            const chPart = verseFilter.split('.')[0];
+            if (!(it.bibleChapters || []).includes(`${bookCode}.${chPart}`)) return false;
+          }
+          if (catFilter && catFilter !== 'all' && !(it.categories || []).includes(catFilter)) return false;
+          const d = (it.date || '').slice(0, 10);
+          if (fromFilter && d < fromFilter) return false;
+          if (toFilter && d > toFilter) return false;
+          return true;
+        };
         const scopedIndex = bookUsfm
-          ? index.filter((it) => Array.isArray(it.bibleBooks) && it.bibleBooks.includes(bookUsfm))
+          ? index.filter((it) => {
+              if (!Array.isArray(it.bibleBooks) || !it.bibleBooks.includes(bookUsfm)) return false;
+              return matchesActiveFilters(it, {
+                typeFilter: bibleRoot.dataset.filterType || '',
+                bookFilter: 'all',
+                chapterFilter: 0,
+                catFilter: bibleRoot.dataset.filterCat || 'all',
+                fromFilter: bibleRoot.dataset.filterFrom || '',
+                toFilter: bibleRoot.dataset.filterTo || '',
+                verseFilter: bibleRoot.dataset.filterVerse || '',
+                bookCode: bookUsfm,
+              });
+            })
           : sectionScope
             ? index.filter((it) => {
                 const itType =
@@ -1114,29 +1150,32 @@
                     : it.type;
                 if (sectionScope === 'devotionals' && itType !== 'devotional') return false;
                 if (sectionScope === 'posts' && itType !== 'post') return false;
-                if (sectionScope === 'videos') {
-                  if (itType !== 'video' && itType !== 'short') return false;
-                  const fType = sectionRoot.dataset.filterType || '';
-                  if (fType === 'bible') {
-                    if (!(it.bibleBooks && it.bibleBooks.length > 0)) return false;
-                  } else if (fType && fType !== 'all' && itType !== fType) {
-                    return false;
-                  }
-                }
-                const fBook = sectionRoot.dataset.filterBook || 'all';
-                const fChapter = Number(sectionRoot.dataset.filterChapter || 0);
-                const fCat = sectionRoot.dataset.filterCat || 'all';
-                const fFrom = sectionRoot.dataset.filterFrom || '';
-                const fTo = sectionRoot.dataset.filterTo || '';
-                if (fBook && fBook !== 'all' && !(it.bibleBooks || []).includes(fBook)) return false;
-                if (fBook && fBook !== 'all' && fChapter > 0 && !(it.bibleChapters || []).includes(`${fBook}.${fChapter}`)) return false;
-                if (fCat && fCat !== 'all' && !(it.categories || []).includes(fCat)) return false;
-                const d = (it.date || '').slice(0, 10);
-                if (fFrom && d < fFrom) return false;
-                if (fTo && d > fTo) return false;
-                return true;
+                if (sectionScope === 'videos' && itType !== 'video' && itType !== 'short') return false;
+                return matchesActiveFilters(it, {
+                  typeFilter: sectionRoot.dataset.filterType || '',
+                  bookFilter: sectionRoot.dataset.filterBook || 'all',
+                  chapterFilter: Number(sectionRoot.dataset.filterChapter || 0),
+                  catFilter: sectionRoot.dataset.filterCat || 'all',
+                  fromFilter: sectionRoot.dataset.filterFrom || '',
+                  toFilter: sectionRoot.dataset.filterTo || '',
+                  verseFilter: '',
+                  bookCode: '',
+                });
               })
-            : index;
+            : searchForm
+              ? index.filter((it) =>
+                  matchesActiveFilters(it, {
+                    typeFilter: searchForm.dataset.filterType || 'all',
+                    bookFilter: searchForm.dataset.filterBook || 'all',
+                    chapterFilter: Number(searchForm.dataset.filterChapter || 0),
+                    catFilter: searchForm.dataset.filterCat || 'all',
+                    fromFilter: searchForm.dataset.filterFrom || '',
+                    toFilter: searchForm.dataset.filterTo || '',
+                    verseFilter: '',
+                    bookCode: '',
+                  })
+                )
+              : index;
         const terms = norm.split(' ').filter(Boolean);
         const matches = [];
 
@@ -1182,17 +1221,19 @@
           )
           .join('');
 
-        const localGrid = bibleRoot?.querySelector('[data-bible-grid]') || (sectionRoot ? document.querySelector('[data-section-grid]') : null);
+        const localGrid = bibleRoot?.querySelector('[data-bible-grid]') || (sectionRoot ? document.querySelector('[data-section-grid]') : null) || (searchForm ? document.getElementById('search-results') : null);
         const visibleLocalCount = bibleRoot?.dataset.matchedCount
           ? Number(bibleRoot.dataset.matchedCount)
           : sectionRoot?.dataset.matchedCount
             ? Number(sectionRoot.dataset.matchedCount)
-            : localGrid && bibleRoot
-              ? localGrid.querySelectorAll('[data-bible-card]:not([hidden])').length
-              : matches.length;
+            : searchForm?.dataset.matchedCount
+              ? Number(searchForm.dataset.matchedCount)
+              : localGrid && bibleRoot
+                ? localGrid.querySelectorAll('[data-bible-card]:not([hidden])').length
+                : matches.length;
         const footerHtml = bookUsfm
           ? `<button type="button" data-live-search-stay>نمایش همه ${toFaDigits(visibleLocalCount)} نتیجه در همین صفحه</button>`
-          : sectionScope
+          : sectionScope || searchForm
             ? `<button type="button" data-live-search-stay>مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(visibleLocalCount)} مورد)</button>`
             : `<a href="${escapeHtml(`${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>`;
         dropdown.innerHTML = `
@@ -2228,6 +2269,11 @@
       visible.forEach((card) => grid.appendChild(card));
 
       root.dataset.matchedCount = String(visible.length);
+      root.dataset.filterType = type || '';
+      root.dataset.filterVerse = verse || '';
+      root.dataset.filterCat = cat || '';
+      root.dataset.filterFrom = showCompareResults && compRange ? compRange.from : dateFrom || '';
+      root.dataset.filterTo = showCompareResults && compRange ? compRange.to : dateTo || '';
       const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
       if (currentPage > totalPages) currentPage = totalPages;
       const pageSlice = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);

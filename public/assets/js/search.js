@@ -804,6 +804,15 @@
 
       const activeMatched = state.showCompareResults && compMatched ? compMatched : primaryMatched;
       const total = activeMatched.length;
+      if (form) {
+        form.dataset.matchedCount = String(total);
+        form.dataset.filterType = state.type || 'all';
+        form.dataset.filterBook = state.book || 'all';
+        form.dataset.filterChapter = String(state.chapter || 0);
+        form.dataset.filterCat = state.category || 'all';
+        form.dataset.filterFrom = state.showCompareResults && compRange ? compRange.from : state.from || '';
+        form.dataset.filterTo = state.showCompareResults && compRange ? compRange.to : state.to || '';
+      }
       const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
       const page = Math.min(state.page, totalPages);
       const slice = activeMatched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
