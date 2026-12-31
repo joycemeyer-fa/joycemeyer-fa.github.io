@@ -764,24 +764,24 @@
       if (devBtn) {
         e.preventDefault();
         openModal({
-          title: 'رابط برنامه‌نویسی (API & MCP & DOC)',
+          title: 'توسعه‌دهندگان و هوش مصنوعی',
           bodyHtml: `
-            <p style="margin:0 0 1rem;color:var(--text-secondary);">مسیر مورد نظر خود را برای دریافت داده‌ها یا اتصال به دستیارهای هوش مصنوعی انتخاب کنید:</p>
+            <p style="margin:0 0 1rem;color:var(--text-secondary);">رابط مناسب برای نیاز خود را انتخاب کنید:</p>
             <div style="display:grid;grid-template-columns:1fr;gap:0.85rem;">
               <a href="${escapeHtml(BASE_PATH)}/api/" class="card" style="text-decoration:none;color:inherit;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">REST JSON · v1.0</bdi></span></div>
-                <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;"><bdi dir="ltr">Public JSON API</bdi></h3>
-                <p class="card-excerpt" style="font-size:0.85rem;">تست زنده Endpointها، مشخصات <bdi dir="ltr">OpenAPI 3.1</bdi> و خروجی JSON رایگان بدون نیاز به کلید.</p>
+                <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;">API عمومی JSON</h3>
+                <p class="card-excerpt" style="font-size:0.85rem;">دسترسی رایگان به نقاط پایانی بدون نیاز به کلید <bdi dir="ltr">API</bdi>، ابزار آزمایش تعاملی و مشخصات <bdi dir="ltr">OpenAPI 3.1</bdi>.</p>
               </a>
               <a href="${escapeHtml(BASE_PATH)}/mcp/" class="card" style="text-decoration:none;color:inherit;">
                 <div class="card-meta"><span class="badge"><bdi dir="ltr">stdio / Streamable HTTP</bdi></span></div>
-                <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;"><bdi dir="ltr">MCP Integration</bdi></h3>
+                <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;">اتصال به MCP</h3>
                 <p class="card-excerpt" style="font-size:0.85rem;">تنظیمات آماده برای <bdi dir="ltr">Antigravity</bdi>، <bdi dir="ltr">Claude Code</bdi>، <bdi dir="ltr">VS Code</bdi>، <bdi dir="ltr">Cursor</bdi>، <bdi dir="ltr">Gemini CLI</bdi> و <bdi dir="ltr">Codex</bdi>.</p>
               </a>
               <a href="${escapeHtml(BASE_PATH)}/docs/" class="card" style="text-decoration:none;color:inherit;">
-                <div class="card-meta"><span class="badge" style="white-space:nowrap;"><bdi dir="ltr">14 Languages · Guide</bdi></span></div>
-                <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;"><bdi dir="ltr">API &amp; MCP Docs</bdi></h3>
-                <p class="card-excerpt" style="font-size:0.85rem;">راهنمای گام‌به‌گام و مثال‌های کدنویسی در ۱۴ زبان برنامه‌نویسی (وب، موبایل و دسکتاپ) برای <bdi dir="ltr">API v1</bdi> و <bdi dir="ltr">MCP</bdi>.</p>
+                <div class="card-meta"><span class="badge" style="white-space:nowrap;">۱۴ زبان · راهنما</span></div>
+                <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;">مستندات API و MCP</h3>
+                <p class="card-excerpt" style="font-size:0.85rem;">راهنمای گام‌به‌گام و نمونه‌کدها به ۱۴ زبان برنامه‌نویسی برای برنامه‌های وب، موبایل و دسکتاپ.</p>
               </a>
             </div>
           `,
