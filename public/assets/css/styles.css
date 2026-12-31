@@ -1852,15 +1852,23 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   text-align: center;
 }
 
-.live-search-footer a {
+.live-search-footer a,
+.live-search-footer button {
   display: block;
+  width: 100%;
   padding: 0.45rem;
+  font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
+  color: var(--brand-primary);
+  background: transparent;
+  border: 0;
   border-radius: var(--radius-sm);
+  cursor: pointer;
 }
 
-.live-search-footer a:hover {
+.live-search-footer a:hover,
+.live-search-footer button:hover {
   background: var(--brand-primary-soft);
 }
 

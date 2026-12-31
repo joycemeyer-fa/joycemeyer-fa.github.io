@@ -1149,17 +1149,25 @@
           )
           .join('');
 
-        const searchAllUrl = bookUsfm
-          ? `${BASE_PATH}/search/?q=${encodeURIComponent(raw)}&type=bible&book=${encodeURIComponent(bookUsfm)}`
-          : `${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`;
+        const localGrid = bibleRoot?.querySelector('[data-bible-grid]');
+        const visibleLocalCount = localGrid
+          ? localGrid.querySelectorAll('[data-bible-card]:not([hidden])').length
+          : matches.length;
+        const footerHtml = bookUsfm
+          ? `<button type="button" data-live-search-stay>نمایش همه ${toFaDigits(visibleLocalCount)} نتیجه در همین صفحه</button>`
+          : `<a href="${escapeHtml(`${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>`;
         dropdown.innerHTML = `
           <div class="live-search-dropdown-inner">
             ${itemsHtml}
             <div class="live-search-footer">
-              <a href="${escapeHtml(searchAllUrl)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>
+              ${footerHtml}
             </div>
           </div>
         `;
+        dropdown.querySelector('[data-live-search-stay]')?.addEventListener('click', () => {
+          closeDropdown();
+          (localGrid || bibleRoot)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
         activeIdx = -1;
         dropdown.hidden = false;
       };
