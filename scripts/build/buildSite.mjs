@@ -2057,7 +2057,7 @@ export function buildStaticSite(options = {}) {
         <div class="dev-portal-tab-group">
           <a class="dev-portal-tab${activeKey === 'api' ? ' is-active' : ''}" href="${withBase(basePath, '/api/')}"${activeKey === 'api' ? ' aria-current="page"' : ''}>${renderIcon('plugZap', 15)} <bdi dir="ltr">API v1</bdi></a>
           <a class="dev-portal-tab${activeKey === 'mcp' ? ' is-active' : ''}" href="${withBase(basePath, '/mcp/')}"${activeKey === 'mcp' ? ' aria-current="page"' : ''}>${renderIcon('mcp', 15)} <bdi dir="ltr">MCP</bdi></a>
-          <a class="dev-portal-tab${activeKey === 'docs' ? ' is-active' : ''}" href="${withBase(basePath, '/docs/')}"${activeKey === 'docs' ? ' aria-current="page"' : ''}>${renderIcon('book-open', 15)} <bdi dir="ltr">Docs</bdi></a>
+          <a class="dev-portal-tab${activeKey === 'docs' ? ' is-active' : ''}" href="${withBase(basePath, '/docs/')}"${activeKey === 'docs' ? ' aria-current="page"' : ''}>${renderIcon('library', 15)} <bdi dir="ltr">Docs</bdi></a>
         </div>
         <div class="dev-portal-tab-group">
           <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/api/v1/openapi.json')}" target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} <bdi dir="ltr">OpenAPI 3.1 JSON</bdi></a>
