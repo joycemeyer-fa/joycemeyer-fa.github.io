@@ -264,7 +264,7 @@ export function autoCorrectPersianText(input) {
     .replace(/(?<![\p{L}\u200C])به[ \t]+واسطه(?![\p{L}\u200C])/gu, 'به واسطه')
     .replace(/(?<![\p{L}\u200C])خو[ \t]+د(باوری|آگاهی|سازی|ش|تان|شان)(?![\p{L}\u200C])/gu, 'خود$1')
     .replace(/(?<![\p{L}\u200C])بی\u200C?(انداز|اندیش|افزا|افزای|افکن|افت)((?:م|ی|د|یم|ید|ند)?)(?![\p{L}\u200C])/gu, 'بی $1$2')
-    .replace(/(?<![\p{L}\u200C])مزامیر(?=(?:\s*،?\s*فصل)?\s*[\d۰-۹]{1,3})/gu, 'مزمور');
+    .replace(/(?<![\p{L}\u200C])مزمور(?=(?:\s*،?\s*فصل)?\s*[\d۰-۹]{1,3})/gu, 'مزامیر');
   const result = fixReversedParentheses(normalized)
     .replace(/«[ \t]+/g, '«')
     .replace(/[ \t]+»/g, '»')
