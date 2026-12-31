@@ -1135,7 +1135,7 @@ export function buildStaticSite(options = {}) {
                     </select>
                   </div>
                   <button type="button" class="btn btn-primary" data-bible-submit>${renderIcon('search', 16)} جستجو</button>
-                  <button type="button" class="btn btn-ghost btn-icon-reset" data-bible-reset aria-label="پاک کردن فیلترها" title="پاک کردن فیلترها" hidden>${renderIcon('trash', 16)}</button>
+                  <button type="button" class="btn btn-ghost btn-icon-reset" data-bible-reset aria-label="پاک کردن فیلترها" data-tooltip="پاک کردن فیلترها" hidden>${renderIcon('trash', 16)}</button>
                 </div>
                 <div class="search-compare-banner" data-bible-compare-banner hidden></div>
                 <div class="cards-grid" data-bible-grid>
@@ -1268,7 +1268,7 @@ export function buildStaticSite(options = {}) {
               </select>
             </div>
             <button type="submit" class="btn btn-primary">${renderIcon('search', 16)} جستجو</button>
-            <button type="button" id="search-reset" class="btn btn-ghost btn-icon-reset" aria-label="پاک کردن فیلترها" title="پاک کردن فیلترها" hidden>${renderIcon('trash', 16)}</button>
+            <button type="button" id="search-reset" class="btn btn-ghost btn-icon-reset" aria-label="پاک کردن فیلترها" data-tooltip="پاک کردن فیلترها" hidden>${renderIcon('trash', 16)}</button>
           </form>
 
           <p id="search-summary" style="color:var(--text-secondary);margin-bottom:1rem;font-weight:600;"></p>
