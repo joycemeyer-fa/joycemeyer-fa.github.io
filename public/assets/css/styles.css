@@ -4474,6 +4474,16 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   margin-inline-end: auto;
 }
 
+[dir="rtl"] .section-filter-top {
+  justify-content: flex-start;
+}
+
+[dir="rtl"] .section-filter-top .badge {
+  order: 2;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
 .badge[hidden] {
   display: none;
 }

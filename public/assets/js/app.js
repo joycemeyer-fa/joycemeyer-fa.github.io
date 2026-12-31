@@ -2646,8 +2646,11 @@
       chapterCountsReady = true;
     }
 
-    const MONTHS_FA = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
-    const DOW_FA = ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    const MONTHS_FA = [
+      'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+      'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+    ];
+    const DOW_FA = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
     const DRP_PRESETS = [
       { id: 'today', label: 'امروز' },
       { id: 'yesterday', label: 'دیروز' },
@@ -2658,14 +2661,65 @@
       { id: 'lastYear', label: 'سال گذشته' },
       { id: 'weekToDate', label: 'هفته جاری' },
       { id: 'monthToDate', label: 'ماه جاری' },
-      { id: 'yearToDate', label: 'سال جاری' },
+      { id: 'yearToDate', label: 'امسال' },
       { id: 'allTime', label: 'همه زمان‌ها' },
     ];
+    const div = (a, b) => Math.trunc(a / b);
+    const isJalaliLeap = (jy) => {
+      const r = ((((jy - (jy > 0 ? 474 : 473)) % 2820) + 2820) % 2820) + 474;
+      return (((r + 38) * 682) % 2816) < 682;
+    };
+    const jalaliMonthDays = (jy, jm) => {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeap(jy) ? 30 : 29;
+    };
+    const gregorianToJalali = (gy, gm, gd) => {
+      const gDaysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      const gy2 = gm > 2 ? gy + 1 : gy;
+      let days = 355666 + 365 * gy + div(gy2 + 3, 4) - div(gy2 + 99, 100) + div(gy2 + 399, 400) + gd;
+      for (let i = 0; i < gm - 1; i += 1) days += gDaysInMonth[i];
+      let jy = -1595 + 33 * div(days, 12053);
+      days %= 12053;
+      jy += 4 * div(days, 1461);
+      days %= 1461;
+      if (days > 365) { jy += div(days - 1, 365); days = (days - 1) % 365; }
+      const jm = days < 186 ? 1 + div(days, 31) : 7 + div(days - 186, 30);
+      const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+      return { y: jy, m: jm, d: jd };
+    };
+    const jalaliToGregorian = (jy, jm, jd) => {
+      const jy1 = jy + 1595;
+      let days = -355668 + 365 * jy1 + div(jy1, 33) * 8 + div((jy1 % 33) + 3, 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+      let gy = 400 * div(days, 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * div(days - 1, 36524);
+        days = (days - 1) % 36524;
+        if (days >= 365) days += 1;
+      }
+      gy += 4 * div(days, 1461);
+      days %= 1461;
+      if (days > 365) { gy += div(days - 1, 365); days = (days - 1) % 365; }
+      let gd = days + 1;
+      const salA = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 1;
+      while (gm <= 12 && gd > salA[gm]) { gd -= salA[gm]; gm += 1; }
+      return { y: gy, m: gm, d: gd };
+    };
     const pad2 = (n) => String(n).padStart(2, '0');
     const toIso = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
     const parseIso = (s) => {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
       return m ? { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) } : null;
+    };
+    const jalaliToIso = (jy, jm, jd) => {
+      const g = jalaliToGregorian(jy, jm, jd);
+      return toIso(g.y, g.m, g.d);
+    };
+    const isoToJalali = (iso) => {
+      const g = parseIso(iso);
+      return g ? gregorianToJalali(g.y, g.m, g.d) : null;
     };
     const addDaysIso = (iso, delta) => {
       const p = parseIso(iso);
@@ -2673,28 +2727,33 @@
       const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + delta));
       return toIso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
     };
-    const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const shiftJalaliYear = (iso, deltaYears) => {
+      const j = isoToJalali(iso);
+      if (!j) return iso;
+      const targetY = j.y + deltaYears;
+      return jalaliToIso(targetY, j.m, Math.min(j.d, jalaliMonthDays(targetY, j.m)));
+    };
     const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    const todayParsed = parseIso(todayIso);
-    const minYear = todayParsed.y - 5;
-    let viewYear = todayParsed.y;
-    let viewMonth = todayParsed.m;
+    const todayJalali = isoToJalali(todayIso);
+    const minJYear = todayJalali.y - 5;
+    let viewYear = todayJalali.y;
+    let viewMonth = todayJalali.m;
 
     const formatDisplayDate = (iso) => {
-      const p = parseIso(iso);
-      return p ? toFaDigits(`${p.y}/${pad2(p.m)}/${pad2(p.d)}`) : '';
+      const j = isoToJalali(iso);
+      return j ? `${toFaDigits(j.d)} ${MONTHS_FA[j.m - 1]} ${toFaDigits(j.y)}` : '';
     };
     const formatShortRange = (from, to) => {
       if (!from && !to) return '';
       if (from && to) {
         if (from === to) return formatDisplayDate(from);
-        return `${formatDisplayDate(from)} – ${formatDisplayDate(to)}`;
+        return `${formatDisplayDate(from)} تا ${formatDisplayDate(to)}`;
       }
       return from ? `از ${formatDisplayDate(from)}` : `تا ${formatDisplayDate(to)}`;
     };
 
     function resolvePresetRange(id) {
-      const p = todayParsed;
+      const j = todayJalali;
       switch (id) {
         case 'today': return { from: todayIso, to: todayIso };
         case 'yesterday': { const y = addDaysIso(todayIso, -1); return { from: y, to: y }; }
@@ -2702,31 +2761,30 @@
         case 'last30': return { from: addDaysIso(todayIso, -29), to: todayIso };
         case 'last90': return { from: addDaysIso(todayIso, -89), to: todayIso };
         case 'lastMonth': {
-          const lm = p.m === 1 ? 12 : p.m - 1;
-          const ly = p.m === 1 ? p.y - 1 : p.y;
-          return { from: toIso(ly, lm, 1), to: toIso(ly, lm, daysInMonth(ly, lm)) };
+          const lm = j.m === 1 ? 12 : j.m - 1;
+          const ly = j.m === 1 ? j.y - 1 : j.y;
+          return { from: jalaliToIso(ly, lm, 1), to: jalaliToIso(ly, lm, jalaliMonthDays(ly, lm)) };
         }
-        case 'lastYear': return { from: toIso(p.y - 1, 1, 1), to: toIso(p.y - 1, 12, 31) };
+        case 'lastYear': return { from: jalaliToIso(j.y - 1, 1, 1), to: jalaliToIso(j.y - 1, 12, jalaliMonthDays(j.y - 1, 12)) };
         case 'weekToDate': {
-          const dow = (new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay() + 1) % 7;
+          const g = parseIso(todayIso);
+          const dow = (new Date(Date.UTC(g.y, g.m - 1, g.d)).getUTCDay() + 1) % 7;
           return { from: addDaysIso(todayIso, -dow), to: todayIso };
         }
-        case 'monthToDate': return { from: toIso(p.y, p.m, 1), to: todayIso };
-        case 'yearToDate': return { from: toIso(p.y, 1, 1), to: todayIso };
+        case 'monthToDate': return { from: jalaliToIso(j.y, j.m, 1), to: todayIso };
+        case 'yearToDate': return { from: jalaliToIso(j.y, 1, 1), to: todayIso };
         default: return { from: '', to: '' };
       }
     }
 
     function resolveCompareRange(from, to, mode) {
       if (!from || !to || mode === 'none') return null;
+      if (mode === 'yoy') {
+        return { from: shiftJalaliYear(from, -1), to: shiftJalaliYear(to, -1) };
+      }
       const pf = parseIso(from);
       const pt = parseIso(to);
       if (!pf || !pt) return null;
-      if (mode === 'yoy') {
-        const cfD = Math.min(pf.d, daysInMonth(pf.y - 1, pf.m));
-        const ctD = Math.min(pt.d, daysInMonth(pt.y - 1, pt.m));
-        return { from: toIso(pf.y - 1, pf.m, cfD), to: toIso(pf.y - 1, pt.m, ctD) };
-      }
       const msPerDay = 86400000;
       const t1 = Date.UTC(pf.y, pf.m - 1, pf.d);
       const t2 = Date.UTC(pt.y, pt.m - 1, pt.d);
@@ -2761,32 +2819,34 @@
       dateTo = t;
       datePreset = presetId || (dateFrom || dateTo ? 'custom' : 'allTime');
       if (dateFrom) {
-        const p = parseIso(dateFrom);
-        if (p) { viewYear = p.y; viewMonth = p.m; }
+        const j = isoToJalali(dateFrom);
+        if (j) { viewYear = j.y; viewMonth = j.m; }
       }
       updateDateTrigger();
     }
 
-    function renderDrpMonth(y, m) {
-      const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-      const totalDays = daysInMonth(y, m);
-      const prevM = m === 1 ? 12 : m - 1;
-      const prevY = m === 1 ? y - 1 : y;
-      const prevTotal = daysInMonth(prevY, prevM);
+    function renderDrpMonth(jy, jm) {
+      const firstIso = jalaliToIso(jy, jm, 1);
+      const firstG = parseIso(firstIso);
+      const firstDow = (new Date(Date.UTC(firstG.y, firstG.m - 1, firstG.d)).getUTCDay() + 1) % 7;
+      const totalDays = jalaliMonthDays(jy, jm);
+      const prevM = jm === 1 ? 12 : jm - 1;
+      const prevY = jm === 1 ? jy - 1 : jy;
+      const prevTotal = jalaliMonthDays(prevY, prevM);
       const cells = [];
       for (let i = firstDow - 1; i >= 0; i -= 1) {
         const d = prevTotal - i;
-        cells.push({ iso: toIso(prevY, prevM, d), day: d, outside: true });
+        cells.push({ iso: jalaliToIso(prevY, prevM, d), day: d, outside: true });
       }
-      for (let d = 1; d <= totalDays; d += 1) cells.push({ iso: toIso(y, m, d), day: d, outside: false });
+      for (let d = 1; d <= totalDays; d += 1) cells.push({ iso: jalaliToIso(jy, jm, d), day: d, outside: false });
       let nextD = 1;
-      const nextM = m === 12 ? 1 : m + 1;
-      const nextY = m === 12 ? y + 1 : y;
+      const nextM = jm === 12 ? 1 : jm + 1;
+      const nextY = jm === 12 ? jy + 1 : jy;
       while (cells.length % 7 !== 0) {
-        cells.push({ iso: toIso(nextY, nextM, nextD), day: nextD, outside: true });
+        cells.push({ iso: jalaliToIso(nextY, nextM, nextD), day: nextD, outside: true });
         nextD += 1;
       }
-      return `<div class="drp-cal"><div class="drp-cal-title">${MONTHS_FA[m - 1]} ${toFaDigits(y)}</div><div class="drp-cal-grid">${DOW_FA.map((d) => `<span class="drp-dow">${d}</span>`).join('')}${cells.map((c) => {
+      return `<div class="drp-cal"><div class="drp-cal-title">${MONTHS_FA[jm - 1]} ${toFaDigits(jy)}</div><div class="drp-cal-grid">${DOW_FA.map((d) => `<span class="drp-dow">${d}</span>`).join('')}${cells.map((c) => {
         const cls = ['drp-day', c.outside ? 'is-outside' : '', dateFrom && c.iso === dateFrom ? 'is-start' : '', dateTo && c.iso === dateTo ? 'is-end' : '', dateFrom && dateTo && c.iso > dateFrom && c.iso < dateTo ? 'is-in-range' : '', c.iso === todayIso ? 'is-today' : ''].filter(Boolean).join(' ');
         return `<button type="button" class="${cls}" data-drp-day="${c.iso}">${toFaDigits(c.day)}</button>`;
       }).join('')}</div></div>`;
@@ -2798,17 +2858,17 @@
       const nextY = viewMonth === 12 ? viewYear + 1 : viewYear;
       const hasRange = Boolean(dateFrom || dateTo);
       const yearOptions = [];
-      for (let y = todayParsed.y; y >= minYear; y -= 1) {
+      for (let y = todayJalali.y; y >= minJYear; y -= 1) {
         yearOptions.push(`<option value="${y}" ${y === viewYear ? 'selected' : ''}>${toFaDigits(y)}</option>`);
       }
       datePopover.innerHTML = `
         <div class="drp-sidebar">
-          <div class="drp-sidebar-title">فیلتر سریع</div>
+          <div class="drp-sidebar-title">انتخاب سریع</div>
           ${DRP_PRESETS.map((pr) => `<button type="button" class="drp-preset-btn ${datePreset === pr.id ? 'is-active' : ''}" data-drp-preset="${pr.id}">${pr.label}</button>`).join('')}
         </div>
         <div class="drp-main">
           <div class="drp-main-head">
-            <div class="drp-section-title">بازه زمانی دلخواه</div>
+            <div class="drp-section-title">بازه دلخواه (تقویم شمسی)</div>
             <div class="drp-main-actions">
               <button type="button" class="drp-clear-inline" data-drp-clear ${!hasRange ? 'hidden' : ''}>پاک کردن تاریخ</button>
               <button type="button" class="drp-close-btn" data-drp-close aria-label="بستن" title="بستن">✕</button>
@@ -2819,20 +2879,20 @@
             <button type="button" class="drp-date-pill ${drpActiveEndpoint === 'to' ? 'is-active' : ''}" data-drp-endpoint="to">${dateTo ? formatDisplayDate(dateTo) : 'تاریخ پایان'}</button>
           </div>
           <div class="drp-cal-nav">
-            <button type="button" class="drp-nav-btn" data-drp-nav="-1" aria-label="ماه قبل">◀</button>
+            <button type="button" class="drp-nav-btn" data-drp-nav="-1" aria-label="ماه قبل">▶</button>
             <div class="drp-nav-selects">
               <select data-drp-month aria-label="ماه">${MONTHS_FA.map((mn, idx) => `<option value="${idx + 1}" ${idx + 1 === viewMonth ? 'selected' : ''}>${mn}</option>`).join('')}</select>
               <select data-drp-year aria-label="سال">${yearOptions.join('')}</select>
             </div>
-            <button type="button" class="drp-nav-btn" data-drp-nav="1" aria-label="ماه بعد">▶</button>
+            <button type="button" class="drp-nav-btn" data-drp-nav="1" aria-label="ماه بعد">◀</button>
           </div>
           <div class="drp-calendars">${renderDrpMonth(viewYear, viewMonth)}${renderDrpMonth(nextY, nextM)}</div>
           <div class="drp-compare">
             <div class="drp-section-title">حالت مقایسه</div>
-            <p class="drp-compare-desc">مقایسه تعداد نتایج با بازه قبلی یا سال گذشته.</p>
+            <p class="drp-compare-desc">تعداد نتایج این بازه را با دوره قبل یا مدت مشابه سال گذشته مقایسه کنید.</p>
             <div class="drp-compare-btns">
-              <button type="button" class="drp-compare-btn ${dateCompare === 'prev' ? 'is-active' : ''}" data-drp-compare="prev" ${!hasRange ? 'disabled' : ''}>بازه قبلی</button>
-              <button type="button" class="drp-compare-btn ${dateCompare === 'yoy' ? 'is-active' : ''}" data-drp-compare="yoy" ${!hasRange ? 'disabled' : ''}>سال گذشته</button>
+              <button type="button" class="drp-compare-btn ${dateCompare === 'prev' ? 'is-active' : ''}" data-drp-compare="prev" ${!hasRange ? 'disabled' : ''}>دوره قبل</button>
+              <button type="button" class="drp-compare-btn ${dateCompare === 'yoy' ? 'is-active' : ''}" data-drp-compare="yoy" ${!hasRange ? 'disabled' : ''}>سال گذشته (مشابه)</button>
             </div>
           </div>
         </div>
