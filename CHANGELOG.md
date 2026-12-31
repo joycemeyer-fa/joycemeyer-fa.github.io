@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `dd60407` – Merge pull request #214 from joycemeyer-fa/feat/bible-chapter-grid-popover
+- `ce3196b` – Use chapter tile grid in right pane of Bible book popover
 - `b13ef59` – Merge pull request #212 from joycemeyer-fa/feat/bible-two-col-verse-popover
 - `d80c928` – Use two-column book-popover layout for Bible verse picker with inactive other books
 - `7e873d3` – Merge pull request #210 from joycemeyer-fa/feat/search-drp-and-title-sort
