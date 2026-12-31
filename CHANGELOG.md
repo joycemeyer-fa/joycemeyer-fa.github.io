@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2026-12-31
 
+- `a229d81` – Merge pull request #268 from joycemeyer-fa/fix/docs-search-tag-spacing
+- `886c6e0` – Add spacing between Docs search input and count badge
 - `c903dde` – Merge pull request #266 from joycemeyer-fa/feat/library-plugzap-icons-everywhere
 - `6c414aa` – Use library icon for Docs, plugZap for API everywhere, and widen Docs sidebar
 - `fa56741` – Merge pull request #264 from joycemeyer-fa/feat/docs-sidebar-circular-icons-subtitles
