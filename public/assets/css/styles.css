@@ -3097,6 +3097,22 @@ main {
   display: none;
 }
 
+.drp-preset-btn:disabled,
+.drp-preset-btn.is-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.verse-popover-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 0.45rem;
+}
+
 .book-group-heading {
   position: sticky;
   top: 0;

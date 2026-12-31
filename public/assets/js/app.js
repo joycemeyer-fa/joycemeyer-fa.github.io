@@ -2043,12 +2043,17 @@
       versePopover.addEventListener('click', (e) => e.stopPropagation());
       verseTrigger.addEventListener('click', () => {
         const opening = versePopover.hidden;
+        closeDatePopover();
         versePopover.hidden = !opening;
         verseTrigger.setAttribute('aria-expanded', String(opening));
-        if (opening && verseSearch) {
-          verseSearch.value = '';
-          filterVerseOptions('');
-          verseSearch.focus();
+        if (opening) {
+          const activeBook = versePopover.querySelector('[data-book-active="1"]');
+          if (activeBook) activeBook.scrollIntoView({ block: 'nearest' });
+          if (verseSearch) {
+            verseSearch.value = '';
+            filterVerseOptions('');
+            verseSearch.focus();
+          }
         }
       });
       if (verseClose) {
