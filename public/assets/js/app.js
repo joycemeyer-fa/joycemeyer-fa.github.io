@@ -1003,6 +1003,20 @@
       backToTop.blur();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      if (href.length < 2) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.history?.replaceState) {
+        window.history.replaceState(null, '', href);
+      }
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -1618,6 +1632,7 @@
         }
         const firstVisible = sections.find((s) => !s.hidden);
         if (firstVisible) setActiveToc(firstVisible.id);
+        window.dispatchEvent(new Event('scroll'));
       };
       searchInput.addEventListener('input', filterDocs);
       searchInput.addEventListener('keydown', (e) => {
