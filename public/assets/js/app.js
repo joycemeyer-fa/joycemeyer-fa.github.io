@@ -568,9 +568,16 @@
         refEl.textContent = modalBtn.dataset.refDisplay;
       }
     }
-    const bookFilterInput = document.querySelector('[data-bible-book-filter]');
-    if (bookFilterInput && bookFilterInput.value) {
-      bookFilterInput.dispatchEvent(new Event('input', { bubbles: false }));
+    const bookFilterInput = document.getElementById('bible-book-filter') || document.querySelector('[data-bible-book-filter]');
+    if (bookFilterInput) {
+      const exJhn = overrides.JHN || 'یوحنا';
+      const exPsa = overrides.PSA || 'مزامیر';
+      const exRom = overrides.ROM || 'رومیان';
+      const exPhp = overrides.PHP || 'فیلیپیان';
+      bookFilterInput.placeholder = `جستجوی سریع نام کتاب (مثلاً: ${exJhn}، ${exPsa}، ${exRom}، ${exPhp})...`;
+      if (bookFilterInput.value) {
+        bookFilterInput.dispatchEvent(new Event('input', { bubbles: false }));
+      }
     }
 
     const translations = await loadBibleTranslations();
