@@ -1953,6 +1953,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
   color: var(--brand-primary);
   background: transparent;
   border: 0;
