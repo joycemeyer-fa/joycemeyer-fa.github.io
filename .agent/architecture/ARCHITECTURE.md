@@ -54,6 +54,7 @@ joycemeyer-fa.github.io/
 │   └── ops/                         # updateReadme.mjs, updateChangelog.mjs, quarterlyLanguageToolAudit.mjs, verifyDocsExamplesReal.mjs
 ├── public/
 │   ├── assets/css/styles.css        # Persian RTL design system (Light & Dark Mode)
+│   ├── assets/js/filterKit.js       # Shared reusable Date Range & Book/Chapter Picker components (`JoyceMeyerFilterKit`)
 │   ├── assets/js/app.js             # Theme, Cookie Consent, Two-Click YouTube, Modals, Daily switcher
 │   ├── assets/js/search.js          # Client-side Persian search, filters, sort, pagination
 │   └── assets/js/apiExplorer.js     # Interactive Live API Explorer (/api/)
