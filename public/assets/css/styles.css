@@ -865,7 +865,15 @@ main {
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.14s ease, transform 0.14s ease;
-    z-index: 60;
+    z-index: 1200;
+  }
+
+  [data-tooltip]:hover,
+  [data-tooltip]:focus-visible,
+  .code-tabs:has(.code-tab:hover),
+  .code-tabs:has(.code-tab:focus-visible) {
+    position: relative;
+    z-index: 80;
   }
 
   [data-tooltip]:hover::after,
@@ -4781,17 +4789,14 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 /* Universal tactile button feedback (Desktop, Tablet & Mobile) */
-.btn,
+button:not(:disabled),
+a.btn:not([aria-disabled='true']),
 .icon-btn,
 .page-link,
-.custom-select-trigger,
-.drp-trigger,
-.drp-preset-btn,
-.drp-day,
-.book-chapter-btn,
-.code-copy-btn,
 .dev-portal-tab,
-.code-tab {
+.code-tab,
+.translation-card,
+.share-btn {
   transition:
     transform 0.24s var(--ui-anim-spring),
     background-color 0.22s var(--ui-anim-ease),
@@ -4801,93 +4806,46 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover:not(:disabled):not([aria-disabled='true']),
+  button:not(:disabled):hover,
+  a.btn:not([aria-disabled='true']):hover,
   .icon-btn:hover:not(:disabled):not([aria-disabled='true']),
   .page-link:hover:not(:disabled):not([aria-current='page']),
-  .custom-select-trigger:hover:not(:disabled) {
+  .dev-portal-tab:hover,
+  .code-tab:hover,
+  .translation-card:hover,
+  .share-btn:hover {
     transform: translateY(-1.5px);
   }
 }
 
-.btn:active:not(:disabled):not([aria-disabled='true']),
-.btn.is-pressed:not(:disabled):not([aria-disabled='true']),
+button:not(:disabled):active,
+button.is-pressed:not(:disabled),
+a.btn:not([aria-disabled='true']):active,
+a.btn.is-pressed:not([aria-disabled='true']),
 .icon-btn:active:not(:disabled):not([aria-disabled='true']),
 .icon-btn.is-pressed:not(:disabled):not([aria-disabled='true']),
 .page-link:active:not(:disabled),
 .page-link.is-pressed:not(:disabled),
-.custom-select-trigger:active:not(:disabled),
-.custom-select-trigger.is-pressed:not(:disabled),
-.drp-trigger:active:not(:disabled),
-.drp-trigger.is-pressed:not(:disabled),
-.drp-preset-btn:active:not(:disabled),
-.drp-preset-btn.is-pressed:not(:disabled),
-.drp-day:active:not(:disabled),
-.drp-day.is-pressed:not(:disabled),
-.book-chapter-btn:active:not(:disabled),
-.book-chapter-btn.is-pressed:not(:disabled),
-.code-copy-btn:active:not(:disabled),
-.code-copy-btn.is-pressed:not(:disabled),
 .dev-portal-tab:active,
 .dev-portal-tab.is-pressed,
 .code-tab:active,
-.code-tab.is-pressed {
+.code-tab.is-pressed,
+.translation-card:active,
+.translation-card.is-pressed,
+.share-btn:active,
+.share-btn.is-pressed {
   transform: translateY(0) scale(0.95);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 22%, transparent);
 }
 
-.icon-btn.is-pressed svg,
-.btn.is-pressed svg {
-  transform: scale(0.88);
+button.is-pressed svg,
+a.btn.is-pressed svg,
+.icon-btn.is-pressed svg {
+  transform: scale(0.9);
 }
 
 #theme-toggle-btn.is-pressed svg {
   transform: rotate(45deg) scale(0.9);
-}
-
-/* Tailored icon micro-animations per action type */
-@media (hover: hover) and (pointer: fine) {
-  .btn[target='_blank']:hover svg,
-  .btn:hover .ui-icon-external {
-    transform: translate(-2px, -2px) scale(1.06);
-  }
-  .btn[data-yt-once]:hover svg,
-  .btn[data-open-video-modal]:hover svg,
-  .btn:hover .ui-icon-video {
-    transform: scale(1.16);
-  }
-  .btn[data-qr-download]:hover svg,
-  .btn:hover .ui-icon-download {
-    transform: translateY(2px) scale(1.08);
-  }
-  .btn[data-copy-shortlink]:hover svg,
-  .btn:hover .ui-icon-copy,
-  .code-copy-btn:hover svg {
-    transform: scale(1.12) rotate(-5deg);
-  }
-  .btn[type='submit']:hover svg,
-  .btn[href*='/search/']:hover svg,
-  .icon-btn[href*='/search/']:hover svg {
-    transform: scale(1.12) rotate(-8deg);
-  }
-  [data-section-reset]:hover svg,
-  [data-bible-reset]:hover svg {
-    transform: rotate(-10deg) scale(1.1);
-  }
-  .page-link:hover svg {
-    transform: scale(1.15);
-  }
-  .btn[data-open-bible-modal]:hover svg,
-  .btn[data-open-content-modal]:hover svg,
-  .btn:hover .ui-icon-book {
-    transform: scale(1.1);
-  }
-}
-
-.btn[target='_blank'].is-pressed svg {
-  transform: translate(-2px, -2px) scale(0.92);
-}
-.btn[data-qr-download].is-pressed svg {
-  transform: translateY(2px) scale(0.92);
 }
 
 /* Smooth tab & below-tab content entrance animation */
