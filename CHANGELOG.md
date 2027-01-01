@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `80fca2b` – Merge pull request #359 from joycemeyer-fa/feat/tab-and-panel-animations
+- `b7ee1a6` – Add smooth tab press, icon micro-animations, and below-tab panel entrance transitions
 - `be798ae` – Merge pull request #358 from joycemeyer-fa/feat/button-icons-and-micro-animations
 - `2e3853b` – Add fitting icons to all buttons and tailored per-icon micro-animations
 - `6101fe2` – Merge pull request #357 from joycemeyer-fa/docs/update-design-system-and-ui-rules
