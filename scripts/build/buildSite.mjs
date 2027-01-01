@@ -1030,10 +1030,14 @@ export function buildStaticSite(options = {}) {
             ${ntBooks
               .map((b) => {
                 const count = (refsByBook.get(b.usfm) || []).length;
-                return `<a class="book-tile" data-book-usfm="${escapeHtml(b.usfm)}" data-default-book-name="${escapeHtml(b.nameFa)}" data-book-name="${escapeHtml(b.nameFa)}" href="${withBase(basePath, `/bible/${b.usfm.toLowerCase()}/`)}">
+                const tag = count > 0 ? 'a' : 'span';
+                const attrs = count > 0
+                  ? `href="${withBase(basePath, `/bible/${b.usfm.toLowerCase()}/`)}"`
+                  : 'aria-disabled="true"';
+                return `<${tag} class="book-tile${count === 0 ? ' is-empty' : ''}" data-book-usfm="${escapeHtml(b.usfm)}" data-default-book-name="${escapeHtml(b.nameFa)}" data-book-name="${escapeHtml(b.nameFa)}" ${attrs}>
                   <span>${escapeHtml(b.nameFa)}</span>
                   <span class="badge ${count > 0 ? 'badge-accent' : 'badge-neutral'}">${toPersianDigits(count > 0 ? count : b.chapters)}</span>
-                </a>`;
+                </${tag}>`;
               })
               .join('')}
           </div>
@@ -1043,10 +1047,14 @@ export function buildStaticSite(options = {}) {
             ${otBooks
               .map((b) => {
                 const count = (refsByBook.get(b.usfm) || []).length;
-                return `<a class="book-tile" data-book-usfm="${escapeHtml(b.usfm)}" data-default-book-name="${escapeHtml(b.nameFa)}" data-book-name="${escapeHtml(b.nameFa)}" href="${withBase(basePath, `/bible/${b.usfm.toLowerCase()}/`)}">
+                const tag = count > 0 ? 'a' : 'span';
+                const attrs = count > 0
+                  ? `href="${withBase(basePath, `/bible/${b.usfm.toLowerCase()}/`)}"`
+                  : 'aria-disabled="true"';
+                return `<${tag} class="book-tile${count === 0 ? ' is-empty' : ''}" data-book-usfm="${escapeHtml(b.usfm)}" data-default-book-name="${escapeHtml(b.nameFa)}" data-book-name="${escapeHtml(b.nameFa)}" ${attrs}>
                   <span>${escapeHtml(b.nameFa)}</span>
                   <span class="badge ${count > 0 ? 'badge-accent' : 'badge-neutral'}">${toPersianDigits(count > 0 ? count : b.chapters)}</span>
-                </a>`;
+                </${tag}>`;
               })
               .join('')}
           </div>
@@ -1312,7 +1320,7 @@ export function buildStaticSite(options = {}) {
           </div>
 
           <div class="search-date-bar">
-            <div id="bible-book-picker" class="drp-wrap" hidden>
+            <div id="bible-book-picker" class="drp-wrap">
               <button type="button" id="book-trigger" class="drp-trigger" aria-haspopup="dialog" aria-expanded="false">
                 ${renderIcon('bible', 16)}
                 <span class="drp-trigger-text">
@@ -1372,7 +1380,6 @@ export function buildStaticSite(options = {}) {
                 <option value="post">مطالب و پیام‌ها</option>
                 <option value="video">ویدیوها</option>
                 <option value="short">ویدیوهای کوتاه</option>
-                <option value="bible">کتاب مقدس</option>
               </select>
             </div>
             <div class="select-icon-wrap">

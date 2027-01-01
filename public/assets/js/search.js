@@ -912,8 +912,8 @@
       }
     }
 
-    if (currentState.book !== 'all' && currentState.type === 'all') {
-      currentState.type = 'bible';
+    if (currentState.type === 'bible') {
+      currentState.type = 'all';
     }
 
     let liveBookCounts = null;
@@ -1003,11 +1003,9 @@
       });
     }
 
-    function syncBookPickerVisibility(typeValue) {
+    function syncBookPickerVisibility(_typeValue) {
       if (!bookPickerWrap) return;
-      const visible = typeValue === 'bible';
-      bookPickerWrap.hidden = !visible;
-      if (!visible) closeBookPopover();
+      bookPickerWrap.hidden = false;
     }
 
     function filterBookOptions(rawQuery) {

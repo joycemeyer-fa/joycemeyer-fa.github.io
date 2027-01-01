@@ -2852,6 +2852,10 @@
           } else if (fType && fType !== 'all' && itemType !== fType) {
             return;
           }
+        } else if (scope === 'devotionals') {
+          if (itemType !== 'devotional') return;
+        } else if (scope === 'posts') {
+          if (itemType !== 'post' && itemType !== 'article') return;
         }
         if (fCat && fCat !== 'all' && !(item.categories || []).includes(fCat)) return;
         const d = (item.date || '').slice(0, 10);
