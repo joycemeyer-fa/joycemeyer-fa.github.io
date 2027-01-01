@@ -2443,15 +2443,6 @@
           renderDatePopover();
         });
       });
-      datePopover.querySelectorAll('[data-drp-compare]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.drpCompare;
-          dateCompare = dateCompare === mode ? 'none' : mode;
-          showCompareResults = false;
-          apply(true);
-          renderDatePopover();
-        });
-      });
     }
 
     function closeVersePopover() {
