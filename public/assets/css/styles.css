@@ -868,11 +868,16 @@ main {
     z-index: 1200;
   }
 
-  [data-tooltip]:hover,
-  [data-tooltip]:focus-visible,
+  [data-tooltip]:not(.code-copy-btn):not(.back-to-top):hover,
+  [data-tooltip]:not(.code-copy-btn):not(.back-to-top):focus-visible,
   .code-tabs:has(.code-tab:hover),
   .code-tabs:has(.code-tab:focus-visible) {
     position: relative;
+    z-index: 80;
+  }
+
+  .code-copy-btn:hover,
+  .code-copy-btn:focus-visible {
     z-index: 80;
   }
 
@@ -4738,7 +4743,11 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 .section-filter-collapse:has(.custom-select-menu.is-open),
 .section-filter-collapse:has(.live-search-dropdown.is-open),
 .filter-bar:has(.custom-select-menu.is-open),
-.filter-bar:has(.live-search-dropdown.is-open) {
+.filter-bar:has(.live-search-dropdown.is-open),
+.prose-card:has(.custom-select-menu.is-open),
+.card:has(.custom-select-menu.is-open),
+.api-console:has(.custom-select-menu.is-open) {
+  position: relative;
   z-index: 60;
 }
 
