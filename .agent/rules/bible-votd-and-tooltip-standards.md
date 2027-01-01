@@ -11,6 +11,7 @@ description: Rules for joycemeyer-fa.github.io enforcing default Bible translati
 
 2. **Bible Verse of the Day (No Random or Yesterday Fallback)**:
    - Never fall back to random verse pools or yesterday's verse (`dailyVerses[dailyVerses.length - 1]`).
+   - `extractPrimaryVotdUsfmFromHtml(html)` must always parse the **first** `/bible/<id>/<USFM>` hero link on Bible.com (combining chapter-only hrefs like `ISA.43` with the `<title>` verse range `43:18-19`) and never skip it to match a secondary/past verse card further down the page.
    - `isAcceptableVotdDate(pageDateIso, todayIso)` in `scripts/sync/dailySelector.mjs` must require `Boolean(pageDateIso) && pageDateIso >= todayIso`.
    - In `scripts/build/buildSite.mjs`, `#daily-verse-card` `data-date` must use the actual `todayVerse.date` (or `""` when unavailable).
    - `syncDailyCardsForTimezone()` in `public/assets/js/app.js` must fetch `daily-verses.json` with `{ cache: 'no-store' }`, never display yesterday's verse on date mismatch, and refresh via `initDailyAutoRefresh()` (`visibilitychange` + 60s interval).
