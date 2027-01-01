@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `680efe6` – Merge pull request #366 from joycemeyer-fa/ci/pin-github-actions-sha
+- `b772a29` – ci: pin GitHub Actions to verified commit SHAs and add Dependabot
 - `af89c20` – Merge pull request #365 from joycemeyer-fa/fix/audit-search-drp-tz-and-worker
 - `599bf87` – fix: preserve book filter, remove duplicate DRP compare handler, align FA timezone, clean up worker errors
 - `4e038b7` – Merge pull request #364 from joycemeyer-fa/docs/sync-test-counts-and-rules-index
