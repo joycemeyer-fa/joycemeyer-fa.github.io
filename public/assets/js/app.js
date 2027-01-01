@@ -2566,7 +2566,7 @@
       if (datePopover && !datePopover.hidden) renderDatePopover();
 
       const primaryVisible = filterCardsForRange(dateFrom, dateTo);
-      const compRange = drpApi.resolveCompareRange(dateFrom, dateTo, dateCompare);
+      const compRange = resolveCompareRange(dateFrom, dateTo, dateCompare);
       const compVisible = compRange ? filterCardsForRange(compRange.from, compRange.to) : null;
 
       if (compareBannerEl) {
@@ -2581,7 +2581,7 @@
           compareBannerEl.innerHTML = `
             <div class="search-compare-stats">
               <strong>${modeLabel}:</strong>
-              <span>${drpApi.formatShortRange(compRange.from, compRange.to)} ← <strong>${fmtNum(cCount)}</strong> نتیجه</span>
+              <span>${formatShortRange(compRange.from, compRange.to)} ← <strong>${fmtNum(cCount)}</strong> نتیجه</span>
               <span class="search-compare-delta">${sign}${fmtNum(diff)}${pct}</span>
             </div>
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
@@ -3228,7 +3228,7 @@
       };
 
       const primaryMatched = filterByRange(dateFrom, dateTo);
-      const compRange = resolveCompareRange(dateFrom, dateTo, dateCompare);
+      const compRange = drpApi.resolveCompareRange(dateFrom, dateTo, dateCompare);
       const compMatched = compRange ? filterByRange(compRange.from, compRange.to) : null;
       const filtered = compRange && compMatched && showCompareResults ? compMatched : primaryMatched;
       root.dataset.matchedCount = String(filtered.length);
@@ -3260,7 +3260,7 @@
           compareBannerEl.innerHTML = `
             <div class="search-compare-stats">
               <strong>${modeLabel}:</strong>
-              <span>${formatShortRange(compRange.from, compRange.to)} ← <strong>${toFaDigits(cCount)}</strong> نتیجه</span>
+              <span>${drpApi.formatShortRange(compRange.from, compRange.to)} ← <strong>${toFaDigits(cCount)}</strong> نتیجه</span>
               <span class="search-compare-delta">${sign}${toFaDigits(diff)}${pct}</span>
             </div>
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
