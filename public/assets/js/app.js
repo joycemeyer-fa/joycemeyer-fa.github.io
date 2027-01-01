@@ -42,8 +42,31 @@
     );
   }
 
+  const OVERLAY_ITEM_SELECTOR =
+    '.custom-select-menu, .live-search-dropdown, .drp-popover, .book-popover, .verse-popover';
+  const OVERLAY_OPEN_SELECTOR =
+    '.custom-select-menu.is-open, .live-search-dropdown.is-open, .drp-popover.is-open, .book-popover.is-open, .verse-popover.is-open';
+
+  function closeOtherOverlays(openingEl) {
+    if (!openingEl || !openingEl.matches?.(OVERLAY_ITEM_SELECTOR)) return;
+    document.querySelectorAll(OVERLAY_OPEN_SELECTOR).forEach((other) => {
+      if (other === openingEl || other.contains(openingEl) || openingEl.contains(other)) return;
+      closeAnimated(other, { duration: 240 });
+      other.closest('.custom-select.is-open')?.classList.remove('is-open');
+      other.parentElement?.querySelectorAll('[aria-expanded="true"]').forEach((t) => {
+        t.setAttribute('aria-expanded', 'false');
+      });
+      if (other.id) {
+        document.querySelectorAll(`[aria-controls="${other.id}"][aria-expanded="true"]`).forEach((t) => {
+          t.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  }
+
   function openAnimated(el) {
     if (!el) return;
+    closeOtherOverlays(el);
     const prev = uiAnimState.get(el);
     if (prev) {
       if (prev.timer) clearTimeout(prev.timer);
