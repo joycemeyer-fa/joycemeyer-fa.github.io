@@ -3565,10 +3565,75 @@
       }
     }
 
+    const toggleCollapsePanel = (opening) => {
+      const prev = uiAnimState.get(panel);
+      if (prev) {
+        if (prev.timer) clearTimeout(prev.timer);
+        if (prev.onEnd) panel.removeEventListener('transitionend', prev.onEnd);
+        uiAnimState.delete(panel);
+      }
+      if (prefersReducedMotion()) {
+        panel.hidden = !opening;
+        panel.classList.toggle('is-open', opening);
+        panel.style.maxHeight = opening ? 'none' : '';
+        panel.style.overflow = opening ? 'visible' : '';
+        return;
+      }
+      if (opening) {
+        panel.hidden = false;
+        panel.style.overflow = 'hidden';
+        panel.style.maxHeight = '0px';
+        panel.classList.remove('is-open');
+        void panel.offsetHeight;
+        const targetHeight = panel.scrollHeight;
+        requestAnimationFrame(() => {
+          panel.classList.add('is-open');
+          panel.style.maxHeight = `${targetHeight}px`;
+        });
+        const finishOpen = () => {
+          panel.removeEventListener('transitionend', onEnd);
+          clearTimeout(timer);
+          uiAnimState.delete(panel);
+          if (panel.classList.contains('is-open')) {
+            panel.style.maxHeight = 'none';
+            panel.style.overflow = 'visible';
+          }
+        };
+        const onEnd = (e) => {
+          if (e.target === panel && e.propertyName === 'max-height') finishOpen();
+        };
+        const timer = setTimeout(finishOpen, 300);
+        uiAnimState.set(panel, { timer, onEnd });
+        panel.addEventListener('transitionend', onEnd);
+      } else {
+        if (panel.hidden) return;
+        panel.style.overflow = 'hidden';
+        panel.style.maxHeight = `${panel.scrollHeight}px`;
+        void panel.offsetHeight;
+        panel.classList.remove('is-open');
+        panel.style.maxHeight = '0px';
+        const finishClose = () => {
+          panel.removeEventListener('transitionend', onEnd);
+          clearTimeout(timer);
+          uiAnimState.delete(panel);
+          if (!panel.classList.contains('is-open')) {
+            panel.hidden = true;
+            panel.style.maxHeight = '';
+            panel.style.overflow = '';
+          }
+        };
+        const onEnd = (e) => {
+          if (e.target === panel && e.propertyName === 'max-height') finishClose();
+        };
+        const timer = setTimeout(finishClose, 300);
+        uiAnimState.set(panel, { timer, onEnd });
+        panel.addEventListener('transitionend', onEnd);
+      }
+    };
+
     toggleBtn.addEventListener('click', () => {
       const opening = panel.hidden || !panel.classList.contains('is-open');
-      if (opening) openAnimated(panel);
-      else closeAnimated(panel, { duration: 220 });
+      toggleCollapsePanel(opening);
       toggleBtn.setAttribute('aria-expanded', String(opening));
       if (opening) {
         initCustomSelects(panel);
