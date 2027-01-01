@@ -757,7 +757,15 @@
             state.book !== 'all' ||
             state.chapter > 0
         );
-        resetBtn.hidden = !dirty;
+        const ui = window.JoyceMeyerUI;
+        if (dirty) {
+          if (ui?.openAnimated) ui.openAnimated(resetBtn);
+          else resetBtn.hidden = false;
+        } else if (ui?.closeAnimated) {
+          ui.closeAnimated(resetBtn, { duration: 170 });
+        } else {
+          resetBtn.hidden = true;
+        }
       }
       const primaryMatched = filterItems(state);
       const compRange = resolveCompareRange(state.from, state.to, state.compare);
