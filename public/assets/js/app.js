@@ -1569,8 +1569,8 @@
         const footerHtml = bookUsfm
           ? `<button type="button" data-live-search-stay>نمایش همه ${toFaDigits(visibleLocalCount)} نتیجه در همین صفحه</button>`
           : sectionScope || searchForm
-            ? `<button type="button" data-live-search-stay>مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(visibleLocalCount)} مورد)</button>`
-            : `<a href="${escapeHtml(`${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» (${toFaDigits(matches.length)} مورد)</a>`;
+            ? `<button type="button" data-live-search-stay>مشاهده همه نتایج برای «${escapeHtml(raw)}» <span style="white-space:nowrap">(${toFaDigits(visibleLocalCount)} مورد)</span></button>`
+            : `<a href="${escapeHtml(`${BASE_PATH}/search/?q=${encodeURIComponent(raw)}`)}">مشاهده همه نتایج برای «${escapeHtml(raw)}» <span style="white-space:nowrap">(${toFaDigits(matches.length)} مورد)</span></a>`;
         dropdown.innerHTML = `
           <div class="live-search-dropdown-inner">
             ${itemsHtml}
