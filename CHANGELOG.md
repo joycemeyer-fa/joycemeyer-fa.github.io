@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `75b579c` – Merge pull request #351 from joycemeyer-fa/feat/unify-smooth-theme-easing
+- `ecccac8` – Unify all UI animations with theme-toggle easing and spring micro-interactions
 - `e1c691c` – Merge pull request #350 from joycemeyer-fa/fix/smooth-filter-and-reset-animations
 - `162dba9` – Improve exact-height filter collapse animation and reset button transitions
 - `093ea83` – Merge pull request #349 from joycemeyer-fa/fix/filter-animations-dropdown-zindex
