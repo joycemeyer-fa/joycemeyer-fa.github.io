@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `99a3812` – Merge pull request #338 from joycemeyer-fa/fix/biblecom-primary-votd-parser
+- `3a66593` – Parse primary Bible.com VOTD hero link first (fix ISA.43.18-19)
 - `c9ff08d` – Merge pull request #337 from joycemeyer-fa/fix/center-tooltips-overflow
 - `f946496` – Center all tooltips and allow popover overflow for edge buttons
 - `7b94a76` – Merge pull request #336 from joycemeyer-fa/docs/agent-bible-votd-tooltip-rules
