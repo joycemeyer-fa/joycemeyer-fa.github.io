@@ -237,7 +237,7 @@
     }
 
     const banner = document.getElementById('cookie-banner');
-    if (banner) banner.hidden = true;
+    if (banner) closeAnimated(banner, { duration: 240 });
 
     syncConsentCheckboxes(next);
     window.dispatchEvent(new CustomEvent('cookieConsentChanged', { detail: next }));
@@ -265,7 +265,7 @@
 
     syncConsentCheckboxes(existing || DEFAULT_CONSENT);
     if (banner && !existing) {
-      banner.hidden = false;
+      openAnimated(banner);
     }
 
     document.querySelectorAll('[data-cookie-action="accept-all"]').forEach((btn) => {
@@ -317,7 +317,7 @@
         if (banner) {
           e.preventDefault();
           syncConsentCheckboxes(getConsent() || DEFAULT_CONSENT);
-          banner.hidden = false;
+          openAnimated(banner);
           banner.focus?.();
         }
       });
@@ -357,9 +357,36 @@
     applyTheme(current, false);
     const btn = document.getElementById('theme-toggle-btn');
     if (!btn) return;
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (event) => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(next, true);
+      if (!document.startViewTransition || prefersReducedMotion()) {
+        applyTheme(next, true);
+        return;
+      }
+      const rect = btn.getBoundingClientRect();
+      const x = event.clientX || rect.left + rect.width / 2;
+      const y = event.clientY || rect.top + rect.height / 2;
+      const endRadius =
+        Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 80;
+      const transition = document.startViewTransition(() => {
+        applyTheme(next, true);
+      });
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 500,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+            fill: 'forwards',
+          }
+        );
+      });
     });
   }
 
