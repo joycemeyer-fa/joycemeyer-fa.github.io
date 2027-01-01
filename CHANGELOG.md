@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `7953823` – Merge pull request #376 from joycemeyer-fa/feat/shared-filter-kit-component
+- `eab829b` – feat: extract reusable filterKit.js component library and refactor section filter
 - `a84e7ea` – Merge pull request #375 from joycemeyer-fa/fix/bible-and-search-drp-scoped-years
 - `a61ebd5` – fix: scope /bible/ and /search/ date picker Jalali years and calendar dots to active filters
 - `7dcb637` – Merge pull request #374 from joycemeyer-fa/fix/section-drp-scoped-years-and-dots
