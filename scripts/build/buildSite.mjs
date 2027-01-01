@@ -618,7 +618,6 @@ export function buildStaticSite(options = {}) {
                 <option value="">همه ویدیوها و شورتس</option>
                 <option value="video" data-icon="video">ویدیوها</option>
                 <option value="short" data-icon="short">شورتس</option>
-                <option value="bible" data-icon="bible">کتاب مقدس</option>
               </select>
             </div>`
                 : ''
