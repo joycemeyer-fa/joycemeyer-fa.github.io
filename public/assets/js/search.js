@@ -1185,9 +1185,8 @@
 
     const triggerUpdate = () => {
       const nextType = typeSelect.value;
-      const nextBook = nextType === 'bible' ? currentState.book : 'all';
-      const nextChapter = nextType === 'bible' ? currentState.chapter : 0;
-      if (nextType !== 'bible') updateBookDisplay('all', 0);
+      const nextBook = currentState.book || 'all';
+      const nextChapter = currentState.chapter || 0;
       syncBookPickerVisibility(nextType);
       currentState = {
         ...currentState,

@@ -112,6 +112,8 @@ export function createWorkerHandler({ serverName, version = '1.0.0' }) {
           headers,
         });
       } catch {
+        await transport.close().catch(() => {});
+        await server.close().catch(() => {});
         return jsonResponse({ error: 'Internal MCP transport error' }, 500, corsHeaders);
       }
     },
