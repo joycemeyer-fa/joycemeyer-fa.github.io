@@ -1435,7 +1435,7 @@
         }
 
         const index = await getLiveSearchIndex();
-      syncSectionMinJYear(index);
+      drpApi.syncDates(getFilteredDatesForMeta(index));
         const bibleRoot = input.closest('[data-bible-filter-root]');
         const sectionRoot = input.closest('[data-section-filter-root]');
         const searchForm = input.closest('#search-form');
@@ -2566,7 +2566,7 @@
       if (datePopover && !datePopover.hidden) renderDatePopover();
 
       const primaryVisible = filterCardsForRange(dateFrom, dateTo);
-      const compRange = resolveCompareRange(dateFrom, dateTo, dateCompare);
+      const compRange = drpApi.resolveCompareRange(dateFrom, dateTo, dateCompare);
       const compVisible = compRange ? filterCardsForRange(compRange.from, compRange.to) : null;
 
       if (compareBannerEl) {
@@ -2581,7 +2581,7 @@
           compareBannerEl.innerHTML = `
             <div class="search-compare-stats">
               <strong>${modeLabel}:</strong>
-              <span>${formatShortRange(compRange.from, compRange.to)} ← <strong>${fmtNum(cCount)}</strong> نتیجه</span>
+              <span>${drpApi.formatShortRange(compRange.from, compRange.to)} ← <strong>${fmtNum(cCount)}</strong> نتیجه</span>
               <span class="search-compare-delta">${sign}${fmtNum(diff)}${pct}</span>
             </div>
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
@@ -2952,136 +2952,144 @@
     const tpl = root.dataset.countTpl || '{n}';
     const PAGE_SIZE = 12;
 
-    let datePreset = 'allTime';
-    let dateFrom = '';
-    let dateTo = '';
-    let dateCompare = 'none';
-    let showCompareResults = false;
-    let selectedBook = 'all';
-    let selectedChapter = 0;
     let currentPage = 1;
-    let drpActiveEndpoint = 'from';
-    const chapterCounts = new Map();
-    let chapterCountsReady = false;
-
-    function closeBookPopover() {
-      if (!bookPopover || !bookTrigger) return;
-      closeAnimated(bookPopover, { duration: 240 });
-      bookTrigger.setAttribute('aria-expanded', 'false');
-    }
-
-    function updateBookDisplay(bookCode, chapterNum) {
-      if (!bookLabel || !bookTrigger) return;
-      const btn = bookList ? bookList.querySelector(`[data-book="${CSS.escape(bookCode || 'all')}"]`) : null;
-      const baseText = (btn && btn.dataset.bookLabel) || 'همه کتاب‌های مقدس';
-      const isFiltered = Boolean(bookCode && bookCode !== 'all');
-      bookLabel.textContent = isFiltered && chapterNum > 0 ? `${baseText} ${toFaDigits(chapterNum)}` : baseText;
-      bookTrigger.classList.toggle('is-filtered', isFiltered);
-      if (bookClear) bookClear.hidden = !isFiltered;
-      if (bookList) {
-        bookList.querySelectorAll('[data-book]').forEach((b) => {
-          b.classList.toggle('is-active', b.dataset.book === (bookCode || 'all'));
-        });
-      }
-    }
-
-    function renderBookChapters(bookCode, activeChapter = 0) {
-      if (!bookChapters) return;
-      if (!bookCode || bookCode === 'all') {
-        bookChapters.innerHTML = '<p class="book-chapters-empty">یک کتاب را از سمت راست انتخاب کنید تا فصل‌ها نمایش داده شوند.</p>';
-        return;
-      }
-      const bookBtn = bookList ? bookList.querySelector(`[data-book="${CSS.escape(bookCode)}"]`) : null;
-      const labelText = (bookBtn && bookBtn.dataset.bookLabel) || bookCode;
-      const chaptersCount = Number((bookBtn && bookBtn.dataset.bookChapters) || 0);
-      const gridHtml = Array.from({ length: chaptersCount }, (_, i) => {
-        const ch = i + 1;
-        const cnt = chapterCounts.get(`${bookCode}.${ch}`) || 0;
-        const badgeHtml = cnt > 0 ? `<span class="book-chapter-badge">${toFaDigits(cnt)}</span>` : '';
-        return `<button type="button" class="book-chapter-btn${activeChapter === ch ? ' is-active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-chapter="${ch}"${cnt === 0 && activeChapter !== ch ? ' disabled' : ''}>${toFaDigits(ch)}${badgeHtml}</button>`;
-      }).join('');
-      bookChapters.innerHTML = `
-        <div class="book-chapters-head">
-          <h4 class="book-chapters-title">${escapeHtml(labelText)} · ${toFaDigits(chaptersCount)} فصل</h4>
-          <button type="button" class="book-chapters-all${!activeChapter ? ' is-active' : ''}" data-chapter="0">همه فصل‌ها</button>
-        </div>
-        <div class="book-chapters-grid">${gridHtml}</div>
-      `;
-      bookChapters.querySelectorAll('[data-chapter]').forEach((chBtn) => {
-        chBtn.addEventListener('click', () => {
-          selectedBook = bookCode;
-          selectedChapter = Number(chBtn.dataset.chapter) || 0;
-          updateBookDisplay(selectedBook, selectedChapter);
-          closeBookPopover();
-          apply(true);
-        });
-      });
-    }
+    let bookPickerApi = null;
+    let drpApi = null;
 
     function syncBookPickerVisibility(_typeValue) {
       if (!bookPicker) return;
       bookPicker.hidden = false;
     }
 
-    function filterBookOptions(rawQuery) {
-      if (!bookList) return;
-      const q = normalizeLivePersian(rawQuery || '');
-      let visibleCount = 0;
-      let otVisible = 0;
-      let ntVisible = 0;
-      bookList.querySelectorAll('[data-book]').forEach((btn) => {
-        if (btn.dataset.book === 'all') {
-          btn.hidden = Boolean(q);
-          if (!btn.hidden) visibleCount += 1;
-          return;
+    function getFilteredDatesForMeta(index) {
+      const qNorm = normalizeLivePersian(qInput?.value || "");
+      const qTerms = qNorm ? qNorm.split(" ").filter(Boolean) : [];
+      const fType = typeSel ? typeSel.value : "all";
+      const fCat = catSel ? catSel.value : "all";
+      const { book: selectedBook, chapter: selectedChapter } = bookPickerApi ? bookPickerApi.getState() : { book: "all", chapter: 0 };
+      const dates = [];
+      (index || []).forEach((it) => {
+        const itemType =
+          it.type === "video" &&
+          (/#shorts?\b/i.test(`${it.title || ""} ${it.description || ""}`) || String(it.url || "").includes("/s-"))
+            ? "short"
+            : it.type;
+        if (scope === "devotionals" && itemType !== "devotional") return;
+        if (scope === "posts" && itemType !== "post" && itemType !== "article") return;
+        if (scope === "videos") {
+          if (itemType !== "video" && itemType !== "short") return;
+          if (fType && fType !== "all" && itemType !== fType) return;
         }
-        const hay = normalizeLivePersian(btn.dataset.bookSearch || btn.textContent || '');
-        const match = !q || hay.includes(q);
-        btn.hidden = !match;
-        if (match) {
-          visibleCount += 1;
-          if (btn.dataset.bookTestament === 'OT') otVisible += 1;
-          if (btn.dataset.bookTestament === 'NT') ntVisible += 1;
-        }
+        if (selectedBook && selectedBook !== "all" && !(it.bibleBooks || []).includes(selectedBook)) return;
+        if (selectedBook && selectedBook !== "all" && selectedChapter > 0 && !(it.bibleChapters || []).includes(`${selectedBook}.${selectedChapter}`)) return;
+        if (fCat && fCat !== "all" && !(it.categories || []).includes(fCat)) return;
+        if (qTerms.length && !itemMatchesTerms(it, qTerms, normalizeLivePersian)) return;
+        const d = String(it.date || "").slice(0, 10);
+        if (d) dates.push(d);
       });
-      const otHeading = bookList.querySelector('[data-book-group="OT"]');
-      const ntHeading = bookList.querySelector('[data-book-group="NT"]');
-      if (otHeading) otHeading.hidden = otVisible === 0;
-      if (ntHeading) ntHeading.hidden = ntVisible === 0;
-      if (bookEmpty) bookEmpty.hidden = visibleCount > 0;
+      return dates;
     }
 
+    bookPickerApi = window.JoyceMeyerFilterKit.createBookPicker({
+      picker: bookPicker,
+      trigger: bookTrigger,
+      label: bookLabel,
+      clearBtn: bookClear,
+      popover: bookPopover,
+      searchInput: bookSearch,
+      closeBtn: bookClose,
+      listEl: bookList,
+      emptyEl: bookEmpty,
+      chaptersEl: bookChapters,
+      allBooksLabel: "همه کتاب‌های مقدس",
+      allChaptersLabel: "همه باب‌ها",
+      chaptersSuffix: "باب",
+      chooseBookHint: "یک کتاب را از ستون کناری انتخاب کنید.",
+      formatNum: toFaDigits,
+      normalizeFn: normalizeLivePersian,
+      onBeforeOpen: () => ensureChapterCounts(),
+      onChange: () => apply(true),
+    });
+
+    drpApi = window.JoyceMeyerFilterKit.createDateRangePicker({
+      trigger: dateTrigger,
+      label: dateLabel,
+      rangeLabel: dateRangeLabel,
+      clearBtn: dateClear,
+      popover: datePopover,
+      calendar: "jalali",
+      timeZone: "Asia/Tehran",
+      months: ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"],
+      dow: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+      presets: [
+        { id: "today", label: "امروز" },
+        { id: "yesterday", label: "دیروز" },
+        { id: "last7", label: "۷ روز اخیر" },
+        { id: "last30", label: "۳۰ روز اخیر" },
+        { id: "last90", label: "۹۰ روز اخیر" },
+        { id: "lastMonth", label: "ماه گذشته" },
+        { id: "lastYear", label: "سال گذشته" },
+        { id: "weekToDate", label: "هفته جاری" },
+        { id: "monthToDate", label: "ماه جاری" },
+        { id: "yearToDate", label: "سال جاری" },
+        { id: "allTime", label: "کل دوره" },
+      ],
+      labels: {
+        presetsTitle: "انتخاب سریع",
+        customTitle: "بازه دلخواه (تقویم شمسی)",
+        clearDate: "پاک کردن تاریخ",
+        close: "بستن",
+        startDate: "تاریخ شروع",
+        endDate: "تاریخ پایان",
+        prevMonth: "ماه قبل",
+        nextMonth: "ماه بعد",
+        monthAria: "ماه",
+        yearAria: "سال",
+        compareTitle: "حالت مقایسه",
+        compareDesc: "تعداد نتایج این بازه را با دوره قبل یا مدت مشابه سال گذشته مقایسه کنید.",
+        comparePrev: "دوره قبل",
+        compareYoy: "سال گذشته (مشابه)",
+        customPresetLabel: "بازه دلخواه",
+        fromPrefix: "از",
+        toPrefix: "تا",
+      },
+      onBeforeOpen: async () => {
+        const idx = await getLiveSearchIndex();
+        drpApi.syncDates(getFilteredDatesForMeta(idx));
+      },
+      onChange: () => apply(true),
+    });
     async function ensureChapterCounts(filterState = null) {
       const index = await getLiveSearchIndex();
-      syncSectionMinJYear(index);
-      chapterCounts.clear();
+      const chapterCounts = new Map();
       const bCounts = new Map();
-      const qNorm = normalizeLivePersian(filterState?.q || qInput?.value || '');
-      const qTerms = qNorm ? qNorm.split(' ').filter(Boolean) : [];
-      const fType = filterState?.type !== undefined ? filterState.type : (typeSel ? typeSel.value : '');
-      const fCat = filterState?.cat !== undefined ? filterState.cat : (catSel ? catSel.value : 'all');
-      const fFrom = filterState?.from !== undefined ? filterState.from : dateFrom;
-      const fTo = filterState?.to !== undefined ? filterState.to : dateTo;
+      const qNorm = normalizeLivePersian(filterState?.q || qInput?.value || "");
+      const qTerms = qNorm ? qNorm.split(" ").filter(Boolean) : [];
+      const fType = filterState?.type !== undefined ? filterState.type : (typeSel ? typeSel.value : "");
+      const fCat = filterState?.cat !== undefined ? filterState.cat : (catSel ? catSel.value : "all");
+      const drpState = drpApi ? drpApi.getState() : { from: "", to: "" };
+      const fFrom = filterState?.from !== undefined ? filterState.from : drpState.from;
+      const fTo = filterState?.to !== undefined ? filterState.to : drpState.to;
       (index || []).forEach((item) => {
         const itemType =
-          item.type === 'video' &&
-          (/#shorts?\b/i.test(`${item.title || ''} ${item.description || ''}`) || String(item.url || '').includes('/s-'))
-            ? 'short'
+          item.type === "video" &&
+          (/#shorts?\b/i.test(`${item.title || ""} ${item.description || ""}`) || String(item.url || "").includes("/s-"))
+            ? "short"
             : item.type;
-        if (scope === 'videos') {
-          if (itemType !== 'video' && itemType !== 'short') return;
-          if (fType === 'bible') {
+        if (scope === "videos") {
+          if (itemType !== "video" && itemType !== "short") return;
+          if (fType === "bible") {
             if (!(item.bibleBooks && item.bibleBooks.length > 0)) return;
-          } else if (fType && fType !== 'all' && itemType !== fType) {
+          } else if (fType && fType !== "all" && itemType !== fType) {
             return;
           }
-        } else if (scope === 'devotionals') {
-          if (itemType !== 'devotional') return;
-        } else if (scope === 'posts') {
-          if (itemType !== 'post' && itemType !== 'article') return;
+        } else if (scope === "devotionals") {
+          if (itemType !== "devotional") return;
+        } else if (scope === "posts") {
+          if (itemType !== "post" && itemType !== "article") return;
         }
-        if (fCat && fCat !== 'all' && !(item.categories || []).includes(fCat)) return;
-        const d = (item.date || '').slice(0, 10);
+        if (fCat && fCat !== "all" && !(item.categories || []).includes(fCat)) return;
+        const d = (item.date || "").slice(0, 10);
         if (fFrom && d < fFrom) return;
         if (fTo && d > fTo) return;
         if (qTerms.length && !itemMatchesTerms(item, qTerms, normalizeLivePersian)) return;
@@ -3092,369 +3100,8 @@
           chapterCounts.set(chRef, (chapterCounts.get(chRef) || 0) + 1);
         });
       });
-      if (bookList) {
-        bookList.querySelectorAll('[data-book]').forEach((btn) => {
-          const code = btn.dataset.book || '';
-          if (!code || code === 'all') return;
-          const cnt = bCounts.get(code) || 0;
-          btn.classList.toggle('is-empty', cnt === 0);
-          btn.disabled = cnt === 0 && selectedBook !== code;
-        });
-      }
-      chapterCountsReady = true;
+      if (bookPickerApi) bookPickerApi.syncCounts(bCounts, chapterCounts);
     }
-
-    const MONTHS_FA = [
-      'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-      'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
-    ];
-    const DOW_FA = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-    const DRP_PRESETS = [
-      { id: 'today', label: 'امروز' },
-      { id: 'yesterday', label: 'دیروز' },
-      { id: 'last7', label: '۷ روز گذشته' },
-      { id: 'last30', label: '۳۰ روز گذشته' },
-      { id: 'last90', label: '۹۰ روز گذشته' },
-      { id: 'lastMonth', label: 'ماه گذشته' },
-      { id: 'lastYear', label: 'سال گذشته' },
-      { id: 'weekToDate', label: 'هفته جاری' },
-      { id: 'monthToDate', label: 'ماه جاری' },
-      { id: 'yearToDate', label: 'امسال' },
-      { id: 'allTime', label: 'همه زمان‌ها' },
-    ];
-    const div = (a, b) => Math.trunc(a / b);
-    const isJalaliLeap = (jy) => {
-      const r = ((((jy - (jy > 0 ? 474 : 473)) % 2820) + 2820) % 2820) + 474;
-      return (((r + 38) * 682) % 2816) < 682;
-    };
-    const jalaliMonthDays = (jy, jm) => {
-      if (jm <= 6) return 31;
-      if (jm <= 11) return 30;
-      return isJalaliLeap(jy) ? 30 : 29;
-    };
-    const gregorianToJalali = (gy, gm, gd) => {
-      const gDaysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      const gy2 = gm > 2 ? gy + 1 : gy;
-      let days = 355666 + 365 * gy + div(gy2 + 3, 4) - div(gy2 + 99, 100) + div(gy2 + 399, 400) + gd;
-      for (let i = 0; i < gm - 1; i += 1) days += gDaysInMonth[i];
-      let jy = -1595 + 33 * div(days, 12053);
-      days %= 12053;
-      jy += 4 * div(days, 1461);
-      days %= 1461;
-      if (days > 365) { jy += div(days - 1, 365); days = (days - 1) % 365; }
-      const jm = days < 186 ? 1 + div(days, 31) : 7 + div(days - 186, 30);
-      const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
-      return { y: jy, m: jm, d: jd };
-    };
-    const jalaliToGregorian = (jy, jm, jd) => {
-      const jy1 = jy + 1595;
-      let days = -355668 + 365 * jy1 + div(jy1, 33) * 8 + div((jy1 % 33) + 3, 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
-      let gy = 400 * div(days, 146097);
-      days %= 146097;
-      if (days > 36524) {
-        gy += 100 * div(days - 1, 36524);
-        days = (days - 1) % 36524;
-        if (days >= 365) days += 1;
-      }
-      gy += 4 * div(days, 1461);
-      days %= 1461;
-      if (days > 365) { gy += div(days - 1, 365); days = (days - 1) % 365; }
-      let gd = days + 1;
-      const salA = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      let gm = 1;
-      while (gm <= 12 && gd > salA[gm]) { gd -= salA[gm]; gm += 1; }
-      return { y: gy, m: gm, d: gd };
-    };
-    const pad2 = (n) => String(n).padStart(2, '0');
-    const toIso = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
-    const parseIso = (s) => {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
-      return m ? { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) } : null;
-    };
-    const jalaliToIso = (jy, jm, jd) => {
-      const g = jalaliToGregorian(jy, jm, jd);
-      return toIso(g.y, g.m, g.d);
-    };
-    const isoToJalali = (iso) => {
-      const g = parseIso(iso);
-      return g ? gregorianToJalali(g.y, g.m, g.d) : null;
-    };
-    const addDaysIso = (iso, delta) => {
-      const p = parseIso(iso);
-      if (!p) return '';
-      const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + delta));
-      return toIso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
-    };
-    const shiftJalaliYear = (iso, deltaYears) => {
-      const j = isoToJalali(iso);
-      if (!j) return iso;
-      const targetY = j.y + deltaYears;
-      return jalaliToIso(targetY, j.m, Math.min(j.d, jalaliMonthDays(targetY, j.m)));
-    };
-    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    const todayJalali = isoToJalali(todayIso);
-    let minJYear = todayJalali.y - 5;
-    const contentDates = new Set();
-    function syncSectionMinJYear(index) {
-      contentDates.clear();
-      const qNorm = normalizeLivePersian(qInput?.value || '');
-      const qTerms = qNorm ? qNorm.split(' ').filter(Boolean) : [];
-      const fType = typeSel ? typeSel.value : 'all';
-      const fCat = catSel ? catSel.value : 'all';
-      const idxYears = [];
-      (index || []).forEach((it) => {
-        const itemType =
-          it.type === 'video' &&
-          (/#shorts?\b/i.test(`${it.title || ''} ${it.description || ''}`) || String(it.url || '').includes('/s-'))
-            ? 'short'
-            : it.type;
-        if (scope === 'devotionals' && itemType !== 'devotional') return;
-        if (scope === 'posts' && itemType !== 'post' && itemType !== 'article') return;
-        if (scope === 'videos') {
-          if (itemType !== 'video' && itemType !== 'short') return;
-          if (fType && fType !== 'all' && itemType !== fType) return;
-        }
-        if (selectedBook && selectedBook !== 'all' && !(it.bibleBooks || []).includes(selectedBook)) return;
-        if (selectedBook && selectedBook !== 'all' && selectedChapter > 0 && !(it.bibleChapters || []).includes(`${selectedBook}.${selectedChapter}`)) return;
-        if (fCat && fCat !== 'all' && !(it.categories || []).includes(fCat)) return;
-        if (qTerms.length && !itemMatchesTerms(it, qTerms, normalizeLivePersian)) return;
-        const d = String(it.date || '').slice(0, 10);
-        if (d) {
-          contentDates.add(d);
-          const jy = isoToJalali(d)?.y;
-          if (jy && jy >= 1380 && jy <= todayJalali.y) idxYears.push(jy);
-        }
-      });
-      minJYear = idxYears.length ? Math.min(...idxYears) : todayJalali.y - 5;
-      if (viewYear < minJYear) viewYear = minJYear;
-    }
-    let viewYear = todayJalali.y;
-    let viewMonth = todayJalali.m;
-
-    const formatDisplayDate = (iso) => {
-      const j = isoToJalali(iso);
-      return j ? `${toFaDigits(j.d)} ${MONTHS_FA[j.m - 1]} ${toFaDigits(j.y)}` : '';
-    };
-    const formatShortRange = (from, to) => {
-      if (!from && !to) return '';
-      if (from && to) {
-        if (from === to) return formatDisplayDate(from);
-        return `${formatDisplayDate(from)} تا ${formatDisplayDate(to)}`;
-      }
-      return from ? `از ${formatDisplayDate(from)}` : `تا ${formatDisplayDate(to)}`;
-    };
-
-    function resolvePresetRange(id) {
-      const j = todayJalali;
-      switch (id) {
-        case 'today': return { from: todayIso, to: todayIso };
-        case 'yesterday': { const y = addDaysIso(todayIso, -1); return { from: y, to: y }; }
-        case 'last7': return { from: addDaysIso(todayIso, -6), to: todayIso };
-        case 'last30': return { from: addDaysIso(todayIso, -29), to: todayIso };
-        case 'last90': return { from: addDaysIso(todayIso, -89), to: todayIso };
-        case 'lastMonth': {
-          const lm = j.m === 1 ? 12 : j.m - 1;
-          const ly = j.m === 1 ? j.y - 1 : j.y;
-          return { from: jalaliToIso(ly, lm, 1), to: jalaliToIso(ly, lm, jalaliMonthDays(ly, lm)) };
-        }
-        case 'lastYear': return { from: jalaliToIso(j.y - 1, 1, 1), to: jalaliToIso(j.y - 1, 12, jalaliMonthDays(j.y - 1, 12)) };
-        case 'weekToDate': {
-          const g = parseIso(todayIso);
-          const dow = (new Date(Date.UTC(g.y, g.m - 1, g.d)).getUTCDay() + 1) % 7;
-          return { from: addDaysIso(todayIso, -dow), to: todayIso };
-        }
-        case 'monthToDate': return { from: jalaliToIso(j.y, j.m, 1), to: todayIso };
-        case 'yearToDate': return { from: jalaliToIso(j.y, 1, 1), to: todayIso };
-        default: return { from: '', to: '' };
-      }
-    }
-
-    function resolveCompareRange(from, to, mode) {
-      if (!from || !to || mode === 'none') return null;
-      if (mode === 'yoy') {
-        return { from: shiftJalaliYear(from, -1), to: shiftJalaliYear(to, -1) };
-      }
-      const pf = parseIso(from);
-      const pt = parseIso(to);
-      if (!pf || !pt) return null;
-      const msPerDay = 86400000;
-      const t1 = Date.UTC(pf.y, pf.m - 1, pf.d);
-      const t2 = Date.UTC(pt.y, pt.m - 1, pt.d);
-      const span = Math.max(1, Math.round((t2 - t1) / msPerDay) + 1);
-      return { from: addDaysIso(from, -span), to: addDaysIso(from, -1) };
-    }
-
-    function closeDatePopover() {
-      if (!datePopover || !dateTrigger) return;
-      closeAnimated(datePopover, { duration: 240 });
-      dateTrigger.setAttribute('aria-expanded', 'false');
-    }
-
-    function updateDateTrigger() {
-      if (!dateTrigger || !dateLabel) return;
-      const presetObj = DRP_PRESETS.find((pr) => pr.id === datePreset);
-      const hasFilter = Boolean(dateFrom || dateTo);
-      dateLabel.textContent = presetObj ? presetObj.label : 'بازه دلخواه';
-      if (dateRangeLabel) {
-        dateRangeLabel.textContent = hasFilter ? formatShortRange(dateFrom, dateTo) : '';
-        dateRangeLabel.hidden = !hasFilter;
-      }
-      dateTrigger.classList.toggle('is-filtered', hasFilter);
-      if (dateClear) dateClear.hidden = !hasFilter;
-    }
-
-    function setDateRange(from, to, presetId) {
-      let f = (from || '').trim();
-      let t = (to || '').trim();
-      if (f && t && f > t) { const tmp = f; f = t; t = tmp; }
-      dateFrom = f;
-      dateTo = t;
-      datePreset = presetId || (dateFrom || dateTo ? 'custom' : 'allTime');
-      if (dateFrom) {
-        const j = isoToJalali(dateFrom);
-        if (j) { viewYear = j.y; viewMonth = j.m; }
-      }
-      updateDateTrigger();
-    }
-
-    function renderDrpMonth(jy, jm) {
-      const firstIso = jalaliToIso(jy, jm, 1);
-      const firstG = parseIso(firstIso);
-      const firstDow = (new Date(Date.UTC(firstG.y, firstG.m - 1, firstG.d)).getUTCDay() + 1) % 7;
-      const totalDays = jalaliMonthDays(jy, jm);
-      const prevM = jm === 1 ? 12 : jm - 1;
-      const prevY = jm === 1 ? jy - 1 : jy;
-      const prevTotal = jalaliMonthDays(prevY, prevM);
-      const cells = [];
-      for (let i = firstDow - 1; i >= 0; i -= 1) {
-        const d = prevTotal - i;
-        cells.push({ iso: jalaliToIso(prevY, prevM, d), day: d, outside: true });
-      }
-      for (let d = 1; d <= totalDays; d += 1) cells.push({ iso: jalaliToIso(jy, jm, d), day: d, outside: false });
-      let nextD = 1;
-      const nextM = jm === 12 ? 1 : jm + 1;
-      const nextY = jm === 12 ? jy + 1 : jy;
-      while (cells.length % 7 !== 0) {
-        cells.push({ iso: jalaliToIso(nextY, nextM, nextD), day: nextD, outside: true });
-        nextD += 1;
-      }
-      return `<div class="drp-cal"><div class="drp-cal-title">${MONTHS_FA[jm - 1]} ${toFaDigits(jy)}</div><div class="drp-cal-grid">${DOW_FA.map((d) => `<span class="drp-dow">${d}</span>`).join('')}${cells.map((c) => {
-        const cls = ['drp-day', c.outside ? 'is-outside' : '', dateFrom && c.iso === dateFrom ? 'is-start' : '', dateTo && c.iso === dateTo ? 'is-end' : '', dateFrom && dateTo && c.iso > dateFrom && c.iso < dateTo ? 'is-in-range' : '', c.iso === todayIso ? 'is-today' : '', contentDates.has(c.iso) ? 'has-content' : ''].filter(Boolean).join(' ');
-        return `<button type="button" class="${cls}" data-drp-day="${c.iso}">${toFaDigits(c.day)}</button>`;
-      }).join('')}</div></div>`;
-    }
-
-    function renderDatePopover() {
-      if (!datePopover) return;
-      const nextM = viewMonth === 12 ? 1 : viewMonth + 1;
-      const nextY = viewMonth === 12 ? viewYear + 1 : viewYear;
-      const hasRange = Boolean(dateFrom || dateTo);
-      const yearOptions = [];
-      for (let y = todayJalali.y; y >= minJYear; y -= 1) {
-        yearOptions.push(`<option value="${y}" ${y === viewYear ? 'selected' : ''}>${toFaDigits(y)}</option>`);
-      }
-      datePopover.innerHTML = `
-        <div class="drp-sidebar">
-          <div class="drp-sidebar-title">انتخاب سریع</div>
-          ${DRP_PRESETS.map((pr) => `<button type="button" class="drp-preset-btn ${datePreset === pr.id ? 'is-active' : ''}" data-drp-preset="${pr.id}">${pr.label}</button>`).join('')}
-        </div>
-        <div class="drp-main">
-          <div class="drp-main-head">
-            <div class="drp-section-title">بازه دلخواه (تقویم شمسی)</div>
-            <div class="drp-main-actions">
-              <button type="button" class="drp-clear-inline" data-drp-clear ${!hasRange ? 'hidden' : ''}>پاک کردن تاریخ</button>
-              <button type="button" class="drp-close-btn" data-drp-close aria-label="بستن" title="بستن">✕</button>
-            </div>
-          </div>
-          <div class="drp-range-inputs">
-            <button type="button" class="drp-date-pill ${drpActiveEndpoint === 'from' ? 'is-active' : ''}" data-drp-endpoint="from">${dateFrom ? formatDisplayDate(dateFrom) : 'تاریخ شروع'}</button>
-            <button type="button" class="drp-date-pill ${drpActiveEndpoint === 'to' ? 'is-active' : ''}" data-drp-endpoint="to">${dateTo ? formatDisplayDate(dateTo) : 'تاریخ پایان'}</button>
-          </div>
-          <div class="drp-cal-nav">
-            <button type="button" class="drp-nav-btn" data-drp-nav="-1" aria-label="ماه قبل">▶</button>
-            <div class="drp-nav-selects">
-              <select data-drp-month aria-label="ماه">${MONTHS_FA.map((mn, idx) => `<option value="${idx + 1}" ${idx + 1 === viewMonth ? 'selected' : ''}>${mn}</option>`).join('')}</select>
-              <select data-drp-year aria-label="سال">${yearOptions.join('')}</select>
-            </div>
-            <button type="button" class="drp-nav-btn" data-drp-nav="1" aria-label="ماه بعد">◀</button>
-          </div>
-          <div class="drp-calendars">${renderDrpMonth(viewYear, viewMonth)}${renderDrpMonth(nextY, nextM)}</div>
-          <div class="drp-compare">
-            <div class="drp-section-title">حالت مقایسه</div>
-            <p class="drp-compare-desc">تعداد نتایج این بازه را با دوره قبل یا مدت مشابه سال گذشته مقایسه کنید.</p>
-            <div class="drp-compare-btns">
-              <button type="button" class="drp-compare-btn ${dateCompare === 'prev' ? 'is-active' : ''}" data-drp-compare="prev" ${!hasRange ? 'disabled' : ''}>دوره قبل</button>
-              <button type="button" class="drp-compare-btn ${dateCompare === 'yoy' ? 'is-active' : ''}" data-drp-compare="yoy" ${!hasRange ? 'disabled' : ''}>سال گذشته (مشابه)</button>
-            </div>
-          </div>
-        </div>
-      `;
-      datePopover.querySelectorAll('[data-drp-preset]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.drpPreset;
-          const r = resolvePresetRange(id);
-          if (id === 'allTime') dateCompare = 'none';
-          showCompareResults = false;
-          setDateRange(r.from, r.to, id);
-          apply(true);
-          renderDatePopover();
-        });
-      });
-      datePopover.querySelectorAll('[data-drp-clear]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          drpActiveEndpoint = 'from';
-          dateCompare = 'none';
-          showCompareResults = false;
-          setDateRange('', '', 'allTime');
-          apply(true);
-          renderDatePopover();
-        });
-      });
-      datePopover.querySelectorAll('[data-drp-close]').forEach((btn) => {
-        btn.addEventListener('click', () => { closeDatePopover(); dateTrigger?.focus(); });
-      });
-      datePopover.querySelectorAll('[data-drp-endpoint]').forEach((btn) => {
-        btn.addEventListener('click', () => { drpActiveEndpoint = btn.dataset.drpEndpoint; renderDatePopover(); });
-      });
-      datePopover.querySelectorAll('[data-drp-nav]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          let m = viewMonth + Number(btn.dataset.drpNav);
-          let y = viewYear;
-          if (m < 1) { m = 12; y -= 1; } else if (m > 12) { m = 1; y += 1; }
-          viewYear = y; viewMonth = m;
-          renderDatePopover();
-        });
-      });
-      const monthSel = datePopover.querySelector('[data-drp-month]');
-      const yearSel = datePopover.querySelector('[data-drp-year]');
-      if (monthSel) monthSel.addEventListener('change', () => { viewMonth = Number(monthSel.value); renderDatePopover(); });
-      if (yearSel) yearSel.addEventListener('change', () => { viewYear = Number(yearSel.value); renderDatePopover(); });
-      if (typeof window.initCustomSelects === 'function') window.initCustomSelects(datePopover);
-      datePopover.querySelectorAll('[data-drp-day]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const iso = btn.dataset.drpDay;
-          if (drpActiveEndpoint === 'from' || !dateFrom) {
-            setDateRange(iso, dateTo && iso <= dateTo ? dateTo : '', 'custom');
-            drpActiveEndpoint = 'to';
-          } else {
-            setDateRange(dateFrom, iso, 'custom');
-            drpActiveEndpoint = 'from';
-          }
-          apply(true);
-          renderDatePopover();
-        });
-      });
-      datePopover.querySelectorAll('[data-drp-compare]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.drpCompare;
-          dateCompare = dateCompare === mode ? 'none' : mode;
-          showCompareResults = false;
-          apply(true);
-          renderDatePopover();
-        });
-      });
-    }
-
     function renderCardHtml(item) {
       const itemType =
         item.type === 'video' &&
@@ -3503,6 +3150,8 @@
       const selectedCat = catSel ? catSel.value : 'all';
       const defaultSort = sortSel?.options?.[0]?.value || 'relevance';
       const selectedSort = sortSel ? sortSel.value : defaultSort;
+      const { book: selectedBook, chapter: selectedChapter } = bookPickerApi.getState();
+      const { from: dateFrom, to: dateTo, compare: dateCompare, showCompareResults } = drpApi.getState();
       const hasActiveFilter = Boolean(
         q ||
         (selectedType && selectedType !== 'all') ||
@@ -3597,7 +3246,6 @@
           from: root.dataset.filterFrom,
           to: root.dataset.filterTo,
         });
-        if (bookPopover && !bookPopover.hidden) renderBookChapters(selectedBook, selectedChapter);
       }
 
       if (compareBannerEl) {
@@ -3623,14 +3271,13 @@
             </div>
           `;
           compareBannerEl.querySelector('[data-section-toggle-compare]')?.addEventListener('click', () => {
-            showCompareResults = !showCompareResults;
+            drpApi.setState({ showCompareResults: !showCompareResults });
             apply(true);
           });
           compareBannerEl.querySelector('[data-section-clear-compare]')?.addEventListener('click', () => {
-            dateCompare = 'none';
-            showCompareResults = false;
+            drpApi.setState({ compare: 'none', showCompareResults: false });
             apply(true);
-            if (datePopover && !datePopover.hidden) renderDatePopover();
+            if (datePopover && !datePopover.hidden) drpApi.renderPopover();
           });
         } else {
           compareBannerEl.hidden = true;
@@ -3785,118 +3432,21 @@
     if (catSel) catSel.addEventListener('change', () => apply(true));
     if (sortSel) sortSel.addEventListener('change', () => apply(true));
 
-    if (bookTrigger && bookPopover) {
-      bookTrigger.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const opening = bookPopover.hidden || !bookPopover.classList.contains('is-open');
-        if (opening) {
-          await ensureChapterCounts();
-          if (bookSearch) bookSearch.value = '';
-          filterBookOptions('');
-          renderBookChapters(selectedBook, selectedChapter);
-          openAnimated(bookPopover);
-          bookTrigger.setAttribute('aria-expanded', 'true');
-          if (bookSearch) bookSearch.focus();
-        } else {
-          closeBookPopover();
-        }
-      });
-      bookPopover.addEventListener('click', (e) => e.stopPropagation());
-      document.addEventListener('click', (e) => {
-        if (bookPicker && !bookPicker.contains(e.target)) closeBookPopover();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !bookPopover.hidden) closeBookPopover();
-      });
-    }
-    if (bookClose) bookClose.addEventListener('click', () => { closeBookPopover(); bookTrigger?.focus(); });
-    if (bookSearch) bookSearch.addEventListener('input', () => filterBookOptions(bookSearch.value));
-    if (bookList) {
-      bookList.querySelectorAll('[data-book]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const code = btn.dataset.book || 'all';
-          if (code === 'all') {
-            selectedBook = 'all';
-            selectedChapter = 0;
-            updateBookDisplay('all', 0);
-            closeBookPopover();
-            apply(true);
-          } else {
-            selectedBook = code;
-            selectedChapter = 0;
-            updateBookDisplay(selectedBook, 0);
-            renderBookChapters(selectedBook, 0);
-            apply(true);
-          }
-        });
-      });
-    }
-    if (bookClear) {
-      bookClear.addEventListener('click', (e) => {
-        e.stopPropagation();
-        selectedBook = 'all';
-        selectedChapter = 0;
-        updateBookDisplay('all', 0);
-        apply(true);
-      });
-    }
-
-    if (dateTrigger && datePopover) {
-      dateTrigger.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const opening = datePopover.hidden || !datePopover.classList.contains('is-open');
-        if (opening) {
-          const idx = await getLiveSearchIndex();
-          syncSectionMinJYear(idx);
-          renderDatePopover();
-          openAnimated(datePopover);
-          dateTrigger.setAttribute('aria-expanded', 'true');
-        } else {
-          closeDatePopover();
-        }
-      });
-      datePopover.addEventListener('click', (e) => e.stopPropagation());
-      document.addEventListener('click', (e) => {
-        if (datePicker && !datePicker.contains(e.target)) closeDatePopover();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !datePopover.hidden) closeDatePopover();
-      });
-    }
-    if (dateClear) {
-      dateClear.addEventListener('click', (e) => {
-        e.stopPropagation();
-        drpActiveEndpoint = 'from';
-        dateCompare = 'none';
-        showCompareResults = false;
-        setDateRange('', '', 'allTime');
-        apply(true);
-      });
-    }
-
     resetBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (qInput) qInput.value = '';
-        if (typeSel) { typeSel.value = ''; typeSel.dispatchEvent(new Event('change', { bubbles: false })); }
-        if (catSel) { catSel.value = ''; catSel.dispatchEvent(new Event('change', { bubbles: false })); }
-        if (sortSel) { sortSel.value = sortSel.options?.[0]?.value || 'relevance'; sortSel.dispatchEvent(new Event('change', { bubbles: false })); }
-        selectedBook = 'all';
-        selectedChapter = 0;
-        updateBookDisplay('all', 0);
-        syncBookPickerVisibility(typeSel ? typeSel.value : '');
-        drpActiveEndpoint = 'from';
-        dateCompare = 'none';
-        showCompareResults = false;
-        setDateRange('', '', 'allTime');
-        closeDatePopover();
+      btn.addEventListener("click", () => {
+        if (qInput) qInput.value = "";
+        if (typeSel) { typeSel.value = ""; typeSel.dispatchEvent(new Event("change", { bubbles: false })); }
+        if (catSel) { catSel.value = ""; catSel.dispatchEvent(new Event("change", { bubbles: false })); }
+        if (sortSel) { sortSel.value = sortSel.options?.[0]?.value || "relevance"; sortSel.dispatchEvent(new Event("change", { bubbles: false })); }
+        bookPickerApi.setState({ book: "all", chapter: 0 });
+        syncBookPickerVisibility(typeSel ? typeSel.value : "");
+        drpApi.reset();
         apply(true);
       });
     });
 
-    updateDateTrigger();
-    window.addEventListener('bibleTranslationChanged', () => {
-      updateBookDisplay(selectedBook, selectedChapter);
-      if (bookPopover && !bookPopover.hidden) renderBookChapters(selectedBook, selectedChapter);
+    window.addEventListener("bibleTranslationChanged", () => {
+      bookPickerApi.refreshTranslations();
     });
   }
 
