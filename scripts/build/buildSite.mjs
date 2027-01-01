@@ -2172,7 +2172,7 @@ export function buildStaticSite(options = {}) {
       </nav>
       <div class="dev-portal-tabs" role="navigation" aria-label="پورتال توسعه‌دهندگان">
         <div class="dev-portal-tab-group">
-          <a class="dev-portal-tab${activeKey === 'api' ? ' is-active' : ''}" href="${withBase(basePath, '/api/')}"${activeKey === 'api' ? ' aria-current="page"' : ''}>${renderIcon('plugZap', 15)} <bdi dir="ltr">API v1</bdi></a>
+          <a class="dev-portal-tab${activeKey === 'api' ? ' is-active' : ''}" href="${withBase(basePath, '/api/')}"${activeKey === 'api' ? ' aria-current="page"' : ''}>${renderIcon('plugZap', 15)} <bdi dir="ltr">API</bdi></a>
           <a class="dev-portal-tab${activeKey === 'mcp' ? ' is-active' : ''}" href="${withBase(basePath, '/mcp/')}"${activeKey === 'mcp' ? ' aria-current="page"' : ''}>${renderIcon('mcp', 15)} <bdi dir="ltr">MCP</bdi></a>
           <a class="dev-portal-tab${activeKey === 'docs' ? ' is-active' : ''}" href="${withBase(basePath, '/docs/')}"${activeKey === 'docs' ? ' aria-current="page"' : ''}>${renderIcon('library', 15)} <bdi dir="ltr">Docs</bdi></a>
         </div>
@@ -2186,7 +2186,7 @@ export function buildStaticSite(options = {}) {
     const apiPageBody = `
       <section class="section">
         <div class="container">
-          ${renderDevPortalNav('api', 'API v1')}
+          ${renderDevPortalNav('api', 'API')}
           <div class="section-header">
             <div>
               <span class="badge"><bdi dir="ltr">REST JSON API · v${escapeHtml(apiVersion)}</bdi></span>
@@ -2338,7 +2338,7 @@ export function buildStaticSite(options = {}) {
           ${renderMultiLangExplorer({
             title: 'نمونه‌کدهای فراخوانی API به ۱۴ زبان برنامه‌نویسی',
             subtitle: 'زبان مورد نظر را انتخاب کنید و کد آماده را کپی نمایید',
-            copyLabel: 'کپی کد',
+            copyLabel: 'کپی',
             copyMsg: 'کد نمونه در حافظه کپی شد.',
             copyErr: 'کپی کد انجام نشد.',
             examples: buildMultiLangExamples('https://joycemeyer-fa.github.io'),
@@ -2543,7 +2543,7 @@ export function buildStaticSite(options = {}) {
           </div>
         </div>
         <div class="code-block-wrap" dir="ltr">
-          <button type="button" class="code-copy-btn" data-copy-shortlink="${escapeHtml(copyText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد." aria-label="کپی کد" title="کپی کد">${renderIcon('copy', 15)}</button>
+          <button type="button" class="code-copy-btn" data-copy-shortlink="${escapeHtml(copyText)}" data-copy-message="تنظیمات در حافظه کپی شد." data-copy-error="کپی تنظیمات انجام نشد." aria-label="کپی" title="کپی">${renderIcon('copy', 15)}</button>
           <pre class="api-output-pre" dir="ltr"><code>${highlightCode(codeText, lang)}</code></pre>
         </div>
       </div>
@@ -2798,7 +2798,7 @@ export function buildStaticSite(options = {}) {
               ${renderMultiLangExplorer({
                 title: '۳. نمونه‌کدها به ۱۴ زبان برنامه‌نویسی (وب، موبایل iOS/Android و دسکتاپ)',
                 subtitle: 'زبان مورد نظر را انتخاب کنید و کد آماده را با یک کلیک کپی نمایید',
-                copyLabel: 'کپی کد',
+                copyLabel: 'کپی',
                 copyMsg: 'کد نمونه در حافظه کپی شد.',
                 copyErr: 'کپی کد انجام نشد.',
                 examples: docExamples,

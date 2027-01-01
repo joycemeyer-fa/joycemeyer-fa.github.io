@@ -2859,7 +2859,7 @@
   function initButtonPressEffects() {
     if (prefersReducedMotion()) return;
     const BTN_SELECTOR =
-      '.btn, .icon-btn, .page-link, .custom-select-trigger, .drp-trigger, .drp-preset-btn, .drp-day, .book-chapter-btn, .code-copy-btn, .dev-portal-tab, .code-tab';
+      'button, a.btn, .icon-btn, .page-link, .dev-portal-tab, .code-tab, .translation-card, .share-btn';
     document.addEventListener(
       'pointerdown',
       (e) => {
