@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `5647a49` – Merge pull request #347 from joycemeyer-fa/feat/cookie-theme-animations
+- `a8b5a29` – Add bottom-to-top cookie banner animation and circular wave theme toggle
+- `56ea3b7` – chore(audit): update quarterly LanguageTool cache [skip ci]
 - `f83c401` – Merge pull request #346 from joycemeyer-fa/feat/smooth-ui-animations
 - `7ce0635` – Add centralized smooth open/close UI animations for modals, popovers, dropdowns, filter panels, and drawer
 - `67571d3` – Merge pull request #345 from joycemeyer-fa/docs/readme-book-dropdown-empty-state
