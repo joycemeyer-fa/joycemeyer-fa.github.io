@@ -123,7 +123,9 @@ All engineering, architecture, database, copyright, testing, and deployment docs
 | [`mcp/README.md`](./mcp/README.md) | Standalone 9-tool MCP server (`stdio`, Vercel, Cloudflare Workers &amp; Cloud PaaS) |
 | [`mcp/CHANGELOG.md`](./mcp/CHANGELOG.md) | Standalone MCP server release/commit history |
 | [`.agent/ops/AUTOMATION.md`](./.agent/ops/AUTOMATION.md) | Sync pipeline &amp; GitHub Actions workflows |
-| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`21/21` site + `4/4` MCP) &amp; manual QA guide |
+| [`.agent/ops/TESTING.md`](./.agent/ops/TESTING.md) | Automated (`22/22` site + `4/4` MCP) &amp; manual QA guide |
 | [`.agent/ops/DEPLOYMENT.md`](./.agent/ops/DEPLOYMENT.md) | GitHub Pages &amp; standalone MCP cloud deployment |
+| [`.agent/rules/bible-votd-and-tooltip-standards.md`](./.agent/rules/bible-votd-and-tooltip-standards.md) | Bible VOTD, default translation (`PCB`) &amp; tooltip standards |
 | [`.agent/rules/content-locale-and-autocorrect.md`](./.agent/rules/content-locale-and-autocorrect.md) | Persian locale &amp; autocorrect rules |
 | [`.agent/rules/security-and-code-quality.md`](./.agent/rules/security-and-code-quality.md) | Security, privacy &amp; code quality rules |
+| [`.agent/rules/theme-and-ui-animations.md`](./.agent/rules/theme-and-ui-animations.md) | Light/Dark/Reading modes &amp; Lordicon-style UI animations |
