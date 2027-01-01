@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `41943fc` – Merge pull request #335 from joycemeyer-fa/fix/tooltips-votd-default-pcb
+- `6e42539` – Fix tooltip clipping, daily verse date/cache logic, and set PCB default
 - `3c54cce` – Merge pull request #333 from joycemeyer-fa/fix/book-tr-btn-center
 - `f9582d1` – Center text inside .book-tr-btn translation pills
 - `1c17409` – Merge pull request #331 from joycemeyer-fa/fix/book-popover-translation-click
