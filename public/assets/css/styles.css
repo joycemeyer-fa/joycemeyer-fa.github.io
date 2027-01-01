@@ -4777,84 +4777,129 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   transform: translateY(0) scale(1);
 }
 
-.btn-icon-reset.is-open:hover {
-  transform: scale(1.05);
-}
-
-.btn-icon-reset.is-open:active {
-  transform: scale(0.94);
-}
-
-.btn-icon-reset svg {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.btn-icon-reset:hover svg {
-  transform: rotate(-10deg) scale(1.08);
-}
-
 .btn-icon-reset[hidden] {
   display: none;
 }
 
-/* Universal tactile button feedback (Desktop, Tablet & Mobile) */
-button:not(:disabled),
-a.btn:not([aria-disabled='true']),
-.icon-btn,
-.page-link,
-.dev-portal-tab,
-.code-tab,
-.translation-card,
-.share-btn {
-  transition:
-    transform 0.24s var(--ui-anim-spring),
-    background-color 0.22s var(--ui-anim-ease),
-    border-color 0.22s var(--ui-anim-ease),
-    color 0.22s var(--ui-anim-ease),
-    box-shadow 0.22s var(--ui-anim-ease);
+/* Lordicon-inspired icon-only animations (buttons themselves stay still) */
+@keyframes lordiconPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  75% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+@keyframes lordiconWiggle {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.14); }
+  55% { transform: rotate(12deg) scale(1.12); }
+  80% { transform: rotate(-6deg) scale(1.04); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes lordiconSearch {
+  0% { transform: rotate(0deg) scale(1); }
+  35% { transform: rotate(-12deg) scale(1.18); }
+  70% { transform: rotate(6deg) scale(1.08); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes lordiconLaunch {
+  0% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(-2.5px, -2.5px) scale(1.14); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes lordiconDrop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(3px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes lordiconSpinPop {
+  0% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(35deg) scale(1.18); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+button svg,
+a.btn svg,
+.icon-btn svg,
+.page-link svg,
+.dev-portal-tab svg,
+.code-tab svg,
+.share-btn svg {
+  transform-origin: center;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  button:not(:disabled):hover,
-  a.btn:not([aria-disabled='true']):hover,
-  .icon-btn:hover:not(:disabled):not([aria-disabled='true']),
-  .page-link:hover:not(:disabled):not([aria-current='page']),
-  .dev-portal-tab:hover,
-  .code-tab:hover,
-  .translation-card:hover,
-  .share-btn:hover {
-    transform: translateY(-1.5px);
+  button:not(:disabled):hover svg,
+  a.btn:not([aria-disabled='true']):hover svg,
+  .icon-btn:not(:disabled):hover svg,
+  .page-link:not(:disabled):hover svg,
+  .dev-portal-tab:hover svg,
+  .code-tab:hover svg,
+  .share-btn:hover svg {
+    animation: lordiconPop 420ms var(--ui-anim-ease);
+  }
+
+  .btn-icon-reset:hover svg,
+  [data-section-reset]:hover svg,
+  [data-bible-reset]:hover svg {
+    animation: lordiconWiggle 440ms var(--ui-anim-ease);
+  }
+
+  [type='submit']:hover svg,
+  a[href*='/search/']:hover svg {
+    animation: lordiconSearch 440ms var(--ui-anim-ease);
+  }
+
+  [target='_blank']:hover svg,
+  .btn:hover .ui-icon-external {
+    animation: lordiconLaunch 420ms var(--ui-anim-ease);
+  }
+
+  [data-qr-download]:hover svg,
+  .btn:hover .ui-icon-download {
+    animation: lordiconDrop 420ms var(--ui-anim-ease);
+  }
+
+  #theme-toggle-btn:hover svg {
+    animation: lordiconSpinPop 440ms var(--ui-anim-ease);
   }
 }
 
-button:not(:disabled):active,
-button.is-pressed:not(:disabled),
-a.btn:not([aria-disabled='true']):active,
-a.btn.is-pressed:not([aria-disabled='true']),
-.icon-btn:active:not(:disabled):not([aria-disabled='true']),
-.icon-btn.is-pressed:not(:disabled):not([aria-disabled='true']),
-.page-link:active:not(:disabled),
-.page-link.is-pressed:not(:disabled),
-.dev-portal-tab:active,
-.dev-portal-tab.is-pressed,
-.code-tab:active,
-.code-tab.is-pressed,
-.translation-card:active,
-.translation-card.is-pressed,
-.share-btn:active,
-.share-btn.is-pressed {
-  transform: translateY(0) scale(0.95);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 22%, transparent);
+button.is-pressed:not(:disabled) svg,
+a.btn.is-pressed:not([aria-disabled='true']) svg,
+.icon-btn.is-pressed:not(:disabled) svg,
+.page-link.is-pressed:not(:disabled) svg,
+.dev-portal-tab.is-pressed svg,
+.code-tab.is-pressed svg,
+.share-btn.is-pressed svg {
+  animation: lordiconPop 420ms var(--ui-anim-ease);
 }
 
-button.is-pressed svg,
-a.btn.is-pressed svg,
-.icon-btn.is-pressed svg {
-  transform: scale(0.9);
+.btn-icon-reset.is-pressed svg,
+[data-section-reset].is-pressed svg,
+[data-bible-reset].is-pressed svg {
+  animation: lordiconWiggle 440ms var(--ui-anim-ease);
+}
+
+[type='submit'].is-pressed svg,
+a[href*='/search/'].is-pressed svg {
+  animation: lordiconSearch 440ms var(--ui-anim-ease);
+}
+
+[target='_blank'].is-pressed svg {
+  animation: lordiconLaunch 420ms var(--ui-anim-ease);
+}
+
+[data-qr-download].is-pressed svg {
+  animation: lordiconDrop 420ms var(--ui-anim-ease);
 }
 
 #theme-toggle-btn.is-pressed svg {
-  transform: rotate(45deg) scale(0.9);
+  animation: lordiconSpinPop 440ms var(--ui-anim-ease);
 }
 
 /* Smooth tab & below-tab content entrance animation */
