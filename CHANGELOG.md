@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `eec36ef` – Merge pull request #380 from joycemeyer-fa/fix/fa-bible-section-drpapi
+- `aa461c3` – Fix swapped drpApi.resolveCompareRange and drpApi.formatShortRange calls in Bible/Section filters
 - `385752d` – Merge pull request #379 from joycemeyer-fa/fix/search-live-filter-scope
 - `2aacf15` – Fix live search dropdown filter scope, stray drpApi call, and viewJYear reference
 - `aa45f9e` – Merge pull request #378 from joycemeyer-fa/fix/live-search-and-search-drp-years
