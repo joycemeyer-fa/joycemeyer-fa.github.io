@@ -2202,7 +2202,7 @@
     const todayJ = isoToJ(todayIso);
     const contentDates = new Set(cards.map((c) => (c.dataset.date || '').slice(0, 10)).filter(Boolean));
     const jYears = Array.from(contentDates).map((d) => isoToJ(d)?.y).filter(Boolean);
-    const minJYear = Math.min(...jYears, todayJ.y - 3);
+    let minJYear = jYears.length ? Math.min(...jYears) : todayJ.y;
     let viewJYear = todayJ.y;
     let viewJMonth = todayJ.m;
 
@@ -2549,6 +2549,21 @@
         });
         return list;
       };
+
+      const undatedVisible = filterCardsForRange('', '');
+      contentDates.clear();
+      const matchedYears = [];
+      undatedVisible.forEach((c) => {
+        const d = (c.dataset.date || '').slice(0, 10);
+        if (d) {
+          contentDates.add(d);
+          const jy = isoToJ(d)?.y;
+          if (jy && jy >= 1380 && jy <= todayJ.y) matchedYears.push(jy);
+        }
+      });
+      minJYear = matchedYears.length ? Math.min(...matchedYears) : todayJ.y;
+      if (viewJYear < minJYear) viewJYear = minJYear;
+      if (datePopover && !datePopover.hidden) renderDatePopover();
 
       const primaryVisible = filterCardsForRange(dateFrom, dateTo);
       const compRange = resolveCompareRange(dateFrom, dateTo, dateCompare);
