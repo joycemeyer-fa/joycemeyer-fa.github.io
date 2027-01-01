@@ -15,7 +15,7 @@
    - Translation name, publisher, and official copyright attribution
    - Direct deep link to `https://www.bible.com/fa/bible/{versionId}/{USFM_BOOK}.{CHAPTER}.{VERSE}`
    - Related devotionals/videos referencing the same passage
-3. **Default Translation Selection:** `NMV` is pre-selected in the Translation Selector card UI as the preferred Persian translation for Bible.com links; user preference is persisted in `localStorage` under the `functional` cookie category.
+3. **Default Translation Selection:** `PCB` is pre-selected in the Translation Selector card UI as the default Persian translation for Bible.com links (synchronized globally across `/bible/`, Bible Modal, book popovers, tags, and Verse of the Day); user preference is persisted in `localStorage` under the `functional` cookie category.
 
 ---
 
