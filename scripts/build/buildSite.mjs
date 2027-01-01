@@ -249,7 +249,7 @@ export function buildStaticSite(options = {}) {
     const todayHighlight =
       dailyHighlights.find((h) => h.date === todayIso) || dailyHighlights[dailyHighlights.length - 1] || null;
     const todayVerse =
-      dailyVerses.find((v) => v.date === todayIso) || dailyVerses[dailyVerses.length - 1] || null;
+      dailyVerses.find((v) => v.date === todayIso) || null;
 
     // Export static JSON bundles
     writeFileEnsuringDir(
@@ -425,32 +425,27 @@ export function buildStaticSite(options = {}) {
                 : ''
             }
 
-            ${
-              todayVerse
-                ? `
-              <article id="daily-verse-card" class="daily-card daily-card-accent" data-date="${escapeHtml(todayVerse.date)}">
+              <article id="daily-verse-card" class="daily-card daily-card-accent" data-date="${todayVerse ? escapeHtml(todayVerse.date) : ''}">
                 <div class="card-meta">
                   <span class="badge badge-accent">آیه روز</span>
                   <span data-active-translation-label>${escapeHtml(defaultTranslation.name_fa)} (<bdi dir="ltr">${escapeHtml(defaultTranslation.code)}</bdi>)</span>
                 </div>
-                <h2 data-verse-display style="margin:0;font-size:1.35rem;color:var(--brand-accent);">${escapeHtml(todayVerse.displayFa)}</h2>
+                <h2 data-verse-display style="margin:0;font-size:1.35rem;color:var(--brand-accent);">${todayVerse ? escapeHtml(todayVerse.displayFa) : 'در حال حاضر در دسترس نیست'}</h2>
                 <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
                   به احترام حق نشر ترجمه‌های فارسی، متن کامل آیه از طریق لینک رسمی Bible.com قابل مطالعه است.
                 </p>
                 <div class="verse-actions" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:auto;">
                   <button type="button" class="btn btn-primary btn-sm"
-                    data-open-bible-modal
-                    data-ref-display="${escapeHtml(todayVerse.displayFa)}"
-                    data-ref-path="${escapeHtml(todayVerse.bibleComPath)}">${renderIcon('bible', 15)} باز کردن در پنجره کتاب مقدس</button>
+                    ${todayVerse ? '' : 'hidden '}data-open-bible-modal
+                    data-default-ref-display="${todayVerse ? escapeHtml(todayVerse.displayFa) : ''}"
+                    data-ref-display="${todayVerse ? escapeHtml(todayVerse.displayFa) : ''}"
+                    data-ref-path="${todayVerse ? escapeHtml(todayVerse.bibleComPath) : ''}">${renderIcon('bible', 15)} باز کردن در پنجره کتاب مقدس</button>
                   <a class="btn btn-secondary btn-sm"
-                    data-bible-path="${escapeHtml(todayVerse.bibleComPath)}"
-                    href="https://www.bible.com/fa/bible/${escapeHtml(defaultTranslation.youversion_version_id)}/${escapeHtml(todayVerse.bibleComPath)}"
+                    ${todayVerse ? '' : 'hidden '}data-bible-path="${todayVerse ? escapeHtml(todayVerse.bibleComPath) : ''}"
+                    href="${todayVerse ? `https://www.bible.com/fa/bible/${escapeHtml(defaultTranslation.youversion_version_id)}/${escapeHtml(todayVerse.bibleComPath)}` : '#'}"
                     target="_blank" rel="noopener noreferrer">${renderIcon('external', 14)} مطالعه در Bible.com</a>
                 </div>
               </article>
-            `
-                : ''
-            }
           </div>
         </div>
       </section>

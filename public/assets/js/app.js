@@ -399,42 +399,46 @@
      Bible Translations & Selector Persistence
      -------------------------------------------------------------------------- */
 
+  const DEFAULT_TRANSLATION_CODE = 'PCB';
+
   /** Fetches and caches supported Persian Bible translation metadata and license status JSON. */
   async function loadBibleTranslations() {
     if (bibleTranslationsCache) return bibleTranslationsCache;
     try {
-      const res = await fetch(`${BASE_PATH}/data/bible-translations.json`);
+      const res = await fetch(`${BASE_PATH}/data/bible-translations.json`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Failed to load bible-translations.json');
       bibleTranslationsCache = await res.json();
     } catch {
       bibleTranslationsCache = [
         {
-          code: 'NMV',
-          name_fa: 'هزارۀ نو',
-          publisher: 'Elam Ministries',
-          youversion_version_id: '118',
-          status: 'permission_required',
+          code: 'PCB',
+          name_fa: 'کتاب مقدس، ترجمۀ معاصر',
+          publisher: 'Biblica',
+          youversion_version_id: '1619',
+          status: 'under_review',
           allow_full_text_display: 0,
           required_copyright_text:
-            'Scripture quotations are from The New Millennium Version, copyright © 2014 by Elam Ministries.',
+            'Biblica® Open Persian Contemporary Bible™, Copyright © 1995, 2005, 2018, 2022 by Biblica, Inc. Licensed under CC BY-SA 4.0.',
           copyright_text_fa:
-            'ترجمۀ هزارۀ نو (NMV)، © ۲۰۱۴ Elam Ministries. در حال حاضر با ارجاع و لینک مستقیم به Bible.com.',
+            'کتاب مقدس، ترجمۀ معاصر رایگان Biblica® (PCB). © ۱۹۹۵، ۲۰۰۵، ۲۰۱۸، ۲۰۲۲ توسط Biblica, Inc. تحت بررسی نهایی مجوز؛ در حال حاضر با ارجاع و لینک مستقیم به Bible.com.',
         },
       ];
     }
     return bibleTranslationsCache;
   }
 
-  /** Returns the user's preferred Bible translation code (defaults to NMV). */
+  /** Returns the user's preferred Bible translation code (defaults to PCB). */
   function getSelectedTranslationCode() {
-    return safeStorageGet(BIBLE_PREF_KEY) || 'NMV';
+    return safeStorageGet(BIBLE_PREF_KEY) || DEFAULT_TRANSLATION_CODE;
   }
 
   /** Saves the preferred Bible translation code, highlights active cards, and updates Bible.com links. */
-  function setSelectedTranslationCode(code) {
-    const consent = getConsent();
-    if (!consent || consent.functional) {
-      safeStorageSet(BIBLE_PREF_KEY, code);
+  function setSelectedTranslationCode(code, { persist = true } = {}) {
+    if (persist) {
+      const consent = getConsent();
+      if (!consent || consent.functional) {
+        safeStorageSet(BIBLE_PREF_KEY, code);
+      }
     }
     document.querySelectorAll('[data-translation-code]').forEach((card) => {
       const active = card.dataset.translationCode === code;
@@ -511,6 +515,15 @@
     },
   };
 
+  function formatRefDisplayForTranslation(refPath, defaultDisplay, code) {
+    if (!defaultDisplay) return '';
+    const usfm = String(refPath || '').split('.')[0].toUpperCase();
+    const override = (TRANSLATION_BOOK_NAMES[code] || {})[usfm];
+    if (!override) return defaultDisplay;
+    const m = String(defaultDisplay).match(/^(.*?)(،\s*فصل\s+.*|\s+[\d۰-۹]+.*)$/);
+    return m ? `${override}${m[2]}` : defaultDisplay;
+  }
+
   /** Rewrites all dynamic Bible.com links and active translation labels on the page. */
   async function updateDynamicBibleLinks(code) {
     const overrides = TRANSLATION_BOOK_NAMES[code] || {};
@@ -531,6 +544,30 @@
         if (btn.dataset.bookLabel !== undefined) btn.dataset.bookLabel = nextName;
       }
     });
+    document.querySelectorAll('[data-open-bible-modal][data-ref-path]').forEach((btn) => {
+      if (!btn.dataset.defaultRefDisplay && btn.dataset.refDisplay) {
+        btn.dataset.defaultRefDisplay = btn.dataset.refDisplay;
+      }
+      const baseRef = btn.dataset.defaultRefDisplay || '';
+      const refPath = btn.dataset.refPath || '';
+      if (!baseRef || !refPath) return;
+      const formatted = formatRefDisplayForTranslation(refPath, baseRef, code);
+      btn.dataset.refDisplay = formatted;
+      if (btn.classList.contains('bible-ref-chip')) {
+        const svg = btn.querySelector('svg');
+        btn.textContent = '';
+        if (svg) btn.appendChild(svg);
+        btn.append(` ${formatted}`);
+      }
+    });
+    const verseCard = document.getElementById('daily-verse-card');
+    if (verseCard && verseCard.dataset.date) {
+      const modalBtn = verseCard.querySelector('[data-open-bible-modal]');
+      const refEl = verseCard.querySelector('[data-verse-display]');
+      if (modalBtn && refEl && modalBtn.dataset.refDisplay) {
+        refEl.textContent = modalBtn.dataset.refDisplay;
+      }
+    }
     const bookFilterInput = document.querySelector('[data-bible-book-filter]');
     if (bookFilterInput && bookFilterInput.value) {
       bookFilterInput.dispatchEvent(new Event('input', { bubbles: false }));
@@ -554,13 +591,19 @@
   /** Initializes click handlers and persisted state for Bible translation selector cards. */
   function initTranslationSelectors() {
     const initial = getSelectedTranslationCode();
-    setSelectedTranslationCode(initial);
+    setSelectedTranslationCode(initial, { persist: false });
 
     document.addEventListener('click', (e) => {
       const card = e.target.closest('[data-translation-code]');
       if (!card) return;
       setSelectedTranslationCode(card.dataset.translationCode);
     }, true);
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === BIBLE_PREF_KEY) {
+        setSelectedTranslationCode(e.newValue || DEFAULT_TRANSLATION_CODE, { persist: false });
+      }
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -926,12 +969,13 @@
       const bibleBtn = e.target.closest('[data-open-bible-modal]');
       if (bibleBtn) {
         e.preventDefault();
-        const refDisplay = bibleBtn.dataset.refDisplay || '';
         const refPath = bibleBtn.dataset.refPath || '';
+        const defaultRefDisplay = bibleBtn.dataset.defaultRefDisplay || bibleBtn.dataset.refDisplay || '';
         const translations = await loadBibleTranslations();
 
         const renderBibleModalBody = (selectedCode) => {
           const active = translations.find((t) => t.code === selectedCode) || translations[0];
+          const refDisplay = formatRefDisplayForTranslation(refPath, defaultRefDisplay, active.code);
           const bibleUrl = `https://www.bible.com/fa/bible/${active.youversion_version_id}/${refPath}`;
           const cards = translations
             .map(
@@ -948,6 +992,7 @@
             .join('');
 
           return {
+            title: `آیه کتاب مقدس: ${refDisplay}`,
             body: `
               <div>
                 <p style="margin:0 0 0.6rem;font-weight:700;">انتخاب ترجمه فارسی کتاب مقدس:</p>
@@ -977,6 +1022,7 @@
               const code = btn.dataset.modalTranslation;
               setSelectedTranslationCode(code);
               const next = renderBibleModalBody(code);
+              titleEl.textContent = next.title;
               bodyEl.innerHTML = next.body;
               footerEl.innerHTML = next.footer;
               attachHandlers(bodyEl);
@@ -985,7 +1031,7 @@
         };
 
         openModal({
-          title: `آیه کتاب مقدس: ${refDisplay}`,
+          title: initialContent.title,
           bodyHtml: initialContent.body,
           footerHtml: initialContent.footer,
           onMount: attachHandlers,
@@ -1036,31 +1082,55 @@
     }
 
     if (verseCard && verseCard.dataset.date !== todayIso) {
+      let match = null;
       try {
         const res = await fetch(`${BASE_PATH}/data/daily-verses.json`, { cache: 'no-store' });
         if (res.ok) {
           const items = await res.json();
-          const match = items.find((i) => i.date === todayIso);
-          if (match) {
-            const refEl = verseCard.querySelector('[data-verse-display]');
-            const modalBtn = verseCard.querySelector('[data-open-bible-modal]');
-            const linkEl = verseCard.querySelector('[data-bible-path]');
-            if (refEl) refEl.textContent = match.displayFa;
-            if (modalBtn) {
-              modalBtn.dataset.refDisplay = match.displayFa;
-              modalBtn.dataset.refPath = match.bibleComPath;
-            }
-            if (linkEl) {
-              linkEl.dataset.biblePath = match.bibleComPath;
-              updateDynamicBibleLinks(getSelectedTranslationCode());
-            }
-            verseCard.dataset.date = todayIso;
-          }
+          match = Array.isArray(items) ? items.find((i) => i.date === todayIso) || null : null;
         }
       } catch {
-        // Keep static fallback rendered at build time
+        // Handled below
+      }
+
+      const refEl = verseCard.querySelector('[data-verse-display]');
+      const modalBtn = verseCard.querySelector('[data-open-bible-modal]');
+      const linkEl = verseCard.querySelector('[data-bible-path]');
+      if (match) {
+        const activeCode = getSelectedTranslationCode();
+        const formatted = formatRefDisplayForTranslation(match.bibleComPath, match.displayFa, activeCode);
+        if (refEl) refEl.textContent = formatted;
+        if (modalBtn) {
+          modalBtn.hidden = false;
+          modalBtn.dataset.defaultRefDisplay = match.displayFa;
+          modalBtn.dataset.refDisplay = formatted;
+          modalBtn.dataset.refPath = match.bibleComPath;
+        }
+        if (linkEl) {
+          linkEl.hidden = false;
+          linkEl.dataset.biblePath = match.bibleComPath;
+          updateDynamicBibleLinks(activeCode);
+        }
+        verseCard.dataset.date = todayIso;
+      } else {
+        if (refEl) refEl.textContent = 'در حال حاضر در دسترس نیست';
+        if (modalBtn) modalBtn.hidden = true;
+        if (linkEl) linkEl.hidden = true;
+        verseCard.dataset.date = '';
       }
     }
+  }
+
+  let dailyRefreshTimer = null;
+  function initDailyAutoRefresh() {
+    syncDailyCardsForTimezone();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncDailyCardsForTimezone();
+      }
+    });
+    if (dailyRefreshTimer) clearInterval(dailyRefreshTimer);
+    dailyRefreshTimer = setInterval(syncDailyCardsForTimezone, 60_000);
   }
 
   /** Initializes the top reading progress bar and floating back-to-top button. */
@@ -3513,7 +3583,7 @@
     initBibleBookContentFilter();
     initSectionFilter();
     initShortLinkSharing();
-    syncDailyCardsForTimezone();
+    initDailyAutoRefresh();
     syncLiveStats();
     initCodeTabs();
     initCustomSelects();

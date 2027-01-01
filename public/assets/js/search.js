@@ -1049,6 +1049,7 @@
     syncBookPickerVisibility(currentState.type);
     window.addEventListener('bibleTranslationChanged', () => {
       updateBookDisplay(currentState.book, currentState.chapter);
+      if (bookPopover && !bookPopover.hidden) renderBookChapters(currentState.book, currentState.chapter);
     });
     runSearch(currentState);
 

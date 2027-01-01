@@ -20,6 +20,7 @@ import {
 import {
   updateDailyHighlights,
   updateDailyBibleVerses,
+  isAcceptableVotdDate,
 } from '../scripts/sync/dailySelector.mjs';
 import { buildStaticSite } from '../scripts/build/buildSite.mjs';
 import { isSafeInternalPath, generateShortCode } from '../scripts/build/shortLinks.mjs';
@@ -275,4 +276,32 @@ test('ShortLink security and deterministic Base62 generation', () => {
   const c2 = generateShortCode('content:video:abc', new Set());
   assert.equal(c1, c2);
   assert.equal(c1.length, 5);
+});
+
+test('Default translation is PCB and daily verse never falls back to yesterday or random verse', () => {
+  assert.equal(isAcceptableVotdDate(null, '2027-01-01'), false);
+  assert.equal(isAcceptableVotdDate('2026-12-31', '2027-01-01'), false);
+  assert.equal(isAcceptableVotdDate('2027-01-01', '2027-01-01'), true);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jm-fa-votd-test-'));
+  const dbPath = path.join(tmpDir, 'test.sqlite');
+  const distDir = path.join(tmpDir, 'dist');
+  const db = openDatabase(dbPath);
+  try {
+    runMigrations(db);
+    const defaultRow = db.prepare('SELECT code FROM bible_translations WHERE is_default = 1').get();
+    assert.equal(defaultRow?.code, 'PCB');
+
+    updateDailyBibleVerses(db, 'Asia/Tehran', new Date('2099-12-31T12:00:00Z'));
+    const futureRow = db.prepare('SELECT * FROM daily_bible_verses WHERE verse_date = ?').get('2099-12-31');
+    assert.equal(futureRow, undefined);
+
+    db.prepare('DELETE FROM daily_bible_verses').run();
+    buildStaticSite({ dbPath, distDir, basePath: '' });
+    const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    assert.match(indexHtml, /id="daily-verse-card"[^>]*data-date=""/);
+  } finally {
+    db.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

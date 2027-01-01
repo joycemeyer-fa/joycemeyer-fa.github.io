@@ -7,7 +7,7 @@
     "rightsHolder": "Elam Ministries",
     "youversionVersionId": "118",
     "bibleComUrl": "https://www.bible.com/fa/versions/118-nmv",
-    "isDefault": true,
+    "isDefault": false,
     "isActive": true,
     "permission": {
       "licenseType": "Proprietary — Written Permission Required",
@@ -27,7 +27,7 @@
     "rightsHolder": "Biblica, Inc.",
     "youversionVersionId": "1619",
     "bibleComUrl": "https://www.bible.com/fa/versions/1619-pcb",
-    "isDefault": false,
+    "isDefault": true,
     "isActive": true,
     "permission": {
       "licenseType": "CC BY-SA 4.0 (Open Persian Contemporary Bible)",
