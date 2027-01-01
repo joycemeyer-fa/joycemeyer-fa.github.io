@@ -4789,7 +4789,9 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 .drp-preset-btn,
 .drp-day,
 .book-chapter-btn,
-.code-copy-btn {
+.code-copy-btn,
+.dev-portal-tab,
+.code-tab {
   transition:
     transform 0.24s var(--ui-anim-spring),
     background-color 0.22s var(--ui-anim-ease),
@@ -4824,7 +4826,11 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 .book-chapter-btn:active:not(:disabled),
 .book-chapter-btn.is-pressed:not(:disabled),
 .code-copy-btn:active:not(:disabled),
-.code-copy-btn.is-pressed:not(:disabled) {
+.code-copy-btn.is-pressed:not(:disabled),
+.dev-portal-tab:active,
+.dev-portal-tab.is-pressed,
+.code-tab:active,
+.code-tab.is-pressed {
   transform: translateY(0) scale(0.95);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 22%, transparent);
 }
@@ -4884,6 +4890,42 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   transform: translateY(2px) scale(0.92);
 }
 
+/* Smooth tab & below-tab content entrance animation */
+@keyframes uiPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dev-portal-tab svg,
+.code-tab svg {
+  transition: transform 0.28s var(--ui-anim-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dev-portal-tab:hover svg,
+  .code-tab:hover svg {
+    transform: scale(1.1);
+  }
+}
+
+.dev-portal-tab.is-active svg,
+.code-tab.is-active svg {
+  transform: scale(1.06);
+}
+
+.code-panel:not([hidden]),
+.dev-portal-tabs + *,
+.docs-layout,
+.api-console {
+  animation: uiPanelEnter 320ms var(--ui-anim-ease) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .icon-btn,
@@ -4894,6 +4936,14 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   .drp-day,
   .book-chapter-btn,
   .code-copy-btn,
+  .dev-portal-tab,
+  .code-tab,
+  .dev-portal-tab svg,
+  .code-tab svg,
+  .code-panel:not([hidden]),
+  .dev-portal-tabs + *,
+  .docs-layout,
+  .api-console,
   .modal-backdrop,
   .modal-dialog,
   .cookie-banner,
