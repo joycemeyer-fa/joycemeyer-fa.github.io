@@ -288,6 +288,26 @@ async function fetchPeerVotdForDate(targetDateIso) {
   return null;
 }
 
+export function extractPrimaryVotdUsfmFromHtml(html) {
+  const firstLink = html.match(/\/(?:[a-z]{2}\/)?bible\/\d+\/([A-Z0-9]{3})\.(\d+)(?:\.(\d+(?:-\d+)?))?/i);
+  if (!firstLink) return null;
+  const bookCode = firstLink[1].toUpperCase();
+  const chapter = firstLink[2];
+  if (firstLink[3]) {
+    return `${bookCode}.${chapter}.${firstLink[3]}`;
+  }
+  const titleMatch = html.match(/<title>[^<]*?\b(\d+):(\d+(?:-\d+)?)\b[^<]*<\/title>/i);
+  if (titleMatch && titleMatch[1] === chapter) {
+    return `${bookCode}.${chapter}.${titleMatch[2]}`;
+  }
+  const nearLink = html.slice(Math.max(0, (firstLink.index || 0) - 600), (firstLink.index || 0) + 400);
+  const verseMatch = nearLink.match(new RegExp(`\\b${chapter}:(\\d+(?:-\\d+)?)\\b`));
+  if (verseMatch) {
+    return `${bookCode}.${chapter}.${verseMatch[1]}`;
+  }
+  return null;
+}
+
 async function fetchBibleComUsfm(todayIso) {
   try {
     const res = await fetch(`https://www.bible.com/verse-of-the-day?cb=${Date.now()}`, {
@@ -303,9 +323,9 @@ async function fetchBibleComUsfm(todayIso) {
     if (res.ok) {
       const html = await res.text();
       const pageDateIso = parseEnglishMonthDate(html);
-      const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (m && isAcceptableVotdDate(pageDateIso, todayIso)) {
-        return { usfmPath: m[1], pageDateIso };
+      const usfmPath = extractPrimaryVotdUsfmFromHtml(html);
+      if (usfmPath && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath, pageDateIso };
       }
     }
   } catch {
@@ -326,9 +346,9 @@ async function fetchBibleComUsfm(todayIso) {
     if (res.ok) {
       const html = await res.text();
       const pageDateIso = parseEnglishMonthDate(html);
-      const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (m && isAcceptableVotdDate(pageDateIso, todayIso)) {
-        return { usfmPath: m[1], pageDateIso };
+      const usfmPath = extractPrimaryVotdUsfmFromHtml(html);
+      if (usfmPath && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath, pageDateIso };
       }
     }
   } catch {
@@ -352,20 +372,19 @@ async function fetchBibleComUsfm(todayIso) {
       }
       const text = await res.text();
       const pageDateIso = parseEnglishMonthDate(text);
-      const direct = text.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (direct && isAcceptableVotdDate(pageDateIso, todayIso)) {
-        return { usfmPath: direct[1], pageDateIso };
-      }
-      const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)/);
-      if (!chapMatch) continue;
-      const [, bookCode, chapter] = chapMatch;
-      const verseMatch = text.match(new RegExp(`#\\s*Bible Verse of the Day[\\s\\S]{0,200}?\\b${chapter}:(\\d+)(?:-(\\d+))?`, 'i'));
-      if (!verseMatch) continue;
-      if (isAcceptableVotdDate(pageDateIso, todayIso)) {
-        return {
-          usfmPath: `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}${verseMatch[2] ? `-${verseMatch[2]}` : ''}`,
-          pageDateIso,
-        };
+      const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)(?:\.(\d+(?:-\d+)?))?/);
+      if (chapMatch && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        const [, bookCode, chapter, directVerse] = chapMatch;
+        if (directVerse) {
+          return { usfmPath: `${bookCode.toUpperCase()}.${chapter}.${directVerse}`, pageDateIso };
+        }
+        const verseMatch = text.match(new RegExp(`#\\s*Bible Verse of the Day[\\s\\S]{0,200}?\\b${chapter}:(\\d+(?:-\\d+)?)`, 'i'));
+        if (verseMatch) {
+          return {
+            usfmPath: `${bookCode.toUpperCase()}.${chapter}.${verseMatch[1]}`,
+            pageDateIso,
+          };
+        }
       }
     } catch {
       if (attempt === 0) await new Promise((r) => setTimeout(r, 2000));
@@ -386,9 +405,9 @@ async function fetchBibleComUsfm(todayIso) {
     if (res.ok) {
       const html = await res.text();
       const pageDateIso = parseGermanMonthDate(html) || parseEnglishMonthDate(html);
-      const m = html.match(/\/bible\/\d+\/([A-Z0-9]{3}\.\d+\.\d+(?:-\d+)?)/);
-      if (m && isAcceptableVotdDate(pageDateIso, todayIso)) {
-        return { usfmPath: m[1], pageDateIso };
+      const usfmPath = extractPrimaryVotdUsfmFromHtml(html);
+      if (usfmPath && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath, pageDateIso };
       }
     }
   } catch {
