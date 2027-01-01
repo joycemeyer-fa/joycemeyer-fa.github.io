@@ -3176,7 +3176,13 @@
     };
     const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const todayJalali = isoToJalali(todayIso);
-    const minJYear = todayJalali.y - 5;
+    let minJYear = todayJalali.y - 5;
+    function syncSectionMinJYear(index) {
+      const idxYears = (index || [])
+        .map((it) => isoToJalali(String(it.date || '').slice(0, 10))?.y)
+        .filter((y) => y && y >= 1380 && y <= todayJalali.y);
+      if (idxYears.length) minJYear = Math.min(minJYear, ...idxYears);
+    }
     let viewYear = todayJalali.y;
     let viewMonth = todayJalali.m;
 
@@ -3378,6 +3384,7 @@
       const yearSel = datePopover.querySelector('[data-drp-year]');
       if (monthSel) monthSel.addEventListener('change', () => { viewMonth = Number(monthSel.value); renderDatePopover(); });
       if (yearSel) yearSel.addEventListener('change', () => { viewYear = Number(yearSel.value); renderDatePopover(); });
+      if (typeof window.initCustomSelects === 'function') window.initCustomSelects(datePopover);
       datePopover.querySelectorAll('[data-drp-day]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const iso = btn.dataset.drpDay;
@@ -3789,10 +3796,12 @@
     }
 
     if (dateTrigger && datePopover) {
-      dateTrigger.addEventListener('click', (e) => {
+      dateTrigger.addEventListener('click', async (e) => {
         e.stopPropagation();
         const opening = datePopover.hidden || !datePopover.classList.contains('is-open');
         if (opening) {
+          const idx = await getLiveSearchIndex();
+          syncSectionMinJYear(idx);
           renderDatePopover();
           openAnimated(datePopover);
           dateTrigger.setAttribute('aria-expanded', 'true');
