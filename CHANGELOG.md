@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `1d17cfa` – Merge pull request #377 from joycemeyer-fa/docs/sync-filterkit-and-automation
+- `485ceff` – docs: document filterKit.js, scoped DRP years, and SHA-pinned workflows
 - `7953823` – Merge pull request #376 from joycemeyer-fa/feat/shared-filter-kit-component
 - `eab829b` – feat: extract reusable filterKit.js component library and refactor section filter
 - `a84e7ea` – Merge pull request #375 from joycemeyer-fa/fix/bible-and-search-drp-scoped-years
