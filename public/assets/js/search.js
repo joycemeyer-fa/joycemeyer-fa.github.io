@@ -779,7 +779,7 @@
         }
       }
       minJYear = matchedYears.length ? Math.min(...matchedYears) : todayJalali.y;
-      if (viewYear < minJYear) viewYear = minJYear;
+      if (viewJYear < minJYear) viewJYear = minJYear;
       if (drpPopover && !drpPopover.hidden) renderPopover();
 
       const primaryMatched = filterItems(state);

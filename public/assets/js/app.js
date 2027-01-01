@@ -1435,10 +1435,9 @@
         }
 
         const index = await getLiveSearchIndex();
-      drpApi.syncDates(getFilteredDatesForMeta(index));
         const bibleRoot = input.closest('[data-bible-filter-root]');
         const sectionRoot = input.closest('[data-section-filter-root]');
-        const searchForm = input.closest('#search-form');
+        const searchForm = input.closest('#global-search-form, #search-form');
         const bookUsfm = bibleRoot?.dataset.bookUsfm || '';
         const sectionScope = sectionRoot?.dataset.sectionScope || '';
         const matchesActiveFilters = (it, { typeFilter, bookFilter, chapterFilter, catFilter, fromFilter, toFilter, verseFilter, bookCode }) => {
@@ -1460,6 +1459,7 @@
           }
           if (catFilter && catFilter !== 'all' && !(it.categories || []).includes(catFilter)) return false;
           const d = (it.date || '').slice(0, 10);
+          if ((fromFilter || toFilter) && !d) return false;
           if (fromFilter && d < fromFilter) return false;
           if (toFilter && d > toFilter) return false;
           return true;
