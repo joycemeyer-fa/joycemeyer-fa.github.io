@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `413bde6` – Merge pull request #363 from joycemeyer-fa/docs/update-ui-animation-docs
+- `5441408` – docs: document Lordicon-style icon-only button animations and portal UI polish
 - `8cc2606` – Merge pull request #362 from joycemeyer-fa/feat/lordicon-icon-only-animations
 - `22b1f25` – Use Lordicon-style icon-only button animations without button box effects
 - `5764983` – Merge pull request #361 from joycemeyer-fa/fix/copy-btn-hover-jump-and-card-dropdown-zindex
