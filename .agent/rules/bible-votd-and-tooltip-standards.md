@@ -9,12 +9,13 @@ description: Rules for joycemeyer-fa.github.io enforcing default Bible translati
    - `initTranslationSelectors()` must initialize with `{ persist: false }` so `localStorage` is only written on explicit user selection.
    - `setSelectedTranslationCode()` and `updateDynamicBibleLinks()` must keep `/bible/`, the Bible modal (`[data-open-bible-modal]`), book popovers, `.bible-ref-chip` tags, `#daily-verse-card`, `search.js` (`bibleTranslationChanged`), and open tabs (`storage` event) synchronized.
 
-2. **Bible Verse of the Day (No Random or Yesterday Fallback)**:
+2. **Bible Verse of the Day (No Random, Stale, or Secondary-Card Fallback)**:
    - Never fall back to random verse pools or yesterday's verse (`dailyVerses[dailyVerses.length - 1]`).
-   - `extractPrimaryVotdUsfmFromHtml(html)` must always parse the **first** `/bible/<id>/<USFM>` hero link on Bible.com (combining chapter-only hrefs like `ISA.43` with the `<title>` verse range `43:18-19`) and never skip it to match a secondary/past verse card further down the page.
-   - `isAcceptableVotdDate(pageDateIso, todayIso)` in `scripts/sync/dailySelector.mjs` must require `Boolean(pageDateIso) && pageDateIso >= todayIso`.
+   - `extractPrimaryVotdUsfmFromHtml(html)` in `scripts/sync/dailySelector.mjs` must **always** parse the **first** `/bible/<id>/<USFM>` hero link on Bible.com. When the hero link is chapter-only (e.g., `/bible/111/ISA.43.NIV`), combine it with the chapter-matching verse range from `<title>` or the immediate hero card text (e.g., `43:18-19` → `ISA.43.18-19`) — **never** skip a chapter-only hero link to match a later/past verse card further down the page (such as `ROM.12.2`).
+   - `isAcceptableVotdDate(pageDateIso, todayIso)` in `scripts/sync/dailySelector.mjs` must require an explicitly parsed date (`Boolean(pageDateIso) && pageDateIso >= todayIso`); never store undated or past-date pages under `todayIso`.
    - In `scripts/build/buildSite.mjs`, `#daily-verse-card` `data-date` must use the actual `todayVerse.date` (or `""` when unavailable).
    - `syncDailyCardsForTimezone()` in `public/assets/js/app.js` must fetch `daily-verses.json` with `{ cache: 'no-store' }`, never display yesterday's verse on date mismatch, and refresh via `initDailyAutoRefresh()` (`visibilitychange` + 60s interval).
+   - Whenever modifying `dailySelector.mjs`, `buildSite.mjs`, or `votd_history.json`, keep regression tests in `tests/pipeline.test.mjs` for `extractPrimaryVotdUsfmFromHtml`, `isAcceptableVotdDate`, and `data-date=""`, and verify `votd_history.json`, SQLite (`runSync.mjs`), and `dist/data/daily-verses.json` match Bible.com's official verse for today.
 
 3. **Desktop-Only Centered CSS Tooltips (LTR & RTL)**:
    - Keep `[data-tooltip]` rules scoped to `@media (hover: hover) and (pointer: fine) and (min-width: 1025px)`.
