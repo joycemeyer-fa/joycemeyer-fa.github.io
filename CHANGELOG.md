@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `be798ae` – Merge pull request #358 from joycemeyer-fa/feat/button-icons-and-micro-animations
+- `2e3853b` – Add fitting icons to all buttons and tailored per-icon micro-animations
+- `6101fe2` – Merge pull request #357 from joycemeyer-fa/docs/update-design-system-and-ui-rules
+- `5fc8991` – Update DESIGN_SYSTEM.md and theme-and-ui-animations.md for Reading Mode and UI animations
 - `71fb67a` – Merge pull request #356 from joycemeyer-fa/feat/universal-button-press-animation
 - `bcf0eb9` – Add tactile button press and hover animations for Desktop, Tablet, and Mobile
 - `ebe8106` – Merge pull request #355 from joycemeyer-fa/fix/reset-button-default-sort-and-clear
