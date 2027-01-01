@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `20d092e` – Merge pull request #340 from joycemeyer-fa/docs/sync-readme-bible-spec
+- `4c48a5d` – Update README and BIBLE_AND_COPYRIGHT.md for PCB default and VOTD parser
 - `6a1e64a` – Merge pull request #339 from joycemeyer-fa/docs/strengthen-votd-agent-rules
 - `1e977f4` – Strengthen .agent rules for Bible.com VOTD parsing and regression tests
 - `99a3812` – Merge pull request #338 from joycemeyer-fa/fix/biblecom-primary-votd-parser
