@@ -666,7 +666,7 @@ export function buildStaticSite(options = {}) {
               }
               <div class="empty-state" data-section-empty hidden>
                 <p style="margin:0 0 0.75rem;">موردی با این فیلترها پیدا نشد.</p>
-                <button type="button" class="btn btn-secondary btn-sm" data-section-reset>پاک کردن فیلتر</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-section-reset>${renderIcon('trash', 14)} پاک کردن فیلتر</button>
               </div>
               <div data-section-pagination>${renderPagination(basePath, routeRoot, page, totalPages)}</div>
             </div>
@@ -956,7 +956,7 @@ export function buildStaticSite(options = {}) {
                 <h1 class="section-title">${escapeHtml(cat.name_fa)}</h1>
                 <p class="section-subtitle">${escapeHtml(cat.description_fa)} (${toPersianDigits(catItems.length)} محتوا)</p>
               </div>
-              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, `/search/?category=${cat.slug}`)}">فیلتر پیشرفته در جستجو</a>
+              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, `/search/?category=${cat.slug}`)}">${renderIcon('search', 14)} فیلتر پیشرفته در جستجو</a>
             </div>
             ${renderShareBar({ title: cat.name_fa, shortUrl: catShort.shortUrl })}
             <div class="cards-grid">
@@ -1099,7 +1099,7 @@ export function buildStaticSite(options = {}) {
                 <h1 class="section-title">کتاب ${escapeHtml(book.nameFa)}</h1>
                 <p class="section-subtitle">${toPersianDigits(book.chapters)} فصل · ${toPersianDigits(bookRefs.length)} ارجاع ثبت‌شده در تأملات و ویدیوها</p>
               </div>
-              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/bible/')}">بازگشت به فهرست کتاب‌ها</a>
+              <a class="btn btn-secondary btn-sm" href="${withBase(basePath, '/bible/')}">${renderIcon('arrowRight', 14)} بازگشت به فهرست کتاب‌ها</a>
             </div>
 
             <div style="margin-bottom:1.5rem;">
@@ -1282,7 +1282,7 @@ export function buildStaticSite(options = {}) {
                 </div>
                 <div class="empty-state" data-bible-empty hidden>
                   <p style="margin:0 0 0.75rem;">موردی با این فیلترها پیدا نشد.</p>
-                  <button type="button" class="btn btn-secondary btn-sm" data-bible-reset>پاک کردن فیلتر</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-bible-reset>${renderIcon('trash', 14)} پاک کردن فیلتر</button>
                 </div>
                 <nav class="pagination" data-bible-pagination aria-label="صفحه‌بندی"></nav>
               </div>
@@ -1777,7 +1777,7 @@ export function buildStaticSite(options = {}) {
             <li><strong>حافظه مرورگر (<bdi dir="ltr">localStorage</bdi>):</strong> وضعیت رضایت کوکی شما (ضروری) و در صورت موافقت با دسته «عملکردی»، حالت روشن/تاریک و ترجمه منتخب کتاب مقدس تنها در مرورگر خودتان ذخیره می‌شود.</li>
             <li><strong>لینک‌های <bdi dir="ltr">Bible.com</bdi>:</strong> ارجاعات کتاب مقدس به صورت لینک مستقیم هستند و پیش از کلیک شما هیچ داده‌ای به سرورهای خارجی ارسال نمی‌شود.</li>
           </ul>
-          <p style="margin-top:1.25rem;"><a class="btn btn-primary btn-sm" href="${withBase(basePath, '/cookies/')}">مدیریت و تغییر تنظیمات کوکی‌ها</a></p>
+          <p style="margin-top:1.25rem;"><a class="btn btn-primary btn-sm" href="${withBase(basePath, '/cookies/')}">${renderIcon('shield', 14)} مدیریت و تغییر تنظیمات کوکی‌ها</a></p>
         `,
       },
       {
@@ -1896,8 +1896,8 @@ export function buildStaticSite(options = {}) {
                 <h1 class="error-404-title">۴۰۴ - صفحه مورد نظر یافت نشد</h1>
                 <p class="error-404-desc">ممکن است آدرس تغییر کرده باشد یا صفحه حذف شده باشد.</p>
                 <div class="error-404-actions">
-                  <a class="btn btn-primary" href="${withBase(basePath, '/')}">بازگشت به صفحه اصلی</a>
-                  <a class="btn btn-secondary" href="${withBase(basePath, '/search/')}">جستجو در وب‌سایت</a>
+                  <a class="btn btn-primary" href="${withBase(basePath, '/')}">${renderIcon('home', 15)} بازگشت به صفحه اصلی</a>
+                  <a class="btn btn-secondary" href="${withBase(basePath, '/search/')}">${renderIcon('search', 15)} جستجو در وب‌سایت</a>
                 </div>
               </div>
             </div>
