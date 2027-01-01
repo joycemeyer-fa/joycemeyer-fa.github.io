@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `a12cb6d` – Merge pull request #344 from joycemeyer-fa/feat/bible-filter-placeholder-sync
+- `bea2a36` – Sync /bible/ search placeholder book names with selected translation
 - `35b59c4` – Merge pull request #343 from joycemeyer-fa/fix/empty-bible-books-and-search-type
 - `29c009a` – Disable empty Bible books across sections/bible and keep book picker visible on /search/ without Bible type
 - `0ca41d0` – Merge pull request #342 from joycemeyer-fa/feat/section-book-picker-devotionals-posts
