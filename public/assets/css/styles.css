@@ -829,30 +829,15 @@ main {
     transform: translateX(-50%) translateY(-4px);
   }
 
-  .drp-close-btn[data-tooltip]::after,
-  .code-copy-btn[data-tooltip]::after,
-  #site-modal-close[data-tooltip]::after,
-  .header-actions [data-tooltip]::after {
-    left: auto;
-    right: auto;
-    inset-inline-end: 0;
-    transform: translateY(-4px);
-  }
-
   .site-header [data-tooltip]:hover::after,
-  .site-header [data-tooltip]:focus-visible::after {
-    transform: translateX(-50%) translateY(0);
-  }
-
+  .site-header [data-tooltip]:focus-visible::after,
   .drp-close-btn[data-tooltip]:hover::after,
   .drp-close-btn[data-tooltip]:focus-visible::after,
   .code-copy-btn[data-tooltip]:hover::after,
   .code-copy-btn[data-tooltip]:focus-visible::after,
   #site-modal-close[data-tooltip]:hover::after,
-  #site-modal-close[data-tooltip]:focus-visible::after,
-  .header-actions [data-tooltip]:hover::after,
-  .header-actions [data-tooltip]:focus-visible::after {
-    transform: translateY(0);
+  #site-modal-close[data-tooltip]:focus-visible::after {
+    transform: translateX(-50%) translateY(0);
   }
 }
 
@@ -3205,6 +3190,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 0.65rem 0.75rem;
+  border-start-start-radius: var(--radius-md);
+  border-start-end-radius: var(--radius-md);
   border-bottom: 1px solid var(--border-subtle);
   background: color-mix(in srgb, var(--bg-page) 55%, var(--bg-surface));
 }
@@ -3679,7 +3666,7 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .drp-popover[hidden] {
@@ -3690,6 +3677,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   display: flex;
   flex-direction: column;
   border-inline-end: 1px solid var(--border-subtle);
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
   background: color-mix(in srgb, var(--bg-page) 55%, var(--bg-surface));
   padding: 0.65rem 0;
 }

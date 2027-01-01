@@ -15,6 +15,7 @@ description: Rules for joycemeyer-fa.github.io enforcing default Bible translati
    - In `scripts/build/buildSite.mjs`, `#daily-verse-card` `data-date` must use the actual `todayVerse.date` (or `""` when unavailable).
    - `syncDailyCardsForTimezone()` in `public/assets/js/app.js` must fetch `daily-verses.json` with `{ cache: 'no-store' }`, never display yesterday's verse on date mismatch, and refresh via `initDailyAutoRefresh()` (`visibilitychange` + 60s interval).
 
-3. **Desktop-Only CSS Tooltips & RTL Edge Alignment**:
+3. **Desktop-Only Centered CSS Tooltips (LTR & RTL)**:
    - Keep `[data-tooltip]` rules scoped to `@media (hover: hover) and (pointer: fine) and (min-width: 1025px)`.
-   - End-aligned controls inside `overflow: hidden` popovers, modals, code blocks, and header actions (`.drp-close-btn`, `.code-copy-btn`, `#site-modal-close`, `.header-actions [data-tooltip]`) must align inward via `inset-inline-end: 0; left: auto; right: auto;` so RTL/LTR tooltips are never clipped.
+   - All `[data-tooltip]::after` tooltips must remain horizontally centered on their trigger element (`left: 50%; transform: translateX(-50%)`).
+   - Popover containers (`.drp-popover`, `.book-popover`) must use `overflow: visible;` (with inner corner radii on `.drp-sidebar` / `.book-popover-head`) so centered tooltips on edge buttons such as `.drp-close-btn` are never clipped.
