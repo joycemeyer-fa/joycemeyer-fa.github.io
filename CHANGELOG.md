@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `093ea83` – Merge pull request #349 from joycemeyer-fa/fix/filter-animations-dropdown-zindex
+- `b6fdca0` – Fix dropdown stacking over cards, animate filter/reset buttons, sync VOTD ROM.12.2
 - `d015135` – Merge pull request #348 from joycemeyer-fa/feat/reading-mode-theme
 - `721edc4` – Add Reading Mode (pure black #000000) theme, rules, and docs
 - `5647a49` – Merge pull request #347 from joycemeyer-fa/feat/cookie-theme-animations
