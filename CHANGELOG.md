@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `7b94a76` – Merge pull request #336 from joycemeyer-fa/docs/agent-bible-votd-tooltip-rules
+- `e3d5af4` – Add .agent rules for PCB default, VOTD integrity, and tooltip alignment
 - `41943fc` – Merge pull request #335 from joycemeyer-fa/fix/tooltips-votd-default-pcb
 - `6e42539` – Fix tooltip clipping, daily verse date/cache logic, and set PCB default
 - `3c54cce` – Merge pull request #333 from joycemeyer-fa/fix/book-tr-btn-center
