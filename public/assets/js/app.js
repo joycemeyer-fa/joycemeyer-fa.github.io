@@ -2871,7 +2871,7 @@
         window.clearTimeout(target._pressTimer);
         target._pressTimer = window.setTimeout(() => {
           target.classList.remove('is-pressed');
-        }, 200);
+        }, 440);
       },
       { passive: true }
     );
