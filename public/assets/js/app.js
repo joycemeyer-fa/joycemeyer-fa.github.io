@@ -1856,11 +1856,11 @@
           return opt.dataset.icon;
         }
         const optVal = opt.value;
-        if (sel.id === 'search-type' || sel.hasAttribute('data-bible-type')) {
+        if (sel.id === 'search-type' || sel.hasAttribute('data-bible-type') || sel.hasAttribute('data-section-type')) {
           return SELECT_OPT_ICONS[optVal] ? optVal : 'layers';
         }
-        if (sel.id === 'search-category' || sel.hasAttribute('data-bible-category')) return 'tag';
-        if (sel.id === 'search-sort' || sel.hasAttribute('data-bible-sort')) {
+        if (sel.id === 'search-category' || sel.hasAttribute('data-bible-category') || sel.hasAttribute('data-section-category')) return 'tag';
+        if (sel.id === 'search-sort' || sel.hasAttribute('data-bible-sort') || sel.hasAttribute('data-section-sort')) {
           if (optVal === 'relevance') return 'relevance';
           if (optVal === 'date_desc') return 'arrowUp';
           if (optVal === 'date_asc') return 'arrowDown';
@@ -3823,7 +3823,7 @@
       btn.addEventListener('click', () => {
         if (qInput) qInput.value = '';
         if (typeSel) { typeSel.value = ''; typeSel.dispatchEvent(new Event('change', { bubbles: false })); }
-        if (catSel) { catSel.value = 'all'; catSel.dispatchEvent(new Event('change', { bubbles: false })); }
+        if (catSel) { catSel.value = ''; catSel.dispatchEvent(new Event('change', { bubbles: false })); }
         if (sortSel) { sortSel.value = sortSel.options?.[0]?.value || 'relevance'; sortSel.dispatchEvent(new Event('change', { bubbles: false })); }
         selectedBook = 'all';
         selectedChapter = 0;
