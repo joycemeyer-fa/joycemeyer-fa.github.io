@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `f83c401` – Merge pull request #346 from joycemeyer-fa/feat/smooth-ui-animations
+- `7ce0635` – Add centralized smooth open/close UI animations for modals, popovers, dropdowns, filter panels, and drawer
 - `67571d3` – Merge pull request #345 from joycemeyer-fa/docs/readme-book-dropdown-empty-state
 - `6b1c35d` – Document Bible book dropdowns, empty-book states, and placeholder sync in README
 - `a12cb6d` – Merge pull request #344 from joycemeyer-fa/feat/bible-filter-placeholder-sync
