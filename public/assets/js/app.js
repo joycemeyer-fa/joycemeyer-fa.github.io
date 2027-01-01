@@ -65,7 +65,7 @@
     }
   }
 
-  function closeAnimated(el, { duration = 220, onClosed } = {}) {
+  function closeAnimated(el, { duration = 340, onClosed } = {}) {
     if (!el) return;
     const prev = uiAnimState.get(el);
     if (prev) {
@@ -237,7 +237,7 @@
     }
 
     const banner = document.getElementById('cookie-banner');
-    if (banner) closeAnimated(banner, { duration: 240 });
+    if (banner) closeAnimated(banner, { duration: 340 });
 
     syncConsentCheckboxes(next);
     window.dispatchEvent(new CustomEvent('cookieConsentChanged', { detail: next }));
@@ -1368,7 +1368,7 @@
       let activeIdx = -1;
 
       const closeDropdown = () => {
-        closeAnimated(dropdown, { duration: 170 });
+        closeAnimated(dropdown, { duration: 240 });
         activeIdx = -1;
       };
 
@@ -1702,7 +1702,7 @@
         const btn = wrap.querySelector('.custom-select-trigger');
         const menu = wrap.querySelector('.custom-select-menu');
         if (btn) btn.setAttribute('aria-expanded', 'false');
-        if (menu) closeAnimated(menu, { duration: 170 });
+        if (menu) closeAnimated(menu, { duration: 240 });
       });
     };
 
@@ -2205,7 +2205,7 @@
 
     function closeDatePopover() {
       if (!datePopover || !dateTrigger) return;
-      closeAnimated(datePopover, { duration: 170 });
+      closeAnimated(datePopover, { duration: 240 });
       dateTrigger.setAttribute('aria-expanded', 'false');
     }
 
@@ -2393,7 +2393,7 @@
 
     function closeVersePopover() {
       if (!versePopover || !verseTrigger) return;
-      closeAnimated(versePopover, { duration: 170 });
+      closeAnimated(versePopover, { duration: 240 });
       verseTrigger.setAttribute('aria-expanded', 'false');
     }
 
@@ -2644,7 +2644,7 @@
       resetBtns.forEach((btn) => {
         if (btn.closest('.bible-filter-bar')) {
           if (dirty) openAnimated(btn);
-          else closeAnimated(btn, { duration: 170 });
+          else closeAnimated(btn, { duration: 240 });
         }
       });
 
@@ -2678,7 +2678,7 @@
         const opening = versePopover.hidden || !versePopover.classList.contains('is-open');
         closeDatePopover();
         if (opening) openAnimated(versePopover);
-        else closeAnimated(versePopover, { duration: 170 });
+        else closeAnimated(versePopover, { duration: 240 });
         verseTrigger.setAttribute('aria-expanded', String(opening));
         if (opening) {
           const activeBook = versePopover.querySelector('[data-book-active="1"]');
@@ -2739,7 +2739,7 @@
         const opening = datePopover.hidden || !datePopover.classList.contains('is-open');
         closeVersePopover();
         if (opening) openAnimated(datePopover);
-        else closeAnimated(datePopover, { duration: 170 });
+        else closeAnimated(datePopover, { duration: 240 });
         dateTrigger.setAttribute('aria-expanded', String(opening));
         if (opening) renderDatePopover();
       });
@@ -2872,7 +2872,7 @@
 
     function closeBookPopover() {
       if (!bookPopover || !bookTrigger) return;
-      closeAnimated(bookPopover, { duration: 170 });
+      closeAnimated(bookPopover, { duration: 240 });
       bookTrigger.setAttribute('aria-expanded', 'false');
     }
 
@@ -3162,7 +3162,7 @@
 
     function closeDatePopover() {
       if (!datePopover || !dateTrigger) return;
-      closeAnimated(datePopover, { duration: 170 });
+      closeAnimated(datePopover, { duration: 240 });
       dateTrigger.setAttribute('aria-expanded', 'false');
     }
 
@@ -3391,7 +3391,7 @@
       resetBtns.forEach((btn) => {
         if (btn.classList.contains('btn-icon-reset')) {
           if (hasActiveFilter) openAnimated(btn);
-          else closeAnimated(btn, { duration: 170 });
+          else closeAnimated(btn, { duration: 240 });
         }
       });
 
@@ -3602,7 +3602,7 @@
         const onEnd = (e) => {
           if (e.target === panel && e.propertyName === 'max-height') finishOpen();
         };
-        const timer = setTimeout(finishOpen, 300);
+        const timer = setTimeout(finishOpen, 380);
         uiAnimState.set(panel, { timer, onEnd });
         panel.addEventListener('transitionend', onEnd);
       } else {
@@ -3625,7 +3625,7 @@
         const onEnd = (e) => {
           if (e.target === panel && e.propertyName === 'max-height') finishClose();
         };
-        const timer = setTimeout(finishClose, 300);
+        const timer = setTimeout(finishClose, 380);
         uiAnimState.set(panel, { timer, onEnd });
         panel.addEventListener('transitionend', onEnd);
       }

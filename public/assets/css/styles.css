@@ -49,10 +49,11 @@
 
   --font-sans: 'Vazirmatn', 'Vazir', 'Segoe UI', 'Tahoma', system-ui, -apple-system, sans-serif;
   --grad-brand: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
-  --transition-smooth: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  --ui-anim-duration: 220ms;
-  --ui-anim-fast: 170ms;
-  --ui-anim-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-anim-duration: 340ms;
+  --ui-anim-fast: 240ms;
+  --ui-anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-anim-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 [data-theme='dark'] {
@@ -2199,8 +2200,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   opacity: 0;
   transform: translateY(24px);
   transition:
-    opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity var(--ui-anim-duration) var(--ui-anim-ease),
+    transform var(--ui-anim-duration) var(--ui-anim-ease);
 }
 
 .cookie-banner.is-open {
@@ -4647,10 +4648,10 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   transform: translateY(-10px) scale(0.985);
   transform-origin: top center;
   transition:
-    opacity 0.26s var(--ui-anim-ease),
-    transform 0.26s var(--ui-anim-ease),
-    max-height 0.26s var(--ui-anim-ease),
-    margin-block-end 0.26s var(--ui-anim-ease);
+    opacity var(--ui-anim-duration) var(--ui-anim-ease),
+    transform var(--ui-anim-duration) var(--ui-anim-ease),
+    max-height var(--ui-anim-duration) var(--ui-anim-ease),
+    margin-block-end var(--ui-anim-duration) var(--ui-anim-ease);
 }
 
 .section-filter-collapse.is-open {
@@ -4733,15 +4734,25 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   z-index: 60;
 }
 
+.icon-btn svg,
+.btn svg {
+  transition: transform 0.35s var(--ui-anim-spring);
+}
+
+.icon-btn:active svg,
+.btn:active svg {
+  transform: scale(0.9);
+}
+
 .btn-icon-reset {
   opacity: 0;
   transform: translateY(-3px) scale(0.84);
   transition:
-    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+    opacity var(--ui-anim-fast) var(--ui-anim-ease),
+    transform var(--ui-anim-fast) var(--ui-anim-ease),
+    background-color 0.2s var(--ui-anim-ease),
+    border-color 0.2s var(--ui-anim-ease),
+    color 0.2s var(--ui-anim-ease);
 }
 
 .btn-icon-reset.is-open {
