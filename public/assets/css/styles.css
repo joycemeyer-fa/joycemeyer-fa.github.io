@@ -829,15 +829,30 @@ main {
     transform: translateX(-50%) translateY(-4px);
   }
 
+  .drp-close-btn[data-tooltip]::after,
+  .code-copy-btn[data-tooltip]::after,
+  #site-modal-close[data-tooltip]::after,
+  .header-actions [data-tooltip]::after {
+    left: auto;
+    right: auto;
+    inset-inline-end: 0;
+    transform: translateY(-4px);
+  }
+
   .site-header [data-tooltip]:hover::after,
-  .site-header [data-tooltip]:focus-visible::after,
+  .site-header [data-tooltip]:focus-visible::after {
+    transform: translateX(-50%) translateY(0);
+  }
+
   .drp-close-btn[data-tooltip]:hover::after,
   .drp-close-btn[data-tooltip]:focus-visible::after,
   .code-copy-btn[data-tooltip]:hover::after,
   .code-copy-btn[data-tooltip]:focus-visible::after,
   #site-modal-close[data-tooltip]:hover::after,
-  #site-modal-close[data-tooltip]:focus-visible::after {
-    transform: translateX(-50%) translateY(0);
+  #site-modal-close[data-tooltip]:focus-visible::after,
+  .header-actions [data-tooltip]:hover::after,
+  .header-actions [data-tooltip]:focus-visible::after {
+    transform: translateY(0);
   }
 }
 

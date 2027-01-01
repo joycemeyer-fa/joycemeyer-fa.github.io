@@ -199,17 +199,7 @@ export function updateDailyHighlights(db, timezone = 'Asia/Tehran', referenceDat
  * @param {string} [timezone]
  * @param {Date} [referenceDate]
  */
-const SHARED_VOTD_FALLBACK_POOL = [
-  'PHP.4.6-7', 'PRO.3.5-6', 'JER.29.11', 'ISA.41.10', 'PSA.23.1',
-  'ROM.8.28', 'JOS.1.9', 'MAT.11.28', '2CO.5.7', '1PE.5.7',
-  'PSA.46.1', 'ISA.40.31', 'ROM.15.13', 'PHP.4.13', 'HEB.11.1',
-  'PSA.119.105', 'GAL.5.22-23', 'EPH.2.8', '1CO.16.14', 'MIC.6.8',
-  'PSA.27.1', 'PRO.16.3', 'MAT.6.33', 'ROM.12.2', 'COL.3.23',
-  'JAS.1.5', '1JN.4.19', 'PSA.37.4', 'ISA.26.3', '2TI.1.7',
-  'HEB.13.8',
-];
-
-export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', referenceDate = new Date()) {
+export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', _referenceDate = new Date()) {
   const history = readVotdHistory();
   const histDates = Object.keys(history).sort();
   if (histDates.length > 0) {
@@ -226,13 +216,7 @@ export function updateDailyBibleVerses(db, timezone = 'Asia/Tehran', referenceDa
     return histDates;
   }
 
-  const todayIso = formatDateInTimezone(referenceDate, timezone);
-  const fallbackUsfm =
-    SHARED_VOTD_FALLBACK_POOL[
-      deterministicIndex(todayIso, 'shared-votd-fallback-v1', SHARED_VOTD_FALLBACK_POOL.length)
-    ];
-  upsertVotdEntry(db, todayIso, fallbackUsfm, timezone);
-  return [todayIso];
+  return [];
 }
 
 function parseEnglishMonthDate(text) {
@@ -279,8 +263,8 @@ const PEER_VOTD_HISTORY_URLS = [
   'https://raw.githubusercontent.com/joycemeyer-en/joycemeyer-en.github.io/main/data/archive/votd_history.json',
 ];
 
-function isAcceptableVotdDate(pageDateIso, todayIso) {
-  return !pageDateIso || pageDateIso >= todayIso;
+export function isAcceptableVotdDate(pageDateIso, todayIso) {
+  return Boolean(pageDateIso) && pageDateIso >= todayIso;
 }
 
 async function fetchPeerVotdForDate(targetDateIso) {
