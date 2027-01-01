@@ -71,3 +71,4 @@ Both features run independently (`daily_highlights` and `daily_bible_verses`) us
   - Runs on changes to `scripts/build/docsExamples.mjs` / `scripts/ops/verifyDocsExamplesReal.mjs` (and `workflow_dispatch`) and executes `scripts/ops/verifyDocsExamplesReal.mjs --strict` against `dist/` across 13 real language runtimes (`curl`/`jq`, JS, TS, Python, Swift, Ruby, PHP, Go, Dart, Java, C#, Kotlin, Rust).
 - **`.github/workflows/cleanup-runs.yml`**:
   - Runs daily (`10 3 * * *`) and via `workflow_dispatch`; deletes completed workflow runs older than 7 days while keeping at least 5 recent runs per workflow (`actions: write`).
+- **Supply-Chain Hardening:** All GitHub Actions `uses:` references in `.github/workflows/*.yml` are pinned to verified 40-character commit SHAs and kept up to date monthly via `.github/dependabot.yml` (`github-actions`).
