@@ -3207,6 +3207,10 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
 .book-tr-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-secondary);
@@ -3214,7 +3218,7 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
-  padding: 0.3rem 0.55rem;
+  padding: 0.38rem 0.55rem 0.22rem;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
