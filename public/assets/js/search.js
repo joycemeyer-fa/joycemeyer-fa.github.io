@@ -770,7 +770,7 @@
       const undatedMatched = filterItems(state, { from: '', to: '' });
       contentDates.clear();
       const matchedYears = [];
-      for (const it of undatedMatched) {
+      for (const { item: it } of undatedMatched) {
         const d = String(it.date || '').slice(0, 10);
         if (d) {
           contentDates.add(d);
