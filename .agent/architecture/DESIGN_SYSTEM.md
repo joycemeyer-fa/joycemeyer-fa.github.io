@@ -6,20 +6,20 @@
 ## 1. Design Principles
 - **Calm Editorial Clarity:** Warm, trustworthy tones suitable for daily Christian devotionals and Scripture reading.
 - **Native RTL First:** All spacing, alignment, borders, and positioning use CSS Logical Properties (`margin-inline-start`, `padding-inline-end`, `inset-inline`, `border-inline-start`, `text-align: start`) — never hardcoded `left`/`right`.
-- **WCAG 2.1 AA Accessibility:** Minimum 4.5:1 text contrast in both Light and Dark Mode, visible `:focus-visible` rings, skip-to-content link, semantic landmarks, and keyboard-navigable menus and modals.
-- **Zero-FOUC Theme Switching:** An inline `<head>` script resolves `localStorage('jmfa_theme_v1')` or `prefers-color-scheme` before first paint.
+- **WCAG 2.1 AA Accessibility:** Minimum 4.5:1 text contrast across Light, Dark, and Reading Mode (`#000000` pure black), visible `:focus-visible` rings, skip-to-content link, semantic landmarks, and keyboard-navigable menus and modals.
+- **Zero-FOUC Theme Switching:** An inline `<head>` script resolves `localStorage('jmfa_theme_v1')` (`'light' | 'dark' | 'reading'`) or `prefers-color-scheme` before first paint, and `#theme-toggle-btn` cycles `light -> dark -> reading -> light` with circular View Transitions.
 
 ## 2. Color Tokens (`public/assets/css/styles.css`)
 
-| Token | Light Mode | Dark Mode | Usage |
-| :--- | :--- | :--- | :--- |
-| `--bg-page` | `#faf8f5` | `#0f1722` | Page canvas |
-| `--bg-surface` | `#ffffff` | `#172233` | Cards, header, modals, footer |
-| `--bg-surface-alt` | `#f2eee7` | `#1f2d42` | Alternating sections, inputs |
-| `--text-primary` | `#182230` | `#eef2f6` | Headings & primary copy |
-| `--text-secondary` | `#4a5568` | `#b8c4d4` | Excerpts & secondary labels |
-| `--brand-primary` | `#1d5b79` | `#59b4d8` | Primary buttons, links, active nav |
-| `--brand-accent` | `#a66c1e` | `#e5b25d` | Verse of the Day, Bible reference chips |
+| Token | Light Mode | Dark Mode | Reading Mode | Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| `--bg-page` | `#faf8f5` | `#0f1722` | `#000000` | Page canvas |
+| `--bg-surface` | `#ffffff` | `#172233` | `#0a0a0a` | Cards, header, modals, footer |
+| `--bg-surface-alt` | `#f2eee7` | `#1f2d42` | `#121212` | Alternating sections, inputs |
+| `--text-primary` | `#182230` | `#eef2f6` | `#e8e3d9` | Headings & primary copy |
+| `--text-secondary` | `#4a5568` | `#b8c4d4` | `#b8b2a6` | Excerpts & secondary labels |
+| `--brand-primary` | `#1d5b79` | `#59b4d8` | `#7ab8d0` | Primary buttons, links, active nav |
+| `--brand-accent` | `#a66c1e` | `#e5b25d` | `#d9a75a` | Verse of the Day, Bible reference chips |
 
 ## 3. Typography, Icons & Persian Dual-Date Formatting
 - **Primary Typeface:** **Vazirmatn** (100% locally self-hosted via `public/assets/fonts/Vazirmatn-Variable.woff2` under SIL OFL 1.1 with `font-display: swap` and `<link rel="preload">` — zero external Google Fonts API requests).
