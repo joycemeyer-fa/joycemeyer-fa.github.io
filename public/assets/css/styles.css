@@ -4780,7 +4780,74 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   display: none;
 }
 
+/* Universal tactile button feedback (Desktop, Tablet & Mobile) */
+.btn,
+.icon-btn,
+.page-link,
+.custom-select-trigger,
+.drp-trigger,
+.drp-preset-btn,
+.drp-day,
+.book-chapter-btn,
+.code-copy-btn {
+  transition:
+    transform 0.24s var(--ui-anim-spring),
+    background-color 0.22s var(--ui-anim-ease),
+    border-color 0.22s var(--ui-anim-ease),
+    color 0.22s var(--ui-anim-ease),
+    box-shadow 0.22s var(--ui-anim-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled):not([aria-disabled='true']),
+  .icon-btn:hover:not(:disabled):not([aria-disabled='true']),
+  .page-link:hover:not(:disabled):not([aria-current='page']),
+  .custom-select-trigger:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+  }
+}
+
+.btn:active:not(:disabled):not([aria-disabled='true']),
+.btn.is-pressed:not(:disabled):not([aria-disabled='true']),
+.icon-btn:active:not(:disabled):not([aria-disabled='true']),
+.icon-btn.is-pressed:not(:disabled):not([aria-disabled='true']),
+.page-link:active:not(:disabled),
+.page-link.is-pressed:not(:disabled),
+.custom-select-trigger:active:not(:disabled),
+.custom-select-trigger.is-pressed:not(:disabled),
+.drp-trigger:active:not(:disabled),
+.drp-trigger.is-pressed:not(:disabled),
+.drp-preset-btn:active:not(:disabled),
+.drp-preset-btn.is-pressed:not(:disabled),
+.drp-day:active:not(:disabled),
+.drp-day.is-pressed:not(:disabled),
+.book-chapter-btn:active:not(:disabled),
+.book-chapter-btn.is-pressed:not(:disabled),
+.code-copy-btn:active:not(:disabled),
+.code-copy-btn.is-pressed:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 22%, transparent);
+}
+
+.icon-btn.is-pressed svg,
+.btn.is-pressed svg {
+  transform: scale(0.88);
+}
+
+#theme-toggle-btn.is-pressed svg {
+  transform: rotate(45deg) scale(0.9);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .btn,
+  .icon-btn,
+  .page-link,
+  .custom-select-trigger,
+  .drp-trigger,
+  .drp-preset-btn,
+  .drp-day,
+  .book-chapter-btn,
+  .code-copy-btn,
   .modal-backdrop,
   .modal-dialog,
   .cookie-banner,

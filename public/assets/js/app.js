@@ -2842,9 +2842,32 @@
     apply(false, true);
   }
 
+  /** Adds tactile cross-device press feedback for buttons on desktop, tablet, and mobile. */
+  function initButtonPressEffects() {
+    if (prefersReducedMotion()) return;
+    const BTN_SELECTOR =
+      '.btn, .icon-btn, .page-link, .custom-select-trigger, .drp-trigger, .drp-preset-btn, .drp-day, .book-chapter-btn, .code-copy-btn';
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        const target = e.target.closest?.(BTN_SELECTOR);
+        if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
+        target.classList.remove('is-pressed');
+        void target.offsetWidth;
+        target.classList.add('is-pressed');
+        window.clearTimeout(target._pressTimer);
+        target._pressTimer = window.setTimeout(() => {
+          target.classList.remove('is-pressed');
+        }, 200);
+      },
+      { passive: true }
+    );
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initCookieConsent();
     initThemeToggle();
+    initButtonPressEffects();
     initMobileDrawer();
     initYouTubePlaceholders();
     initTranslationSelectors();
