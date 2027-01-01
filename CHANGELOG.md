@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-01
 
+- `385752d` – Merge pull request #379 from joycemeyer-fa/fix/search-live-filter-scope
+- `2aacf15` – Fix live search dropdown filter scope, stray drpApi call, and viewJYear reference
 - `aa45f9e` – Merge pull request #378 from joycemeyer-fa/fix/live-search-and-search-drp-years
 - `d024812` – fix: replace stale syncSectionMinJYear in section filter and destructure undatedMatched item in search.js
 - `1d17cfa` – Merge pull request #377 from joycemeyer-fa/docs/sync-filterkit-and-automation
