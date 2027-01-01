@@ -2642,7 +2642,10 @@
       if (emptyEl) emptyEl.hidden = visible.length > 0;
       const dirty = Boolean(q || verse || dateFrom || dateTo || dateCompare !== 'none' || type || cat || sort !== 'relevance');
       resetBtns.forEach((btn) => {
-        if (btn.closest('.bible-filter-bar')) btn.hidden = !dirty;
+        if (btn.closest('.bible-filter-bar')) {
+          if (dirty) openAnimated(btn);
+          else closeAnimated(btn, { duration: 170 });
+        }
       });
 
       if (syncUrl) {
@@ -3386,7 +3389,10 @@
       );
 
       resetBtns.forEach((btn) => {
-        if (btn.classList.contains('btn-icon-reset')) btn.hidden = !hasActiveFilter;
+        if (btn.classList.contains('btn-icon-reset')) {
+          if (hasActiveFilter) openAnimated(btn);
+          else closeAnimated(btn, { duration: 170 });
+        }
       });
 
       if (!hasActiveFilter) {
