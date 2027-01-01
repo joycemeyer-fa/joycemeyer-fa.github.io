@@ -343,7 +343,7 @@
     const jalaliYears = index
       .map((it) => (it.date ? isoToJalali(it.date)?.y : null))
       .filter(Boolean);
-    const minJYear = Math.min(...jalaliYears, 1395);
+    let minJYear = Math.min(...jalaliYears, 1395);
     const todayIso = getTodayIso();
     const todayJalali = isoToJalali(todayIso);
 
@@ -767,6 +767,21 @@
           resetBtn.hidden = true;
         }
       }
+      const undatedMatched = filterItems(state, { from: '', to: '' });
+      contentDates.clear();
+      const matchedYears = [];
+      for (const it of undatedMatched) {
+        const d = String(it.date || '').slice(0, 10);
+        if (d) {
+          contentDates.add(d);
+          const jy = isoToJalali(d)?.y;
+          if (jy && jy >= 1380 && jy <= todayJalali.y) matchedYears.push(jy);
+        }
+      }
+      minJYear = matchedYears.length ? Math.min(...matchedYears) : todayJalali.y;
+      if (viewYear < minJYear) viewYear = minJYear;
+      if (drpPopover && !drpPopover.hidden) renderPopover();
+
       const primaryMatched = filterItems(state);
       const compRange = resolveCompareRange(state.from, state.to, state.compare);
       const compMatched = compRange ? filterItems(state, compRange) : null;
