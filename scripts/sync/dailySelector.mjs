@@ -288,30 +288,78 @@ async function fetchPeerVotdForDate(targetDateIso) {
   return null;
 }
 
+const EN_BOOK_USFM = {
+  genesis: 'GEN', exodus: 'EXO', leviticus: 'LEV', numbers: 'NUM', deuteronomy: 'DEU',
+  joshua: 'JOS', judges: 'JDG', ruth: 'RUT', '1 samuel': '1SA', '2 samuel': '2SA',
+  '1 kings': '1KI', '2 kings': '2KI', '1 chronicles': '1CH', '2 chronicles': '2CH',
+  ezra: 'EZR', nehemiah: 'NEH', esther: 'EST', job: 'JOB', psalm: 'PSA', psalms: 'PSA',
+  proverbs: 'PRO', ecclesiastes: 'ECC', 'song of solomon': 'SNG', 'song of songs': 'SNG',
+  isaiah: 'ISA', jeremiah: 'JER', lamentations: 'LAM', ezekiel: 'EZK', daniel: 'DAN',
+  hosea: 'HOS', joel: 'JOL', amos: 'AMO', obadiah: 'OBA', jonah: 'JON', micah: 'MIC',
+  nahum: 'NAM', habakkuk: 'HAB', zephaniah: 'ZEP', haggai: 'HAG', zechariah: 'ZEC',
+  malachi: 'MAL', matthew: 'MAT', mark: 'MRK', luke: 'LUK', john: 'JHN', acts: 'ACT',
+  romans: 'ROM', '1 corinthians': '1CO', '2 corinthians': '2CO', galatians: 'GAL',
+  ephesians: 'EPH', philippians: 'PHP', colossians: 'COL', '1 thessalonians': '1TH',
+  '2 thessalonians': '2TH', '1 timothy': '1TI', '2 timothy': '2TI', titus: 'TIT',
+  philemon: 'PHM', hebrews: 'HEB', james: 'JAS', '1 peter': '1PE', '2 peter': '2PE',
+  '1 john': '1JN', '2 john': '2JN', '3 john': '3JN', jude: 'JUD', revelation: 'REV',
+};
+
+function parseHeroReferenceToUsfm(html) {
+  const heroMatch =
+    html.match(/<p[^>]*style="[^"]*--reference-length[^"]*"[^>]*>([\s\S]*?)<\/p>/i) ||
+    html.match(/<time[^>]*>[\s\S]*?<\/time>\s*<\/div>\s*<p[^>]*>([\s\S]*?)<\/p>/i);
+  if (!heroMatch) return null;
+  const text = heroMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const refMatch = text.match(/^(.+?)\s+(\d+)[:,.](\d+(?:\s*[-–]\s*\d+)?)$/);
+  if (!refMatch) return null;
+  const rawBook = refMatch[1].trim().toLowerCase().replace(/\s+/g, ' ');
+  const chapter = refMatch[2];
+  const verse = refMatch[3].replace(/\s+/g, '').replace(/–/g, '-');
+  let usfm = EN_BOOK_USFM[rawBook] || null;
+  if (!usfm) {
+    for (const b of BIBLE_BOOKS) {
+      const candidates = [b.nameLocal, b.nameFa, ...(b.aliases || [])].filter(Boolean);
+      if (candidates.some((c) => c.toLowerCase().replace(/\s+/g, ' ') === rawBook)) {
+        usfm = b.usfm.toUpperCase();
+        break;
+      }
+    }
+  }
+  return usfm ? `${usfm}.${chapter}.${verse}` : null;
+}
+
+function extractVotdDateFromHtml(html) {
+  const timeMatch = html.match(/<time[^>]*\bdatetime="(\d{4}-\d{2}-\d{2})"/i);
+  if (timeMatch) return timeMatch[1];
+  return parseEnglishMonthDate(html) || parseGermanMonthDate(html);
+}
+
 export function extractPrimaryVotdUsfmFromHtml(html) {
   const firstLink = html.match(/\/(?:[a-z]{2}\/)?bible\/\d+\/([A-Z0-9]{3})\.(\d+)(?:\.(\d+(?:-\d+)?))?/i);
-  if (!firstLink) return null;
-  const bookCode = firstLink[1].toUpperCase();
-  const chapter = firstLink[2];
-  if (firstLink[3]) {
-    return `${bookCode}.${chapter}.${firstLink[3]}`;
+  if (firstLink) {
+    const bookCode = firstLink[1].toUpperCase();
+    const chapter = firstLink[2];
+    if (firstLink[3]) {
+      return `${bookCode}.${chapter}.${firstLink[3]}`;
+    }
+    const titleMatch = html.match(/<title>[^<]*?\b(\d+):(\d+(?:-\d+)?)\b[^<]*<\/title>/i);
+    if (titleMatch && titleMatch[1] === chapter) {
+      return `${bookCode}.${chapter}.${titleMatch[2]}`;
+    }
+    const nearLink = html.slice(Math.max(0, (firstLink.index || 0) - 600), (firstLink.index || 0) + 400);
+    const verseMatch = nearLink.match(new RegExp(`\\b${chapter}:(\\d+(?:-\\d+)?)\\b`));
+    if (verseMatch) {
+      return `${bookCode}.${chapter}.${verseMatch[1]}`;
+    }
+    const sameChapterVerseLink = html.match(
+      new RegExp(`\\/(?:[a-z]{2}\\/)?bible\\/\\d+\\/${bookCode}\\.${chapter}\\.(\\d+(?:-\\d+)?)`, 'i')
+    );
+    if (sameChapterVerseLink) {
+      return `${bookCode}.${chapter}.${sameChapterVerseLink[1]}`;
+    }
   }
-  const titleMatch = html.match(/<title>[^<]*?\b(\d+):(\d+(?:-\d+)?)\b[^<]*<\/title>/i);
-  if (titleMatch && titleMatch[1] === chapter) {
-    return `${bookCode}.${chapter}.${titleMatch[2]}`;
-  }
-  const nearLink = html.slice(Math.max(0, (firstLink.index || 0) - 600), (firstLink.index || 0) + 400);
-  const verseMatch = nearLink.match(new RegExp(`\\b${chapter}:(\\d+(?:-\\d+)?)\\b`));
-  if (verseMatch) {
-    return `${bookCode}.${chapter}.${verseMatch[1]}`;
-  }
-  const sameChapterVerseLink = html.match(
-    new RegExp(`\\/(?:[a-z]{2}\\/)?bible\\/\\d+\\/${bookCode}\\.${chapter}\\.(\\d+(?:-\\d+)?)`, 'i')
-  );
-  if (sameChapterVerseLink) {
-    return `${bookCode}.${chapter}.${sameChapterVerseLink[1]}`;
-  }
-  return null;
+  return parseHeroReferenceToUsfm(html);
 }
 
 async function fetchBibleComUsfm(todayIso) {
@@ -328,7 +376,7 @@ async function fetchBibleComUsfm(todayIso) {
     });
     if (res.ok) {
       const html = await res.text();
-      const pageDateIso = parseEnglishMonthDate(html);
+      const pageDateIso = extractVotdDateFromHtml(html);
       const usfmPath = extractPrimaryVotdUsfmFromHtml(html);
       if (usfmPath && isAcceptableVotdDate(pageDateIso, todayIso)) {
         return { usfmPath, pageDateIso };
@@ -351,7 +399,7 @@ async function fetchBibleComUsfm(todayIso) {
     });
     if (res.ok) {
       const html = await res.text();
-      const pageDateIso = parseEnglishMonthDate(html);
+      const pageDateIso = extractVotdDateFromHtml(html);
       const usfmPath = extractPrimaryVotdUsfmFromHtml(html);
       if (usfmPath && isAcceptableVotdDate(pageDateIso, todayIso)) {
         return { usfmPath, pageDateIso };
@@ -414,7 +462,7 @@ async function fetchBibleComUsfm(todayIso) {
     });
     if (res.ok) {
       const html = await res.text();
-      const pageDateIso = parseGermanMonthDate(html) || parseEnglishMonthDate(html);
+      const pageDateIso = extractVotdDateFromHtml(html);
       const usfmPath = extractPrimaryVotdUsfmFromHtml(html);
       if (usfmPath && isAcceptableVotdDate(pageDateIso, todayIso)) {
         return { usfmPath, pageDateIso };
