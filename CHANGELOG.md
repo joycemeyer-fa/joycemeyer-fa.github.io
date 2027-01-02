@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 <!-- AUTO-CHANGELOG-ABOVE -->
 ## [Commits] - 2027-01-02
 
+- `3dc3307` – Merge pull request #385 from joycemeyer-fa/docs/votd-scraping-and-cron-update
+- `cae1067` – docs: document VOTD HTML hero scraping fallback and updated cron schedule
 - `f84303c` – Merge pull request #384 from joycemeyer-fa/feat/votd-html-hero-scraping
 - `bd4fe39` – Add link-independent HTML hero scraping fallback for Bible.com VOTD
 - `98bc8fa` – Merge pull request #383 from joycemeyer-fa/fix/votd-chapter-link-fallback
