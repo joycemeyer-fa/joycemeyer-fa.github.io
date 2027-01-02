@@ -289,6 +289,12 @@ test('Default translation is PCB and daily verse never falls back to yesterday o
     extractPrimaryVotdUsfmFromHtml('<a href="/bible/111/2CO.4">2 Cor 4</a><a href="/bible/111/2CO.4.16">2 Cor 4:16</a>'),
     '2CO.4.16'
   );
+  assert.equal(
+    extractPrimaryVotdUsfmFromHtml(
+      '<div class="flex flex-col gap-2"><div><h1>Bible Verse of the Day</h1><time datetime="2027-01-02">January 2, 2027</time></div><p style="--reference-length: 17;">2 Corinthians 4:16</p></div>'
+    ),
+    '2CO.4.16'
+  );
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jm-fa-votd-test-'));
   const dbPath = path.join(tmpDir, 'test.sqlite');
