@@ -305,6 +305,12 @@ export function extractPrimaryVotdUsfmFromHtml(html) {
   if (verseMatch) {
     return `${bookCode}.${chapter}.${verseMatch[1]}`;
   }
+  const sameChapterVerseLink = html.match(
+    new RegExp(`\\/(?:[a-z]{2}\\/)?bible\\/\\d+\\/${bookCode}\\.${chapter}\\.(\\d+(?:-\\d+)?)`, 'i')
+  );
+  if (sameChapterVerseLink) {
+    return `${bookCode}.${chapter}.${sameChapterVerseLink[1]}`;
+  }
   return null;
 }
 
@@ -372,6 +378,10 @@ async function fetchBibleComUsfm(todayIso) {
       }
       const text = await res.text();
       const pageDateIso = parseEnglishMonthDate(text);
+      const verseLink = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)\.(\d+(?:-\d+)?)/i);
+      if (verseLink && isAcceptableVotdDate(pageDateIso, todayIso)) {
+        return { usfmPath: `${verseLink[1].toUpperCase()}.${verseLink[2]}.${verseLink[3]}`, pageDateIso };
+      }
       const chapMatch = text.match(/\/bible\/\d+\/([A-Z0-9]{3})\.(\d+)(?:\.(\d+(?:-\d+)?))?/);
       if (chapMatch && isAcceptableVotdDate(pageDateIso, todayIso)) {
         const [, bookCode, chapter, directVerse] = chapMatch;
